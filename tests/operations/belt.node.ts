@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { publishControlledHistory as publish } from '../support/history.ts';
 import { final, seasonsSource, titled, type Game, type Year } from '../fixtures/seasons-source.ts';
-import { readBelt, readManagerBelt } from '../../src/history/belt.ts';
+import { readBelt, readManagerBelt, reignDefenses, reignStart } from '../../src/history/belt.ts';
 import { readCategory, readRecordsHeld } from '../../src/history/records.ts';
 
 async function published<T>(years: Year[], read: (storePath: string) => Promise<T>) {
@@ -100,4 +100,10 @@ test('published belt runs rank by defenses, with ties sharing the record and a r
     assert.equal(await readManagerBelt('person-960000000000000001', { storePath }), null, 'a league with no title has no belt');
     assert.deepEqual((await readCategory('belt-run', { storePath }))!.rows, []);
   });
+});
+
+test('a reign is said one way: its defenses, and its start as a week or, when the belt passed on, the season alone', () => {
+  assert.deepEqual([0, 1, 3].map(reignDefenses), ['No defenses yet', '1 defense', '3 defenses']);
+  assert.equal(reignStart({ year: '2026', week: 11 }), 'Week 11, 2026');
+  assert.equal(reignStart({ year: '2023', week: null }), '2023');
 });
