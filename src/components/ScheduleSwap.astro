@@ -11,7 +11,7 @@ const { swap } = Astro.props;
 {swap && (
   <Section id="schedule-swap" title="Schedule swap" heading="h3" query={{ season: swap.year }}>
     <nav class="seasons" aria-label="Schedule swap season">
-      {swap.years.map(year => <a href={compareHref(Astro, 'luck', 'schedule-swap', { season: year })} aria-current={year === swap.year ? 'true' : undefined}>{year}</a>)}
+      {swap.years.map(year => <a href={compareHref(Astro, 'excuses', 'schedule-swap', { season: year })} aria-current={year === swap.year ? 'true' : undefined}>{year}</a>)}
     </nav>
     <details class="play-how"><summary class="play-unit">{swap.rows.some(row => row.cells.some(cell => cell?.ties)) ? 'W–L–T' : 'W–L'}</summary><p>Their own score each regular-season week against that schedule’s opponent, or against its owner when the two met. The box is the actual record; bold beats it.</p></details>
     <RecordGrid labelledby="schedule-swap-name" rowLabel="Record of" columnLabel="with the schedule of" rows={swap.rows} />
