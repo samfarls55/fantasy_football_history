@@ -912,15 +912,19 @@ tr.former th { font-weight: 600; }
 .book-index ~ .block { scroll-margin-top: calc(var(--top-h) + 52px); }
 .book-index ~ .block [id] { scroll-margin-top: calc(var(--top-h) + 76px); }
 .book-index + .block { margin-top: var(--s-6); }
+/* The book's sections stand a run of cards apart, not a full section: each opens on its own heading, and the index already parts them. */
+.book-index ~ .block + .block { margin-top: var(--s-6); }
 
 /* Who owns the record book: one bar per manager from a shared baseline, fame in chalk then shame in flag yellow, a 2px gap of turf between them.
    The bar ends in a 4px round; the baseline end stays square. The count at the tip carries the total. */
 .holders { --cols: minmax(0, 11.5rem) minmax(0, 1fr); }
-.holders-key { display: flex; gap: var(--s-4); padding-bottom: var(--s-2); border-bottom: 6px solid var(--paint); font: 800 15px/1.2 var(--text); }
+.holders-key { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-4); padding-bottom: var(--s-2); border-bottom: 6px solid var(--paint); font: 800 15px/1.2 var(--text); }
+.holders-key .play-how { margin-right: auto; font-weight: 400; }
 .holders-key span::before { content: ''; display: inline-block; width: 18px; height: 12px; margin-right: 8px; vertical-align: -1px; border-radius: 0 3px 3px 0; }
 .key-fame::before { background: var(--paint); }
 .key-shame::before { background: var(--flag); }
 .holders ol { list-style: none; }
+@media (min-width: 900px) { .holders ol { columns: 2; column-gap: var(--gutter); } .holders li { break-inside: avoid; } }
 .holders li { display: grid; grid-template-columns: var(--cols); column-gap: var(--s-3); align-items: center; min-height: 40px; border-bottom: 2px solid var(--chalk-faint); animation: rise 420ms ease-out both; animation-delay: calc(var(--i) * 30ms); }
 .holders li:not(.former) + .former { border-top: 3px dashed var(--chalk-faint); }
 .holders .former { color: var(--chalk); }
