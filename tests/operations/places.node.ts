@@ -17,11 +17,11 @@ test('published places are only the ones this league has a stat for', async () =
     assert.equal(await readPlaces({ storePath }), null, 'unpublished history has no places');
     // Two weeks of a first season: no finished season, lineup, draft or move yet.
     await publish(storePath, recordsSource([[100, 90, 50, 50], [90, 100, 60, 40]]));
-    assert.deepEqual(await shown(storePath), ['home', 'legacy', 'games', 'luck']);
+    assert.deepEqual(await shown(storePath), ['legacy', 'games', 'luck']);
   });
   await withHistory(async storePath => {
     await publish(storePath, pickupsSource(await base()));
-    assert.deepEqual(await shown(storePath), ['home', 'legacy', 'games', 'luck', 'lineups', 'players', 'draft', 'moves', 'rivalries']);
+    assert.deepEqual(await shown(storePath), ['legacy', 'games', 'luck', 'lineups', 'players', 'draft', 'moves', 'rivalries']);
   });
 });
 
@@ -31,7 +31,7 @@ test('published places leave out luck with no stat, and gain a place from a reco
     const source = recordsSource([[90, 90]]);
     Object.assign((source.responses[`league/${source.seedLeagueId}/matchups/1`] as any[])[0], { players: ['7'], players_points: { 7: 12 } });
     await publish(storePath, source);
-    assert.deepEqual(await shown(storePath), ['home', 'legacy', 'games', 'lineups']);
+    assert.deepEqual(await shown(storePath), ['legacy', 'games', 'lineups']);
     recordCategories.push({ key: 'later-record', name: 'Later record', group: 'Players', place: 'draft', unit: 'points', displayPrecision: 0, rule: 'Added after the places.', scope: 'none',
       candidates: () => [{ id: 'later', personId: 'person-960000000000000002', name: 'Later player', avatar: null, metric: Exact.from(7), sample: null, period: null, href: '' }] });
     try {
@@ -54,7 +54,7 @@ test('published places open luck for a schedule swap alone', async () => {
     await publish(storePath, source);
     const stats = managerStats.splice(0);
     try {
-      assert.deepEqual(await shown(storePath), ['home', 'legacy', 'games', 'luck']);
+      assert.deepEqual(await shown(storePath), ['legacy', 'games', 'luck']);
     } finally { managerStats.push(...stats); }
   });
 });
