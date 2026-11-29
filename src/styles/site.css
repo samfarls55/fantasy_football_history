@@ -292,21 +292,21 @@ li:has(.next-when > a) .next-who a::before { inset: min(0px, 100% - 44px) min(0p
 .streak-big { font-size: clamp(80px, 10vw, 128px); line-height: 0.85; }
 /* Runners-up wait behind a chalked count with a caret; opening it turns the caret down and paints the count. */
 .play-next { margin-top: var(--s-2); }
-.play-next summary, .play-how summary { position: relative; cursor: pointer; list-style: none; }
-.play-next summary::-webkit-details-marker, .play-how summary::-webkit-details-marker { display: none; }
+.play-next summary, .every-rank > summary, .play-how summary { position: relative; cursor: pointer; list-style: none; }
+.play-next summary::-webkit-details-marker, .every-rank > summary::-webkit-details-marker, .play-how summary::-webkit-details-marker { display: none; }
 /* ::after stretches each small disclosure to a 44px target. */
-.play-next summary::after { content: ''; position: absolute; inset: -9px -10px; }
-.play-next summary {
+:is(.play-next summary, .every-rank > summary)::after { content: ''; position: absolute; inset: -9px -10px; }
+.play-next summary, .every-rank > summary {
   display: inline-flex; align-items: center; gap: 6px; min-height: 26px;
   font-family: var(--stencil); font-weight: 700; font-size: 17px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--chalk);
   transition: color 160ms ease-out;
 }
-.play-next summary::before {
+:is(.play-next summary, .every-rank > summary)::before {
   content: ''; width: 0; height: 0; border-block: 5px solid transparent; border-left: 7px solid currentColor;
   transition: transform 160ms ease-out;
 }
-.play-next summary:hover, .play-next[open] summary { color: var(--paint); }
-.play-next[open] summary::before { transform: rotate(90deg); }
+.play-next summary:hover, .play-next[open] summary, .every-rank > summary:hover, .every-rank[open] > summary { color: var(--paint); }
+.play-next[open] summary::before, .every-rank[open] > summary::before { transform: rotate(90deg); }
 /* A derived record's unit is its own disclosure: a dotted chalk underline, opening onto how it's counted. */
 /* The summary is its own 44px box, so opening it never puts the explanation over its target. */
 .play-how summary { display: flex; align-items: center; min-height: var(--tap); min-width: var(--tap); text-decoration: underline dotted var(--chalk-line) 1px; text-underline-offset: 4px; }
@@ -517,6 +517,11 @@ tr.former th { font-weight: 600; }
 /* A manager's place in every table, under the tab each is on. */
 #ranks .ranks + h3 { margin-top: var(--s-6); }
 #ranks h3 + .ranks { margin-top: var(--s-3); }
+/* Best and worst lead; every rank waits behind one chalked caret under them. */
+#ranks .ranks + .every-rank { margin-top: var(--s-6); }
+.every-rank > summary { font-size: 20px; }
+.every-rank[open] > summary ~ * { animation: rise 320ms cubic-bezier(.2, .7, .2, 1) both; }
+.every-rank > summary + h3 { margin-top: var(--s-5); }
 #ranks h3 { font-family: var(--stencil); font-weight: 900; font-size: 28px; line-height: 1; text-transform: uppercase; letter-spacing: 0.04em; }
 .ranks { list-style: none; border-top: 6px solid var(--paint); }
 /* A rank is one line: the stat, the figure with its unit, then where that puts them: a ball on a line of hash marks, one per manager, first place at the left. */
@@ -603,6 +608,13 @@ tr.former th { font-weight: 600; }
 .manager-name { margin-top: var(--s-3); font-size: clamp(40px, 10vw, 112px); line-height: 1.05; overflow-wrap: anywhere; text-shadow: 0 4px 0 rgba(0, 0, 0, 0.25); animation: spray 900ms cubic-bezier(.2, .7, .2, 1) both; }
 .manager-name > [data-person] { margin-left: -0.12em; }
 .manager-name .me { text-shadow: none; }
+/* The name with its years and badge beside it, on as few lines as fit: a long name pushes them underneath. */
+.manager-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-2) var(--s-5); margin-top: var(--s-3); }
+.manager-head .manager-name { margin-top: 0; font-size: clamp(40px, 7vw, 80px); line-height: 1; }
+.manager-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-4); padding-bottom: 4px; }
+.manager-meta .league-years { margin-top: 0; font-size: 24px; }
+.manager-meta .manager-badge { margin-top: 0; }
+.endzone:has(.manager-head) .endzone-inner { padding-bottom: 20px; }
 .career { list-style: none; padding-top: var(--s-4); display: grid; grid-template-columns: repeat(auto-fit, minmax(max(136px, 20%), 1fr)); gap: var(--s-5); border-top: 6px solid var(--paint); }
 .career .play-how { margin-top: calc(var(--s-1) - var(--tap-pad)); }
 .career-label { display: block; font-family: var(--stencil); font-weight: 700; font-size: 19px; letter-spacing: 0.05em; line-height: 1.1; text-transform: uppercase; color: var(--chalk); }
@@ -1072,6 +1084,13 @@ tr.former th { font-weight: 600; }
   .dumbbell-head { font-size: 13px; }
   .dumbbell-head small { display: none; }
   .career li.lead .career-figure { font-size: 64px; }
+}
+/* On a phone the line packs tighter, titles beside record and the rest three across, so Finishes still makes the first screen. */
+@media (max-width: 560px) {
+  .career { grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: var(--s-3); }
+  .career li { grid-column: span 2; }
+  .career li.lead { grid-column: span 3; }
+  .career li.lead .career-figure { font-size: 56px; }
 }
 
 /* The table edges follow the scroll position rather than move on their own, so they stay. */
