@@ -732,6 +732,8 @@ tr.former th { font-weight: 600; }
 
 /* Home: the whole screen is the end zone. */
 .lookup { padding-top: 13vh; max-width: 720px; }
+/* The jersey is hoisted to the rafters before the headline is sprayed on. */
+.crest { display: block; width: clamp(88px, 12vw, 132px); height: auto; margin-bottom: 20px; animation: hoist 700ms cubic-bezier(.2, .7, .2, 1) both; }
 .lookup h1 { font-size: clamp(64px, 12vw, 148px); animation: spray 900ms cubic-bezier(.2, .7, .2, 1) both; }
 .lookup-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
 .lookup input {
@@ -761,6 +763,7 @@ tr.former th { font-weight: 600; }
 @keyframes chalk-down { from { transform: scaleY(0); } }
 @keyframes land { from { transform: scaleX(0); } 20%, 70% { transform: none; opacity: 1; } to { opacity: 0; } }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes hoist { from { opacity: 0; transform: translateY(36px); } }
 @keyframes toss { from { opacity: 0; transform: translate(-160px, -60px) rotate(-540deg); } }
 @keyframes throw { from { opacity: 0; transform: translate(-120px, -150px) rotate(-200deg); } }
 

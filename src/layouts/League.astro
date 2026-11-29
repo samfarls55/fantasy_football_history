@@ -11,7 +11,7 @@ const username = viewer(Astro);
 // A failed page keeps the way back to the username's leagues; without one, the lookup under the reason is the way back.
 const leagues = username ? { href: `/?${new URLSearchParams({ u: username, list: '' })}`, label: `${username}’s leagues` } : failure ? undefined : { href: '/', label: 'Find your league' };
 ---
-<Base title={failure === 'missing' ? 'League not found' : failure ? 'League history' : title} back={failure ? leagues : Astro.props.back ?? leagues} full={full || !!failure}>
+<Base title={failure === 'missing' ? 'League not found' : failure ? 'Rafters' : title} back={failure ? leagues : Astro.props.back ?? leagues} full={full || !!failure}>
   <Fragment slot="endzone">
     {failure ? (
       <>

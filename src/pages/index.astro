@@ -11,7 +11,7 @@ const leagues = lookup?.leagues;
 const arrive = (id: string) => `/leagues/${id}?${new URLSearchParams({ u: lookup!.name })}`;
 if (leagues?.length === 1 && !Astro.url.searchParams.has('list')) return Astro.redirect(arrive(leagues[0].id));
 ---
-<Base title="League history" full>
+<Base title="Rafters" full>
   <Fragment slot="endzone">
     <Lookup username={username} autofocus />
     {lookup === null && <p class="notice">No Sleeper user is named {username}. Check the spelling and try again.</p>}
