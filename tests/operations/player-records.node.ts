@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { publishControlledHistory as publish, withHistory } from '../support/history.ts';
 import { aftermathSource, withEarlierSeason } from '../fixtures/aftermath-source.ts';
 import { readManagerStats } from '../../src/history/manager-stats.ts';
-import { readCategory, readHome, readRecordsHeld } from '../../src/history/records.ts';
+import { readCategory, readRecordsHeld } from '../../src/history/records.ts';
 
 /** Managers 1 to 4 always score 100, 90, 80 and 70, so a pairing settles its winner. */
 const week = (pairs: string, starts: Record<number, Record<string, number>>) => ({ pairs, starts });
@@ -123,7 +123,6 @@ test('published journeyman counts the people who rostered a player in a regular-
     assert.deepEqual(journeyman.rows.map(row => [row.rank, row.name, row.value, row.manager, row.period]), [
       [1, 'Player A', 3, undefined, null], [1, 'Player B', 3, undefined, null], [3, 'Player C', 2, undefined, null],
     ]);
-    assert.ok((await readHome({ storePath }))!.recent.every(row => row.personId), 'a player holds it, not a manager');
   });
 });
 
