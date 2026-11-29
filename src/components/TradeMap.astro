@@ -38,7 +38,7 @@ const lines = pairs.map(({ a, b, count }) => ({ from: spot(a), to: spot(b), coun
         <svg viewBox="0 0 100 100" preserveAspectRatio="none">
           {lines.map(({ from, to, count, mine }) => <line class:list={{ mine }} x1={from.x} y1={from.y} x2={to.x} y2={to.y} stroke-width={1 + Math.min(count, 6) * 1.6} />)}
         </svg>
-        {spots.map(({ person, x, y, side, size }) => <span class:list={['trade-node', side, { mine: marked(person) }]} style={`left: ${x.toFixed(2)}%; top: ${y.toFixed(2)}%; --size: ${size.toFixed(1)}px`}><span data-person class:list={{ me: marked(person) }}>{person.name}</span></span>)}
+        {spots.map(({ person, x, y, side, size }) => <span class:list={['trade-node', `trade-node-${side}`, { mine: marked(person) }]} style={`left: ${x.toFixed(2)}%; top: ${y.toFixed(2)}%; --size: ${size.toFixed(1)}px`}><span data-person class:list={{ me: marked(person) }}>{person.name}</span></span>)}
       </div>}
       <details class="play-next trade-list">
         <summary>Every pair</summary>
