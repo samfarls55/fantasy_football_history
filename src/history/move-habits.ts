@@ -54,7 +54,7 @@ export const moveHabitStats: ManagerStat[] = [
   { key: 'pickups', place: 'moves', label: 'Pickups', unit: 'pickups', displayPrecision: 0, better: 'higher',
     values: archive => counts(archive, pickups(archive)),
     rule: 'Players added through completed waiver claims and free-agent moves, in any week.' },
-  { key: 'failed-claims', place: 'moves', label: 'Failed claims', unit: 'claims', displayPrecision: 0, better: 'higher',
+  { key: 'failed-claims', place: 'moves', label: 'Failed claims', unit: 'claims', displayPrecision: 0, better: 'higher', shame: true,
     values: archive => {
       const failed = adds(archive, archive.transactions.filter(move => move.status === 'failed' && move.type === 'waiver'));
       return counts(archive, failed, [...failed, ...pickups(archive).filter(({ move }) => move.type === 'waiver')]);

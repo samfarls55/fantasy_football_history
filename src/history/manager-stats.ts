@@ -37,6 +37,8 @@ export interface ManagerStat {
   rule: string;
   /** Which end ranks first. */
   better: 'higher' | 'lower';
+  /** Ranking first is bad, as on a shame record: the most finals lost. */
+  shame?: true;
   /** By person ID. A manager whose value is unknown has none. */
   values: (archive: Archive) => Map<string, StatValue>;
 }

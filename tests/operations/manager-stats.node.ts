@@ -42,6 +42,14 @@ test('published manager stats share competition ranks, start from the better end
   assert.equal(await read({}, { ...zeros, 3: { value: 0.4 } }), undefined, 'shown as 0');
 });
 
+test('a manager stat that is a shame to lead ranks as any other and says so', async () => {
+  const values = { 1: { value: Exact.from(3) }, 2: { value: Exact.from(1) } };
+  const shame = await read({ shame: true }, values);
+  assert.equal(shame.shame, true);
+  assert.deepEqual(ranks(shame), ranks(await read({}, values)));
+  assert.equal((await read({}, values)).shame, undefined);
+});
+
 test('published manager stats rank exact values exactly and inexact ones as displayed', async () => {
   const thirds = { 1: { value: Exact.from(100).divide(3) }, 2: { value: Exact.from('33.33') } };
   assert.deepEqual(ranks(await read({ displayPrecision: 1, percent: true }, thirds)), [['01', '33.3%', 'points', 1, false], ['02', '33.3%', 'points', 2, false]]);

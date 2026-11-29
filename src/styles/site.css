@@ -216,27 +216,23 @@ a[data-person]::before { content: ''; position: absolute; inset: min(-12px, (100
 .plays { list-style: none; display: grid; grid-template-columns: repeat(var(--across, 2), minmax(0, 1fr)); column-gap: var(--gutter); }
 @media (min-width: 1100px) { .plays { --across: 3; } }
 /* Title, figure, bars and context are four rows a card shares with the ones beside it, so a row's numbers and bars sit level however long a title runs. */
-.play { position: relative; min-width: 0; padding: var(--s-4) 0 var(--s-5); border-top: 3px dashed var(--chalk-faint); display: grid; grid-row: span 4; grid-template-rows: subgrid; }
-/* A last row holding one card spans the field: its name, figure and flag on the left, its bars and context across from them. */
-@media (min-width: 601px) and (max-width: 1099px) {
-  .play:last-child:nth-child(odd) { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); grid-template-rows: auto auto 1fr; column-gap: var(--gutter); }
-  .play:last-child:nth-child(odd) > :is(.play-title, .play-figure) { grid-column: 1; align-self: start; }
-  .play:last-child:nth-child(odd) > .ladder { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; }
-  .play:last-child:nth-child(odd) > .play-when { grid-column: 2; grid-row: 3; }
-  .play:last-child:nth-child(odd) > .flag { right: calc((100% - var(--gutter)) * 2 / 3 + var(--gutter)); }
+.play { position: relative; min-width: 0; padding: var(--s-4) 0 var(--s-5); border-top: 3px dashed var(--chalk-faint); display: grid; grid-row: span 4; grid-template-rows: subgrid; grid-auto-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: var(--gutter); }
+/* A last row holding one card spans the field and names itself `lone`: its name, figure and flag take the first column, its bars and context the second.
+   Only which card is alone depends on how many cards fit across, so the layout is written once, against the name. */
+@media (min-width: 601px) and (max-width: 1099px) { .play:last-child:nth-child(odd) { grid-column: 1 / -1; container: lone / inline-size; } }
+@media (min-width: 1100px) { .play:last-child:nth-child(3n + 1) { grid-column: 1 / -1; container: lone / inline-size; } }
+@container lone (min-width: 0) {
+  .play > :is(.play-title, .play-figure) { grid-column: 1; align-self: start; }
+  .play > .ladder { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; }
+  .play > .play-when { grid-column: 2; grid-row: 3; }
+  .play > .flag { right: calc((100% - var(--gutter)) * 2 / 3 + var(--gutter)); }
 }
+/* Cards beside one another stand either side of a dashed chalk line: every card but the first in its row draws one. */
+.play::before { position: absolute; left: calc(var(--gutter) / -2 - 1px); top: 24px; bottom: 24px; border-left: 3px dashed var(--chalk-faint); }
+.play:nth-child(even)::before { content: ''; }
 @media (min-width: 1100px) {
-  .play:last-child:nth-child(3n + 1) { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); grid-template-rows: auto auto 1fr; column-gap: var(--gutter); }
-  .play:last-child:nth-child(3n + 1) > :is(.play-title, .play-figure) { grid-column: 1; align-self: start; }
-  .play:last-child:nth-child(3n + 1) > .ladder { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; }
-  .play:last-child:nth-child(3n + 1) > .play-when { grid-column: 2; grid-row: 3; }
-  .play:last-child:nth-child(3n + 1) > .flag { right: calc((100% - var(--gutter)) * 2 / 3 + var(--gutter)); }
-}
-/* Cards beside one another stand either side of a dashed chalk line. */
-.play:nth-child(even)::before { content: ''; position: absolute; left: calc(var(--gutter) / -2 - 1px); top: 24px; bottom: 24px; border-left: 3px dashed var(--chalk-faint); }
-@media (min-width: 1100px) {
-  .play:nth-child(even)::before { content: none; }
-  .play:not(:nth-child(3n + 1))::before { content: ''; position: absolute; left: calc(var(--gutter) / -2 - 1px); top: 24px; bottom: 24px; border-left: 3px dashed var(--chalk-faint); }
+  .play::before { content: ''; }
+  .play:nth-child(3n + 1)::before { content: none; }
 }
 /* A title sits on its figure, so when the card across the line has a longer one the slack falls above, where it reads as the card's own padding. */
 .play-title { align-self: end; font-size: 20px; font-weight: 800; color: var(--chalk); }
@@ -916,15 +912,19 @@ tr.former th { font-weight: 600; }
 .book-index ~ .block { scroll-margin-top: calc(var(--top-h) + 52px); }
 .book-index ~ .block [id] { scroll-margin-top: calc(var(--top-h) + 76px); }
 .book-index + .block { margin-top: var(--s-6); }
+/* The book's sections stand a run of cards apart, not a full section: each opens on its own heading, and the index already parts them. */
+.book-index ~ .block + .block { margin-top: var(--s-6); }
 
 /* Who owns the record book: one bar per manager from a shared baseline, fame in chalk then shame in flag yellow, a 2px gap of turf between them.
    The bar ends in a 4px round; the baseline end stays square. The count at the tip carries the total. */
 .holders { --cols: minmax(0, 11.5rem) minmax(0, 1fr); }
-.holders-key { display: flex; gap: var(--s-4); padding-bottom: var(--s-2); border-bottom: 6px solid var(--paint); font: 800 15px/1.2 var(--text); }
+.holders-key { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-4); padding-bottom: var(--s-2); border-bottom: 6px solid var(--paint); font: 800 15px/1.2 var(--text); }
+.holders-key .play-how { margin-right: auto; font-weight: 400; }
 .holders-key span::before { content: ''; display: inline-block; width: 18px; height: 12px; margin-right: 8px; vertical-align: -1px; border-radius: 0 3px 3px 0; }
 .key-fame::before { background: var(--paint); }
 .key-shame::before { background: var(--flag); }
 .holders ol { list-style: none; }
+@media (min-width: 900px) { .holders ol { columns: 2; column-gap: var(--gutter); } .holders li { break-inside: avoid; } }
 .holders li { display: grid; grid-template-columns: var(--cols); column-gap: var(--s-3); align-items: center; min-height: 40px; border-bottom: 2px solid var(--chalk-faint); animation: rise 420ms ease-out both; animation-delay: calc(var(--i) * 30ms); }
 .holders li:not(.former) + .former { border-top: 3px dashed var(--chalk-faint); }
 .holders .former { color: var(--chalk); }
