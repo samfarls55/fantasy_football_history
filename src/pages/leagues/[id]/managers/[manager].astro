@@ -59,15 +59,15 @@ const career: { key?: string; label: string; rule: string; figure: string | numb
   ...page.belt ? [{ label: 'The belt', rule: beltRule, figure: page.belt.reigns, unit: recordUnit('reigns', page.belt.reigns) }] : [],
   ...page.belt && page.belt.bestRun !== null ? [{ label: run.name, rule: run.rule, figure: page.belt.bestRun, unit: recordUnit(run.unit, page.belt.bestRun) }] : [],
 ] : [];
-/** Every rank but seasons played, drawn as a ball on a line; at is where the ball sits, first place 0 and last place 1, so it already reads the stat's direction. */
-const ranked = (page?.ranks ?? []).filter(stat => stat.key !== 'seasons').map(({ key, place, label, rule, better, row, of, last }) => ({
-  place, at: last ? 1 : of > 1 ? (row.rank - 1) / (of - 1) : 0, tied: row.tied,
-  props: { ...row, href: statHref(Astro, { place, key }), label, rule, of, low: better === 'lower', last },
-}));
+/** Every rank but seasons played, drawn as a ball on a line. How far from good the rank sits, 0 at best and 1 at worst: first place is best unless leading the stat is a shame. */
+const ranked = (page?.ranks ?? []).filter(stat => stat.key !== 'seasons').map(({ key, place, label, rule, better, shame, row, of, last }) => {
+  const at = last ? 1 : of > 1 ? (row.rank - 1) / (of - 1) : 0;
+  return { place, worse: shame ? 1 - at : at, tied: row.tied, props: { ...row, href: statHref(Astro, { place, key }), label, rule, of, low: better === 'lower', last } };
+});
 /** Their three best and three worst ranks lead, one they hold alone before one they share; with fewer than six, the two would overlap, so only the full list shows. */
 const split = ranked.length >= 6 ? {
-  best: ranked.toSorted((a, b) => a.at - b.at || Number(a.tied) - Number(b.tied)).slice(0, 3),
-  worst: ranked.toSorted((a, b) => b.at - a.at || Number(a.tied) - Number(b.tied)).slice(0, 3),
+  best: ranked.toSorted((a, b) => a.worse - b.worse || Number(a.tied) - Number(b.tied)).slice(0, 3),
+  worst: ranked.toSorted((a, b) => b.worse - a.worse || Number(a.tied) - Number(b.tied)).slice(0, 3),
 } : null;
 /** The full list waits behind one disclosure when best and worst lead it. */
 const Every = split ? 'details' : 'div';
