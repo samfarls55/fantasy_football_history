@@ -38,7 +38,11 @@ const { frame, view } = await openPage(Astro, 'records', async storePath => ({
 </League>
 
 <script is:inline define:vars={{ retiredGroups }}>
-  // A section the seven groups had, like #draft, opens the section that took it.
-  const to = retiredGroups[location.hash.slice(1)];
-  if (to) location.replace(`#${to}`);
+  // A section the seven groups had, like #draft, opens the section that took it, on arrival or when only the fragment changes.
+  const follow = () => {
+    const to = retiredGroups[location.hash.slice(1)];
+    if (to) location.replace(`#${to}`);
+  };
+  follow();
+  addEventListener('hashchange', follow);
 </script>

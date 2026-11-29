@@ -217,18 +217,20 @@ a[data-person]::before { content: ''; position: absolute; inset: min(-12px, (100
 @media (min-width: 1100px) { .plays { --across: 3; } }
 /* Title, figure, bars and context are four rows a card shares with the ones beside it, so a row's numbers and bars sit level however long a title runs. */
 .play { position: relative; min-width: 0; padding: var(--s-4) 0 var(--s-5); border-top: 3px dashed var(--chalk-faint); display: grid; grid-row: span 4; grid-template-rows: subgrid; }
-/* A last row holding one card spans the field: its name and figure on the left, its bars and context across from them. */
+/* A last row holding one card spans the field: its name, figure and flag on the left, its bars and context across from them. */
 @media (min-width: 601px) and (max-width: 1099px) {
   .play:last-child:nth-child(odd) { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); grid-template-rows: auto auto 1fr; column-gap: var(--gutter); }
   .play:last-child:nth-child(odd) > :is(.play-title, .play-figure) { grid-column: 1; align-self: start; }
   .play:last-child:nth-child(odd) > .ladder { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; }
   .play:last-child:nth-child(odd) > .play-when { grid-column: 2; grid-row: 3; }
+  .play:last-child:nth-child(odd) > .flag { right: calc((100% - var(--gutter)) * 2 / 3 + var(--gutter)); }
 }
 @media (min-width: 1100px) {
   .play:last-child:nth-child(3n + 1) { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); grid-template-rows: auto auto 1fr; column-gap: var(--gutter); }
   .play:last-child:nth-child(3n + 1) > :is(.play-title, .play-figure) { grid-column: 1; align-self: start; }
   .play:last-child:nth-child(3n + 1) > .ladder { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; }
   .play:last-child:nth-child(3n + 1) > .play-when { grid-column: 2; grid-row: 3; }
+  .play:last-child:nth-child(3n + 1) > .flag { right: calc((100% - var(--gutter)) * 2 / 3 + var(--gutter)); }
 }
 /* Cards beside one another stand either side of a dashed chalk line. */
 .play:nth-child(even)::before { content: ''; position: absolute; left: calc(var(--gutter) / -2 - 1px); top: 24px; bottom: 24px; border-left: 3px dashed var(--chalk-faint); }
@@ -1055,8 +1057,8 @@ tr.former th { font-weight: 600; }
   .standings-record { font-size: 15px; }
   .standings-rate { font-size: 13px; }
   .book-index { margin: 0 -20px; padding: 0 0 0 20px; gap: var(--s-3); }
-  /* The five groups fit one row at 390px, beside the flag's key. */
-  .book-index ol { gap: 0 12px; }
+  /* The five groups fit one row beside the flag's key, down to a 360px phone. */
+  .book-index ol { gap: 0 clamp(8px, 100vw - 378px, 12px); }
   .book-index a { font-size: 15px; min-height: 46px; }
   .book-key { padding-right: 14px; font-size: 14px; }
   .book-key .key-flag { width: 22px; }
