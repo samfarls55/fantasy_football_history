@@ -8,7 +8,17 @@ import { isViewer } from '../league-page.ts';
 import type { readTradeMap } from '../history/trades.ts';
 
 interface Props { map: NonNullable<Awaited<ReturnType<typeof readTradeMap>>> }
-const { managers, pairs } = Astro.props.map;
+const { pairs } = Astro.props.map;
+// PROTOTYPE: the ring seats each manager beside the one they've traded with most among those still standing, starting from the busiest,
+// so the heavy lines run around the ring's edge instead of across it.
+const traded = (a: typeof pairs[number]['a'], b: typeof pairs[number]['a']) => pairs.find(pair => pair.a === a && pair.b === b || pair.a === b && pair.b === a)?.count ?? 0;
+const managers = [Astro.props.map.managers[0]];
+const waiting = Astro.props.map.managers.slice(1);
+while (waiting.length) {
+  const last = managers.at(-1)!;
+  const next = waiting.reduce((best, person) => traded(last, person) > traded(last, best) ? person : best, waiting[0]);
+  managers.push(...waiting.splice(waiting.indexOf(next), 1));
+}
 const marked = (...people: typeof managers) => people.some(person => isViewer(Astro, person.name));
 const spots = managers.map((person, index) => {
   const turn = -Math.PI / 2 + index * 2 * Math.PI / managers.length;
@@ -30,9 +40,12 @@ const lines = pairs.map(({ a, b, count }) => ({ from: spot(a), to: spot(b), coun
         </svg>
         {spots.map(({ person, x, y, side, size }) => <span class:list={['trade-node', side, { mine: marked(person) }]} style={`left: ${x.toFixed(2)}%; top: ${y.toFixed(2)}%; --size: ${size.toFixed(1)}px`}><span data-person class:list={{ me: marked(person) }}>{person.name}</span></span>)}
       </div>}
-      <ul class="trade-pairs" aria-labelledby="trade-map-name">
-        {pairs.map(({ a, b, count }) => <li><strong class="trade-total">{count}<span class="unseen"> {recordUnit('trades', count)}</span></strong><span class="trade-who"><Manager name={a.name} /> and <Manager name={b.name} /></span></li>)}
-      </ul>
+      <details class="play-next trade-list">
+        <summary>Every pair</summary>
+        <ul class="trade-pairs" aria-labelledby="trade-map-name">
+          {pairs.map(({ a, b, count }) => <li><strong class="trade-total">{count}<span class="unseen"> {recordUnit('trades', count)}</span></strong><span class="trade-who"><Manager name={a.name} /> and <Manager name={b.name} /></span></li>)}
+        </ul>
+      </details>
     </div>
   </Section>
 )}

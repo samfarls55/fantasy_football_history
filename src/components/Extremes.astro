@@ -5,14 +5,14 @@ import Manager from './Manager.astro';
 import Section from './Section.astro';
 import type { StatView } from '../history/manager-stats.ts';
 
-interface Props { top: StatView; bottom: StatView }
-const { top, bottom } = Astro.props;
+interface Props { top: StatView; bottom: StatView; heading?: 'h2' | 'h3' }
+const { top, bottom, heading } = Astro.props;
 const low = new Map(bottom.rows.map(row => [row.personId, row]));
 const rows = top.rows.map(high => ({ high, low: low.get(high.personId) })).sort((a, b) => Number(b.high.current) - Number(a.high.current));
 const longest = Math.max(1, ...top.rows.map(row => row.value), ...bottom.rows.map(row => row.value));
 const share = (value = 0) => `--share: ${(value / longest).toFixed(3)}`;
 ---
-<Section id="extremes" title="Hot and cold weeks">
+<Section id="extremes" title="Hot and cold weeks" heading={heading}>
   <div class="extremes">
     <div class="extremes-head">
       <div id={bottom.key}><span class="stat-label">{bottom.label}</span><details class="play-how"><summary class="play-unit">{bottom.unit}</summary><p>{bottom.rule}</p></details></div>

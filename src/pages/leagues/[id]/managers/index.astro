@@ -1,0 +1,98 @@
+---
+// PROTOTYPE (proto/four-tabs). Managers: every manager as a card that opens their page, then one comparison of everyone at a time,
+// switched by ?compare=. Careers, Games and Luck open with a chart; every group keeps its full sortable table.
+import League from '../../../../layouts/League.astro';
+import Diverging from '../../../../components/Diverging.astro';
+import Dumbbell from '../../../../components/Dumbbell.astro';
+import Extremes from '../../../../components/Extremes.astro';
+import Manager from '../../../../components/Manager.astro';
+import ScheduleSwap from '../../../../components/ScheduleSwap.astro';
+import ShareLink from '../../../../components/ShareLink.astro';
+import Stats from '../../../../components/Stats.astro';
+import { compareGroups, compareHref, fixed, openPage, saysUnit, statHref } from '../../../../league-page.ts';
+import { readBadges } from '../../../../history/badges.ts';
+import { readManagers } from '../../../../history/managers.ts';
+import { readManagerStats } from '../../../../history/manager-stats.ts';
+import { readCareerLuck } from '../../../../history/proto-luck.ts';
+import { readScheduleSwap } from '../../../../history/schedule-swap.ts';
+
+const asked = Astro.url.searchParams.get('compare');
+const group = compareGroups.find(entry => entry.key === asked) ?? compareGroups[0];
+
+const { frame, view } = await openPage(Astro, 'managers', async storePath => ({
+  managers: (await readManagers({ storePath }))!,
+  badges: (await readBadges({ storePath }))!,
+  stats: (await readManagerStats({ storePath, places: [group.place] }))!,
+  careers: group.key === 'careers' ? (await readManagerStats({ storePath, places: ['legacy'] }))! : [],
+  luck: group.key === 'luck' ? await readCareerLuck({ storePath }) : null,
+  swap: group.key === 'luck' ? await readScheduleSwap({ storePath, season: Astro.url.searchParams.get('season') ?? undefined }) : null,
+}));
+const groups = compareGroups.filter(entry => frame.places.includes(entry.place));
+const stat = (key: string) => view?.stats.find(entry => entry.key === key);
+const current = view?.managers.filter(manager => manager.current) ?? [];
+const former = view?.managers.filter(manager => !manager.current) ?? [];
+const finals = (manager: typeof current[number]) => manager.seasons.filter(season => season.runnerUp).length;
+
+// Careers: power rating against the 1,500 everyone starts from, with titles and finals lost beside each name.
+const rating = stat('power-rating');
+const greatest = rating?.rows.map(row => {
+  const manager = view!.managers.find(manager => manager.id === row.personId)!;
+  return { name: row.name, current: row.current, value: row.value - 1500, figure: row.figure, titles: manager.facts.championships, finals: finals(manager) };
+});
+// Games: the week's top and bottom scores are drawn against each other, and early against late win rates; the rest stay columns.
+const [top, bottom, early, late] = ['top-scores', 'bottom-scores', 'early-wins', 'late-wins'].map(stat);
+const drawn = group.key === 'games' && top && bottom ? [top, bottom] : [];
+const columns = view?.stats.filter(entry => !drawn.includes(entry)) ?? [];
+const luckRule = 'Each completed regular-season week counts as the share of the league they outscored. Added up, those are their expected wins. The bar is how many more or fewer they actually won.';
+---
+<League title={`Managers · ${view?.league}`} failure={frame.failure} league={frame.league} page="managers">
+  {view && (
+    <>
+      <section class="block" id="managers" aria-label="Managers">
+        <ul class="roster">
+          {current.map((manager, index) => {
+            const badge = view.badges.find(badge => badge.personId === manager.id);
+            return (
+              <li style={`--i: ${index}`}>
+                <p class="roster-name"><Manager name={manager.name} /></p>
+                <p class="roster-line">
+                  {manager.facts.championships > 0 && <span class="pennants" aria-label={`${manager.facts.championships} ${manager.facts.championships > 1 ? 'titles' : 'title'}`}>{Array.from({ length: manager.facts.championships }, () => <i aria-hidden="true" />)}</span>}
+                  <span class="roster-record">{manager.facts.record}</span>
+                  <span class="roster-years">{manager.range}</span>
+                </p>
+                {badge && <p class="roster-badge"><strong class="badge">{badge.badge}</strong><a class="badge-stat" href={statHref(Astro, badge)}>{badge.label}</a> <span class="badge-figure">{badge.names && `${badge.names.join(', ')}, `}{badge.figure}{!saysUnit(badge.label, badge.unit) && ` ${badge.unit}`}</span></p>}
+              </li>
+            );
+          })}
+        </ul>
+        {former.length > 0 && <p class="roster-former"><span class="painted">Former</span>{former.map(manager => <span><Manager name={manager.name} /> <span class="roster-years">{manager.range}</span></span>)}</p>}
+      </section>
+
+      <section class="block" id="compare">
+        <h2 class="painted"><span><span id="compare-name">Compare {group.name.toLowerCase()}</span><ShareLink label={`Share ${group.name}`} query={group.key === 'careers' ? {} : { compare: group.key }} hash="#compare" /></span></h2>
+        <nav class="compare-switch" aria-label="Compare">
+          {groups.map(entry => <a href={compareHref(Astro, entry.key)} aria-current={entry === group ? 'page' : undefined}>{entry.name}</a>)}
+        </nav>
+
+        {group.key === 'careers' && rating && greatest && (
+          <Diverging id="greatest" title="Who’s the greatest" heading="h3" unit={rating.unit} rule={`${rating.rule} Solid pennants are titles, hollow ones finals lost.`} left="Below 1,500" right="Above 1,500" rows={greatest} />
+        )}
+        {group.key === 'games' && (
+          <>
+            {top && bottom && <Extremes top={top} bottom={bottom} heading="h3" />}
+            {early && late && <Dumbbell id="early-late" title="Fast starters, closers" from={early} to={late} />}
+          </>
+        )}
+        {group.key === 'luck' && view.luck && (
+          <Diverging id="luck" title="Wins vs expected" heading="h3" unit="wins above or below expected" rule={luckRule} left="Unlucky" right="Lucky"
+            rows={view.luck.map(row => ({ name: row.name, current: row.current, value: row.actual - row.expected, figure: `${row.actual > row.expected ? '+' : ''}${fixed(row.actual - row.expected, 1)}`, note: `${fixed(row.actual, 1)} won, ${fixed(row.expected, 1)} expected` }))} />
+        )}
+
+        <div class="compare-table">
+          <Stats labelledby="compare-name" stats={columns} by={group.key === 'careers' ? ['titles', 'win-rate'] : undefined} />
+        </div>
+        {group.key === 'luck' && <ScheduleSwap swap={view.swap} />}
+      </section>
+    </>
+  )}
+</League>

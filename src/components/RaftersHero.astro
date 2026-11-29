@@ -1,0 +1,26 @@
+---
+// PROTOTYPE (proto/four-tabs). The champions as banners hung in the rafters, oldest first, the league's jersey hung ahead of them.
+// A season still in play hangs an empty frame with the ball. The visitor's own titles are white cloth.
+import Manager from './Manager.astro';
+import { isViewer } from '../league-page.ts';
+
+interface Props { league: string; plates: { year: string; complete: boolean; champions: string[] }[] }
+const { league, plates } = Astro.props;
+---
+<section class="rafters" id="champions" aria-labelledby="champions-name" style={`--n: ${plates.length}`}>
+  <h1 class="unseen" id="champions-name">{league} champions</h1>
+  <div class="beam" aria-hidden="true"></div>
+  <ol class="hung">
+    <li class="jersey" aria-hidden="true"><img src="/logo.svg" alt="" width="1091" height="1048" /></li>
+    {plates.map((plate, index) => (
+      <li class:list={['banner', { live: !plate.complete, mine: plate.champions.some(name => isViewer(Astro, name)) }]} style={`--i: ${index}`}>
+        <span class="banner-cloth">
+          <span class="banner-year">{plate.year}</span>
+          {plate.complete
+            ? <span class="banner-name">{plate.champions.length ? plate.champions.map((champion, at) => <>{at > 0 && ' & '}<Manager name={champion} /></>) : '—'}</span>
+            : <span class="banner-live"><span class="ball" aria-hidden="true" />In play</span>}
+        </span>
+      </li>
+    ))}
+  </ol>
+</section>

@@ -1,0 +1,27 @@
+---
+// PROTOTYPE (proto/four-tabs). All-time standings: one bar per manager split into wins, ties and losses, best win rate first, with a pennant for each title.
+// A tick marks .500. Former managers trail under a dashed line, as in the tables.
+import Manager from './Manager.astro';
+import Section from './Section.astro';
+import { fixed } from '../league-page.ts';
+
+interface Row { name: string; current: boolean; wins: number; losses: number; ties: number; games: number; winPercentage: number | null; titles: number; record: string }
+interface Props { rows: Row[]; rule: string }
+const { rule } = Astro.props;
+const rows = Astro.props.rows.filter(row => row.games > 0)
+  .sort((a, b) => Number(b.current) - Number(a.current) || (b.winPercentage ?? 0) - (a.winPercentage ?? 0) || b.wins - a.wins);
+const share = (count: number, row: Row) => (count / row.games * 100).toFixed(2);
+---
+<Section id="standings" title="All-time standings">
+  <details class="play-how"><summary class="play-unit">regular-season record</summary><p>{rule}</p></details>
+  <ol class="standings">
+    {rows.map(row => (
+      <li class:list={{ former: !row.current }}>
+        <span class="standings-who"><Manager name={row.name} />{row.titles > 0 && <span class="pennants" aria-label={`${row.titles} ${row.titles > 1 ? 'titles' : 'title'}`}>{Array.from({ length: row.titles }, () => <i aria-hidden="true" />)}</span>}</span>
+        <span class="standings-bar" aria-hidden="true"><i class="w" style={`width: ${share(row.wins, row)}%`} /><i class="t" style={`width: ${share(row.ties, row)}%`} /><i class="l" style={`width: ${share(row.losses, row)}%`} /></span>
+        <span class="standings-record">{row.record}</span>
+        <span class="standings-rate">{row.winPercentage === null ? '—' : `${fixed(row.winPercentage, 1)}%`}</span>
+      </li>
+    ))}
+  </ol>
+</Section>

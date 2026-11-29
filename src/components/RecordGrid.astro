@@ -16,6 +16,8 @@ interface GridCell {
   better?: boolean;
   /** Boxed: the manager's own record. */
   actual?: boolean;
+  /** PROTOTYPE: the share of games won, which shades the cell: darker ground the more one-sided in the row's favour, chalk the more against. */
+  share?: number;
   /** Where the record leads, and what it says there. */
   link?: { href: string; label: string };
 }
@@ -33,7 +35,7 @@ const { labelledby, rowLabel, columnLabel, rows } = Astro.props;
         <tr>
           <th scope="row"><Manager name={row.name} /></th>
           {row.cells.map(cell => cell ? (
-            <td class:list={[{ better: cell.better, actual: cell.actual }]}>
+            <td class:list={[{ better: cell.better, actual: cell.actual }]} style={cell.share === undefined ? undefined : cell.share >= 0.5 ? `background: rgba(0, 20, 5, ${((cell.share - 0.5) * 1.3).toFixed(3)})` : `background: rgba(248, 248, 243, ${((0.5 - cell.share) * 0.3).toFixed(3)})`}>
               {cell.link ? <a href={cell.link.href} aria-label={cell.link.label}>{cell.record}</a> : cell.record}
               {cell.actual && <span class="unseen"> actual record</span>}
             </td>
