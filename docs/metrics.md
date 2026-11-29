@@ -100,6 +100,8 @@ For a team in a completed week with n eligible scoring teams, expected wins for 
 
 Unluckiest season ranks expected wins minus actual wins, with the largest positive difference first. The season table's Wins vs expected shows actual wins minus expected wins. These have opposite signs intentionally. Example: expected 8.5, actual 6 gives an unluckiest-season value of 2.5 and a season-table value of -2.5. Luckiest season ranks actual wins minus expected wins, the same sign as the season table, largest first.
 
+The Luck comparison's chart adds up each person's actual and expected wins over their completed seasons, using only seasons with full regular-season coverage, and draws actual minus expected. These are the same season comparisons the two season awards rank. A season still being played adds nothing. `src/history/career-luck.ts` sums them as exact rationals and converts only for display.
+
 Best season without a title uses dominance among completed nonchampionship team-seasons. Most dominant season uses the same dominance calculation across all completed candidates. Neither ranks a current unfinished season as a full-season award.
 
 `src/history/season-comparisons.ts` is the shared calculation source for these three categories and the standings comparisons. Keep official totals and weekly fractions as reduced `Exact` rationals through the season sum and rank comparison; convert and round only for display. Nine weeks with one of nine opponents outscored contribute nine fractions of 1/9, exactly one expected win, not a sum of decimal approximations. A tied all-play score contributes exactly one half before the weekly denominator.
@@ -161,14 +163,14 @@ One completed season shows at a time, the newest unless the `season` URL paramet
 
 ## Careers
 
-Legacy's careers table (`src/history/careers.ts`) has one row per person, former managers included and marked. Current managers lead, by titles and then win percentage. Games are completed regular-season ones, the current season's included.
+The Careers comparison on Managers (`src/history/careers.ts`) has one row per person, former managers included and marked. Current managers lead, by titles and then win percentage. Games are completed regular-season ones, the current season's included.
 
 - **Titles, finals lost:** champions and runners-up of resolved title contests. **Playoffs:** seasons they qualified. An unresolved title counts for nobody, so a league with no resolved title has neither column.
 - **PPG, PPG against:** career points and points against, divided by games played. No games leaves them unknown. Fewer points against ranks first.
 - **Power rating:** Elo, in rating points. Everyone starts at 1500 and each contest moves the two people's ratings by 24 × (result − expected result), where a win is 1, a tie 0.5, and expected = 1 / (1 + 10^((opponent's rating − own rating) / 400)). Seasons and weeks run in order, every contest of a week uses the ratings from before that week, and ratings carry from season to season with the person. A new person on an old roster starts at 1500. It shows whole numbers and ranks by the number shown.
 - **Biggest swing:** the largest absolute difference between a person's final finishes in two consecutive completed seasons, whichever roster they held. A season away, an unfinished season or an unknown finish makes no pair, and no pair leaves it unknown. The seasons it happened in are its sample, as "1st to 10th in 2020"; of equal changes the latest shows, with how many more there were.
 
-Most finals lost without a title ranks people who lost at least one final and hold no resolved title in any season. Most dominant season is left off Legacy when every team-season that leads it also leads Home's headline, Best season without a title. A manager's page leaves it out the same way, when each of their team-seasons that leads it also leads Best season without a title.
+Most finals lost without a title ranks people who lost at least one final and hold no resolved title in any season. Most dominant season is left out of the record book when every team-season that leads it also leads Best season without a title, the book's first record. A manager's page leaves it out the same way, when each of their team-seasons that leads it also leads Best season without a title.
 
 ## Rivalries and nemesis
 
@@ -190,13 +192,15 @@ Current rivalry streaks (`readRivalryStreaks`) use the same games: the current r
 
 Each current and former person has one page, holding only results they earned. Finishes list their completed seasons with the season's team count; a finish the bracket doesn't establish stays unknown. Their record against everyone, and the list of meetings, use the combined scope and mark championship-playoff contests.
 
-A person holds a record category when they share its first rank in the default selection, all seasons and regular scope. A tied closest game belongs to both managers. A descending category led by zero is held by nobody, so its tab leaves the card out, and a blocked category has no holder. `readRecordsHeld` in `src/history/records.ts` reads every registered category, fame before shame, less one whose `unless` category already leads with the same result, so a category's name, unit, precision, one-line rule and shame flag live in the registry.
+A person holds a record category when they share its first rank in the default selection, all seasons and regular scope. A tied closest game belongs to both managers. A descending category led by zero is held by nobody, so the record book leaves the card out, and a blocked category has no holder. `readRecordsHeld` in `src/history/records.ts` reads every registered category, fame before shame, less one whose `unless` category already leads with the same result, so a category's name, unit, precision, one-line rule and shame flag live in the registry. Each card puts the person's own row first.
+
+The record book opens on how many of its records each person holds, fame and shame apart, by the same rule. `readRecordCounts` counts only the places it is given, so the career categories without a place and the belt's record, which lives on Rivalries, stay out of the book's count. Every current manager has a row, zero included; a former manager has one once they hold a record.
 
 `src/history/manager-names.ts` resolves a name from a link in any letter case, or offers the nearest one: a name it starts (three letters or more), or one within one edit per four letters, at least one.
 
 ## Badges
 
-Each current manager has at most one badge, shown on Home and their page with the stat behind it. `src/history/badges.ts` lists the badges in order, each one manager stat and the end of it that earns the badge: Juggernaut (`top-scores`), Tinkerer (`pickups`), Bridesmaid (`finals-lost`), Night Owl (`late-night`), Wild Card (`boom-or-bust`, highest), Metronome (`boom-or-bust`, lowest), Own Worst Enemy (`losses-better-lineup`), Heartbroken (close-game losses), Cellar Dweller (`bottom-scores`), Rollercoaster (`one-year-change`), Ride or Die (`most-started`), Denied (`failed-claims`), Dealmaker (`trades`), Robbed (`robbed`), Bandit (`got-away`) and Closer (`late-wins`). All but Metronome go to the highest.
+Each current manager has at most one badge, shown on their Managers card and their page with the stat behind it. `src/history/badges.ts` lists the badges in order, each one manager stat and the end of it that earns the badge: Juggernaut (`top-scores`), Tinkerer (`pickups`), Bridesmaid (`finals-lost`), Night Owl (`late-night`), Wild Card (`boom-or-bust`, highest), Metronome (`boom-or-bust`, lowest), Own Worst Enemy (`losses-better-lineup`), Heartbroken (close-game losses), Cellar Dweller (`bottom-scores`), Rollercoaster (`one-year-change`), Ride or Die (`most-started`), Denied (`failed-claims`), Dealmaker (`trades`), Robbed (`robbed`), Bandit (`got-away`) and Closer (`late-wins`). All but Metronome go to the highest.
 
 A pair is a badge and a current manager whose value is above zero. Its rank is that manager's competition rank among current managers from the badge's end, so a zero still holds its place in the ranking and former managers hold none. Pairs go out lowest rank first, then in list order, then by person ID, each one only if its badge and manager are both free. A stat that is left out, or a manager without a value, makes no pair. Managers left over have no badge.
 
@@ -208,7 +212,7 @@ The belt starts with the first resolved champion in the archive, at that title c
 
 A season in the archive whose teams don't include the holder passes the belt as it opens, with no contest played: to the latest champion who has a team in it, or to nobody. A vacant belt goes to the next resolved champion, and a champion's return doesn't claim it. A vacancy is not a reign and holds no record. A league with no resolved title has no belt.
 
-`src/history/belt.ts` supplies the reigns to Home, Legacy, manager pages and `belt-run`, which ranks individual reigns with at least one defense, the current one included. The card says when the belt was taken, and the season filter selects the reigns that began then. A passed belt's start is the season alone.
+`src/history/belt.ts` supplies the reigns to Rafters, Rivalries, manager pages and `belt-run`, which ranks individual reigns with at least one defense, the current one included. The card says when the belt was taken, and the season filter selects the reigns that began then. A passed belt's start is the season alone.
 
 ## Player contributions and bench records
 
@@ -274,7 +278,7 @@ Most-drafted player, Most-drafted team, Most-drafted college and Average player 
 - **Age** is the days from the birth date to the date the draft started in America/New_York, over 365.25. A draft without a start time supplies no age. The average covers the picks with a known age, and the youngest average ranks first.
 - A named answer needs at least two picks, since answers picked once each are no tendency and would list a young league's whole roster. Ties list every answer. None of the four carries a sample.
 
-`src/history/drafts.ts` calculates all four. They open the Draft tab alone in a league whose drafts supply no draft result.
+`src/history/drafts.ts` calculates all four. In a league whose drafts supply no draft result, they alone give it a Draft comparison.
 
 ## The ex and lopsided trades
 
@@ -300,12 +304,6 @@ These count recorded events in any week of any season, for whoever held the rost
 - **Trades:** the Trades rule above, once for each person in the trade. The sample is the person's seasons.
 - **Can't quit you** (`cant-quit-you`): repeated completed pickups of one player by one person. A player picked up once is not a candidate. The row gives how many seasons it happened in.
 
-## Home leads
-
-Home shows one lead for each other visible tab. The chosen leads are `bridesmaid` (Legacy), `highest-score` (Games), `losses-better-lineup` (Excuses, whose worst end leads), `most-started` (Players), `best-steal` (Draft) and `pickups` (Moves). When nobody holds the chosen stat, the tab leads with the first stat on its page that somebody holds: cards before tables, except on Legacy, whose table comes first. A card the tab leaves out never leads, and neither does a manager stat every manager ties on. A tab with no such record or manager stat has no lead.
-
-`src/history/leads.ts` ranks the same registry entry the tab does. Every tie for first is named; managers who tie with different win–loss records each keep their own. The lead may word a column's label for a card, but its figure, unit and rule are the entry's.
-
 ## Recent Home results
 
 Label the list Recent top-ten results. Select performances currently in a category's first ten ranks, including ties, with a supported historical period. Order by historical event date, not import time, then category key and result ID for stable ties. Deduplicate the same category/result identity. Select the newest result from each distinct category until six places are filled, then fill any spare places from the remaining candidates. Present the selected results in their original historical order. A category entry links to its ranking with that result retained. This selection does not establish that a record was newly broken.
@@ -328,7 +326,7 @@ Tests through the import-to-public application boundary must cover ties, source 
 
 `src/history/metrics.ts` supplies career facts to manager/franchise profiles, season standings and career rankings. `src/history/decimal.ts` retains reduced BigInt rationals for sums, differences, products, quotients and comparisons. Category comparisons use `Exact.compare`; reduced `Exact.key` values establish canonical equality. Public numeric facts retain their existing shape; convert only after ranking or for display. Never feed a rounded display value back into a calculation.
 
-`src/history/records.ts` registers the four-group category catalog and category candidate calculators. Later category slices supply a calculator on their existing definition and return exact metrics with stable result IDs, relevant historical links, optional secondary identities and a supported historical period. The same persisted visitor reads, ranks, cutoff expansion, sorting and category page apply to all registered calculators. A category's `place` names the tab its card shows on, or the half of Excuses; `src/history/tabs.ts` derives the league's tabs from the places with a stat.
+`src/history/records.ts` registers the four-group category catalog and category candidate calculators. Later category slices supply a calculator on their existing definition and return exact metrics with stable result IDs, relevant historical links, optional secondary identities and a supported historical period. The same persisted visitor reads, ranks, cutoff expansion, sorting and category page apply to all registered calculators. A category's `place` names the record-book section its card shows in, where `home` and `legacy` share Legacy, or `rivalries` for the belt's record, which shows on Rivalries. `src/history/places.ts` reads which places a league has a stat for, and the Managers comparison offers a group for each.
 
 URL parameters are `season`, eligible `scope`, `sort`, `limit` (a rank boundary, initially 10), and optional `result` (stable selected result identity). Sorting rearranges the included canonical places; it does not change them. Show more increases the rank boundary and retains all equal-value rows. Championship links omit game scope.
 

@@ -1,17 +1,47 @@
 ---
+// Who holds the belt and how they got it, over a strip of this season's weeks: each reign a block from the week it was taken,
+// so the way the belt moves reads without its rule. The current reign is open-ended, with the ball on it.
 import Manager from './Manager.astro';
 import Section from './Section.astro';
-import { tabHref } from '../league-page.ts';
-import { beltRule, reignStart, type readBelt } from '../history/belt.ts';
+import { isViewer, pageHref } from '../league-page.ts';
+import { beltRule, type readBelt } from '../history/belt.ts';
 import { recordUnit } from '../history/records.ts';
 
 interface Props { belt: NonNullable<Awaited<ReturnType<typeof readBelt>>> }
-const reign = Astro.props.belt.reigns.at(-1);
+const { reigns, seasons } = Astro.props.belt;
+const reign = reigns.at(-1);
+const before = reigns.at(-2);
+const season = seasons.at(-1);
+// This season's reigns, each from the week it began to the week the next one did. One carried in from last season starts at week 1.
+const spans = season ? reigns.flatMap((each, index) => {
+  const next = reigns[index + 1]?.from;
+  if (each.from.year > season.year || next && (next.year < season.year || next.year === season.year && (next.week ?? 1) === 1)) return [];
+  return [{ ...each, start: each.from.year === season.year ? each.from.week ?? 1 : 1, end: next?.year === season.year ? next.week! : season.weeks + 1 }];
+}) : [];
+const took = reign?.from.week === null ? `Handed it at the start of ${reign.from.year}` : null;
 ---
-{reign?.person && (
-  <Section id="belt-holder" title="Holds the belt">
+{reign?.person && season && (
+  <Section id="belt-holder" title="The belt">
     <p class="belt-holder"><Manager name={reign.person.name} /></p>
-    <details class="play-how"><summary class="play-unit">{reign.defenses} {recordUnit('defenses', reign.defenses)} since {reignStart(reign.from)}</summary><p>{beltRule}</p></details>
-    <a class="belt-all" href={`${tabHref(Astro, 'legacy')}#belt`}>Every reign</a>
+    <p class="belt-how">
+      {took ?? <>Took it from {before?.person ? <Manager name={before.person.name} /> : 'nobody'} in Week&nbsp;{reign.from.week}, {reign.from.year}</>}
+      <span class="belt-defenses">{reign.defenses ? `${reign.defenses} ${recordUnit('defenses', reign.defenses)} since` : 'No defenses yet'}</span>
+    </p>
+    <figure class="belt-strip" style={`--weeks: ${season.weeks}`}>
+      <figcaption class="unseen">Belt holders in {season.year}, by week</figcaption>
+      <ol>
+        {spans.map((span, index) => (
+          <li class:list={{ vacant: !span.person, now: index === spans.length - 1, mine: span.person && isViewer(Astro, span.person.name) }} style={`--from: ${span.start}; --to: ${span.end}`}>
+            <span class="strip-name">{span.person?.name ?? 'Vacant'}</span>
+            <span class="strip-week">Wk {span.start}</span>
+          </li>
+        ))}
+      </ol>
+      <p class="strip-axis" aria-hidden="true"><span>{season.year}</span><span>Week {season.weeks}</span></p>
+    </figure>
+    <div class="belt-foot">
+      <details class="play-how"><summary class="play-unit">How it moves</summary><p>{beltRule}</p></details>
+      <a class="belt-all" href={`${pageHref(Astro, 'rivalries')}#belt`}>Every reign</a>
+    </div>
   </Section>
 )}

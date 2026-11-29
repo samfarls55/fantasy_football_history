@@ -1,0 +1,38 @@
+---
+// Records: every single-event record in one book. Who holds the most opens it; then a section per subject under a sticky index.
+// Titles by draft slot is drawn, so it leads Draft as a chart instead of a card.
+import League from '../../../layouts/League.astro';
+import RecordHolders from '../../../components/RecordHolders.astro';
+import Records from '../../../components/Records.astro';
+import Section from '../../../components/Section.astro';
+import SlotTitles from '../../../components/SlotTitles.astro';
+import { openPage, recordSections } from '../../../league-page.ts';
+import { readCategory, readPlaceRecords, readRecordCounts } from '../../../history/records.ts';
+
+const { frame, view } = await openPage(Astro, 'records', async storePath => ({
+  sections: (await Promise.all(recordSections.map(async section => ({ ...section,
+    records: (await readPlaceRecords(section.places, { storePath }))! })))).filter(section => section.records.length),
+  slotRows: (await readCategory('titles-by-slot', { storePath, limit: 1000 }))?.rows ?? [],
+  holders: (await readRecordCounts(recordSections.flatMap(section => section.places), { storePath }))!,
+}));
+---
+<League title={`Records · ${view?.league}`} failure={frame.failure} league={frame.league} page="records">
+  {view && (
+    <>
+      <nav class="book-index" aria-label="Record book">
+        <ol>{view.sections.map(({ key, name }) => <li><a href={`#${key}`}>{name}</a></li>)}</ol>
+        <p class="book-key" aria-hidden="true"><svg class="key-flag" viewBox="0 0 56 46"><path class="flag-cloth" d="M13 11c9-6 20-3 30-6 4-1 8 0 10 2l-3 26c-8 4-17 1-25 4-5 2-10 3-14 1z" /><circle class="flag-knot" cx="11" cy="11" r="7" /></svg>Shame</p>
+      </nav>
+      <RecordHolders rows={view.holders} />
+      {view.sections.map(({ key, name, records }) => {
+        const slots = records.find(record => record.category.key === 'titles-by-slot');
+        return (
+          <Section id={key} title={name}>
+            {slots && <SlotTitles category={slots.category} rows={view.slotRows} heading="h3" />}
+            <Records views={records.filter(record => record !== slots)} heading="h3" />
+          </Section>
+        );
+      })}
+    </>
+  )}
+</League>

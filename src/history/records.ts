@@ -19,7 +19,7 @@ import { perArchive } from './per-archive.ts';
 import { gameScopes } from './scope.ts';
 import { seasonCandidates } from './season-comparisons.ts';
 import { plural } from './wording.ts';
-import type { Place } from './tabs.ts';
+import type { Place } from './places.ts';
 import type { Archive, Scope } from './types.ts';
 
 export const recordGroups = ['Careers', 'Seasons', 'Matchups', 'Players'] as const;
@@ -111,7 +111,7 @@ export const recordCategories: CategoryDefinition[] = [
     rule: 'The loser’s official score in a regular-season game. A tie isn’t a loss.' },
   { key: 'dominant-season', name: 'Most dominant season', group: 'Seasons', place: 'legacy', unless: 'best-without-title', unit: 'scoring vs league', percent: true, signed: true, displayPrecision: 1, scope: 'regular', completedSeasons: true, candidates: seasonCandidates('dominant-season'),
     rule: 'Their regular-season points per game vs the league average.' },
-  { key: 'belt-run', name: 'Longest belt run', group: 'Matchups', place: 'legacy', unit: 'defenses', displayPrecision: 0, scope: 'none', candidates: beltCandidates,
+  { key: 'belt-run', name: 'Longest belt run', group: 'Matchups', place: 'rivalries', unit: 'defenses', displayPrecision: 0, scope: 'none', candidates: beltCandidates,
     rule: 'Games in one reign the belt holder didn’t lose, regular season and championship playoffs together.' },
   { key: 'bridesmaid', name: 'Most finals lost without a title', group: 'Careers', place: 'legacy', unit: 'finals', displayPrecision: 0, shame: true, scope: 'none', candidates: bridesmaidCandidates,
     rule: 'Championship games lost by managers who have never won one.' },
@@ -249,7 +249,7 @@ function isTold(archive: Archive, category: Pick<CategoryDefinition, 'unless'>, 
   return recordCategories.some(other => other.key === category.unless && ranking(archive, other).leaders.some(leader => leader.id === row.id));
 }
 /** A record's card in its place. A record nobody holds has no card, nor does one another record already tells. */
-export function recordCard(archive: Archive, category: CategoryDefinition) {
+function recordCard(archive: Archive, category: CategoryDefinition) {
   const view = ranking(archive, category);
   return isHeld(view) && view.leaders.some(row => !isTold(archive, category, row)) ? view : null;
 }
@@ -259,13 +259,28 @@ export async function readPlaceRecords(places: readonly Place[], options: { stor
   if (!archive) return null;
   return recordCategories.filter(category => category.place && places.includes(category.place)).flatMap(category => recordCard(archive, category) ?? []);
 }
-/** Every record a person holds or shares, fame before shame. One that another record already tells for them is left out. */
+/** Whether a person leads this record, alone, tied, or as either side of a tied game. A record another record already tells for them isn't theirs twice. */
+function leads(archive: Archive, view: Ranking, personId: string): boolean {
+  return isHeld(view) && view.leaders.some(row => (row.personId === personId || row.shared && row.opponentId === personId) && !isTold(archive, view.category, row));
+}
+/** Every record a person leads, fame before shame, with their own row first on each. */
 export async function readRecordsHeld(personId: string, options: { storePath?: string } = {}) {
   const archive = await readArchive(options.storePath);
   if (!archive) return null;
-  return recordCategories.map(category => ranking(archive, category))
-    .filter(view => isHeld(view) && view.leaders.some(row => (row.personId === personId || row.shared && row.opponentId === personId) && !isTold(archive, view.category, row)))
+  return recordCategories.map(category => ranking(archive, category)).filter(view => leads(archive, view, personId))
+    .map(view => ({ ...view, leaders: view.leaders.toSorted((a, b) => Number(b.personId === personId) - Number(a.personId === personId)) }))
     .sort((a, b) => Number(a.category.shame ?? false) - Number(b.category.shame ?? false));
+}
+/** How many of these places' records each person leads, fame and shame apart. Current managers all count; former ones once they lead one. */
+export async function readRecordCounts(places: readonly Place[], options: { storePath?: string } = {}) {
+  const archive = await readArchive(options.storePath);
+  if (!archive) return null;
+  const views = recordCategories.filter(category => category.place && places.includes(category.place)).map(category => ranking(archive, category));
+  return archive.people.map(person => {
+    const led = views.filter(view => leads(archive, view, person.id));
+    const shame = led.filter(view => view.category.shame).length;
+    return { personId: person.id, name: person.name, current: person.current, fame: led.length - shame, shame };
+  }).filter(row => row.current || row.fame + row.shame > 0);
 }
 export async function readRecordCollection(options: { storePath?: string } = {}) {
   const archive = await readArchive(options.storePath);

@@ -1,0 +1,31 @@
+---
+// Who owns the record book: a bar per manager for the records they lead, fame in chalk and shame in flag yellow, most first.
+// Former managers trail under a dashed line, as in the tables. The total sits at the tip; the split is in the legend, the tooltip and the words read aloud.
+import Manager from './Manager.astro';
+import Section from './Section.astro';
+
+interface Row { name: string; current: boolean; fame: number; shame: number }
+interface Props { rows: Row[] }
+const total = (row: Row) => row.fame + row.shame;
+const rows = Astro.props.rows.toSorted((a, b) => Number(b.current) - Number(a.current) || total(b) - total(a) || b.fame - a.fame || a.name.localeCompare(b.name));
+const most = Math.max(1, ...rows.map(total));
+const split = (row: Row) => `${row.fame} fame, ${row.shame} shame`;
+---
+<Section id="record-holders" title="Who owns the record book">
+  <details class="play-how"><summary class="play-unit">records held</summary><p>Every record in this book a manager leads, alone or tied. A tied game counts for both sides.</p></details>
+  <div class="holders">
+    <p class="holders-key" aria-hidden="true"><span class="key-fame">Fame</span><span class="key-shame">Shame</span></p>
+    <ol>
+      {rows.map((row, index) => (
+        <li class:list={{ former: !row.current }} style={`--i: ${index}`}>
+          <span class="holders-who"><Manager name={row.name} /></span>
+          <span class="holders-track" title={split(row)}>
+            {row.fame > 0 && <i class="fame" style={`--share: ${(row.fame / most).toFixed(3)}`} />}
+            {row.shame > 0 && <i class="shame" style={`--share: ${(row.shame / most).toFixed(3)}`} />}
+            <span class="holders-count">{total(row)}<span class="unseen"> {total(row) === 1 ? 'record' : 'records'}: {split(row)}</span></span>
+          </span>
+        </li>
+      ))}
+    </ol>
+  </div>
+</Section>

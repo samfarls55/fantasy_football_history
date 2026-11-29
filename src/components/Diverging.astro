@@ -1,0 +1,31 @@
+---
+// One bar per manager from a center line: past it in solid chalk, short of it in outline. Former managers trail under a dashed line.
+// A row may carry its titles as solid pennants and its finals lost as hollow ones.
+import Manager from './Manager.astro';
+import Section from './Section.astro';
+
+interface Row { name: string; current: boolean; value: number; figure: string; note?: string; titles?: number; finals?: number }
+interface Props { id: string; title: string; unit: string; rule: string; left: string; right: string; rows: Row[]; heading?: 'h2' | 'h3' }
+const { id, title, unit, rule, left, right, heading } = Astro.props;
+const rows = Astro.props.rows.toSorted((a, b) => Number(b.current) - Number(a.current) || b.value - a.value);
+const widest = Math.max(...rows.map(row => Math.abs(row.value)), 0.0001);
+---
+<Section id={id} title={title} heading={heading}>
+  <details class="play-how"><summary class="play-unit">{unit}</summary><p>{rule}</p></details>
+  <div class="diverging">
+    <p class="diverging-head" aria-hidden="true"><span></span><span class="mid"><span>{left}</span><span>{right}</span></span><span></span></p>
+    <ol>
+      {rows.map(row => (
+        <li class:list={{ former: !row.current }}>
+          <span class="diverging-who"><Manager name={row.name} />
+            {(row.titles || row.finals) ? <span class="pennants" aria-label={[row.titles && `${row.titles} ${row.titles > 1 ? 'titles' : 'title'}`, row.finals && `${row.finals} finals lost`].filter(Boolean).join(', ')}>
+              {Array.from({ length: row.titles ?? 0 }, () => <i aria-hidden="true" />)}{Array.from({ length: row.finals ?? 0 }, () => <i class="lost" aria-hidden="true" />)}
+            </span> : null}
+          </span>
+          <span class:list={['diverging-bar', { below: row.value < 0 }]} style={`--share: ${(Math.abs(row.value) / widest).toFixed(3)}`} aria-hidden="true"><i /></span>
+          <span class="diverging-figure">{row.figure}{row.note && <span class="stat-sample">{row.note}</span>}</span>
+        </li>
+      ))}
+    </ol>
+  </div>
+</Section>

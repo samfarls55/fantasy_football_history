@@ -4,14 +4,14 @@ import { test } from 'node:test';
 import { publishControlledHistory as publish, withHistory } from '../support/history.ts';
 import { recordsSource } from '../fixtures/records-source.ts';
 import { Exact } from '../../src/history/decimal.ts';
-import { readRecordsHeld, recordCategories } from '../../src/history/records.ts';
+import { readRecordCounts, readRecordsHeld, recordCategories } from '../../src/history/records.ts';
 
 const manager = (number: number) => `person-96000000000000000${number}`;
 const held = async (storePath: string, personId: string) => (await readRecordsHeld(personId, { storePath }))!
   .map(view => [view.category.key, view.leaders[0].value, view.leaders.map(row => row.manager)]);
 const [one, two, three, four] = ['Record manager 01', 'Record manager 02', 'Record manager 03', 'Record manager 04'];
 
-test('published records held share ties, list fame before shame and count a tied game for both managers', async () => {
+test('published records held share ties, list fame before shame, put the holder first and count a tied game for both managers', async () => {
   await withHistory(async storePath => {
     assert.equal(await readRecordsHeld(manager(1), { storePath }), null, 'unpublished history is not an empty shelf');
     await publish(storePath, recordsSource([[100, 90, 50, 50], [90, 100, 60, 40]]));
@@ -20,16 +20,32 @@ test('published records held share ties, list fame before shame and count a tied
       ['winning-streak', 1, [one, two, three]], ['points-in-loss', 90, [one, two]], ['losing-streak', 1, [one, two, four]],
     ]);
     assert.deepEqual(await held(storePath, manager(3)), [
-      ['wins', 1, [one, two, three]], ['win-percentage', 75, [three]], ['points-in-win', 60, [three]], ['biggest-blowout', 20, [three]],
-      ['closest-game', 0, [three]], ['winning-streak', 1, [one, two, three]],
+      ['wins', 1, [three, one, two]], ['win-percentage', 75, [three]], ['points-in-win', 60, [three]], ['biggest-blowout', 20, [three]],
+      ['closest-game', 0, [three]], ['winning-streak', 1, [three, one, two]],
     ]);
     // Beaten by the most points is the winner's record; the tie belongs to both. Nobody holds a title count of zero.
     assert.deepEqual(await held(storePath, manager(4)), [
-      ['closest-game', 0, [three]], ['lowest-score', 40, [four]], ['losing-streak', 1, [one, two, four]],
+      ['closest-game', 0, [three]], ['lowest-score', 40, [four]], ['losing-streak', 1, [four, one, two]],
     ]);
     const tied = (await readRecordsHeld(manager(4), { storePath }))!.find(view => view.category.key === 'closest-game')!;
     assert.equal(tied.leaders[0].opponent, four);
     assert.deepEqual(await held(storePath, 'missing'), []);
+  });
+});
+
+test('published record counts split each manager’s records in the given places into fame and shame, a tied game counting for both', async () => {
+  await withHistory(async storePath => {
+    const book = ['games', 'luck'] as const;
+    assert.equal(await readRecordCounts(book, { storePath }), null, 'unpublished history counts nothing');
+    await publish(storePath, recordsSource([[100, 90, 50, 50], [90, 100, 60, 40]]));
+    const counts = (await readRecordCounts(book, { storePath }))!.map(row => [row.name, row.fame, row.shame]);
+    // The shelves above without the career records, which have no place: M1 has highest score and winning streak, then most points in a loss and
+    // losing streak for shame; M3 fewest points in a win, biggest blowout, closest game and winning streak; M4 the tied closest game, then two for shame.
+    assert.deepEqual(counts.filter(([name]) => name !== two), [[one, 2, 2], [three, 4, 0], [four, 1, 2]]);
+    const second = (await held(storePath, manager(2))).map(([key]) => recordCategories.find(category => category.key === key)!).filter(category => category.place && book.includes(category.place as typeof book[number]));
+    const shame = second.filter(category => category.shame).length;
+    assert.deepEqual(counts.find(([name]) => name === two), [two, second.length - shame, shame]);
+    assert.deepEqual((await readRecordCounts(['moves'], { storePath }))!.map(row => [row.fame, row.shame]), [[0, 0], [0, 0], [0, 0], [0, 0]], 'a current manager with none still counts');
   });
 });
 

@@ -1,0 +1,24 @@
+---
+// An old tab's address: a fragment never reaches the server, so the page sends each old anchor on to where it lives now,
+// and anything else to the page that took most of the tab.
+import { compareHref, leagueHref, movedAnchors, pageHref } from '../league-page.ts';
+import { managerStats } from '../history/manager-stats.ts';
+import { recordCategories } from '../history/records.ts';
+
+interface Props { from: 'legacy' | 'games' | 'excuses' | 'players' | 'draft' | 'moves' }
+const { from } = Astro.props;
+const season = Astro.url.searchParams.get('season');
+const fallback = season && from === 'excuses' ? compareHref(Astro, 'luck', 'schedule-swap', { season })
+  : from === 'legacy' ? compareHref(Astro, 'careers') : `${pageHref(Astro, 'records')}#${from === 'excuses' ? 'luck' : from}`;
+const anchors = { ...movedAnchors(Astro, recordCategories, managerStats), ...season && { 'schedule-swap': fallback } };
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Moved</title>
+    <noscript><meta http-equiv="refresh" content={`0; url=${fallback}`} /></noscript>
+    <script is:inline define:vars={{ anchors, fallback }}>location.replace(anchors[location.hash.slice(1)] ?? fallback);</script>
+  </head>
+  <body><a href={fallback}>{leagueHref(Astro)}</a></body>
+</html>

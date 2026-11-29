@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { publishControlledHistory as publish, withHistory } from '../support/history.ts';
 import { draftOf, draftsSource } from '../fixtures/drafts-source.ts';
 import { readCategory, readHome, readPlaceRecords, readRecordsHeld } from '../../src/history/records.ts';
-import { readTabs } from '../../src/history/tabs.ts';
+import { readPlaces } from '../../src/history/places.ts';
 
 
 const lineups: Record<number, Record<string, number>>[] = [
@@ -46,14 +46,14 @@ test('published worst bust ranks first-round picks, leaving out known keepers al
   });
 });
 
-const draftTab = async (storePath: string) => (await readTabs({ storePath }))!.some(tab => tab.key === 'draft');
+const hasDraft = async (storePath: string) => (await readPlaces({ storePath }))!.includes('draft');
 
 const placeless = draftOf({ id: '20' });
 Object.assign(placeless.picks[5], { round: null, metadata: null });
 
 test('published auction, rookie and unfinished drafts supply no draft result', async () => {
-  for (const [draft, tab] of [
-    // The tab still opens for the scouting reports.
+  for (const [draft, shown] of [
+    // Draft still has a place for the scouting reports.
     [draftOf({ id: '20', source: { type: 'auction' } }), true],
     // A rookie draft is recorded as one, or fills less than the roster its own settings describe.
     [draftOf({ id: '20', settings: { player_type: 1 } }), true],
@@ -66,11 +66,11 @@ test('published auction, rookie and unfinished drafts supply no draft result', a
   ] as const) await withHistory(async storePath => {
     await publish(storePath, draftsSource([{ year: '2020', drafts: [draft], lineups }]));
     assert.deepEqual(await readPlaceRecords(['draft'], { storePath }), []);
-    assert.equal(await draftTab(storePath), tab);
+    assert.equal(await hasDraft(storePath), shown);
   });
   await withHistory(async storePath => {
     await publish(storePath, draftsSource([{ year: '2020', drafts: [draftOf({ id: '20', source: { type: 'linear' } })], lineups }]));
-    assert.equal(await draftTab(storePath), true, 'a linear draft of full rosters counts');
+    assert.equal(await hasDraft(storePath), true, 'a linear draft of full rosters counts');
   });
 });
 

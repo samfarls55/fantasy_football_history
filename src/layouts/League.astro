@@ -1,17 +1,29 @@
 ---
-// The frame of every page under a league: the way back, why a league can't be shown, and the tab bar along the bottom, which also confirms a share.
+// The frame of every page under a league: one sticky bar along the top with the mark, the league's name and the four tabs,
+// why a league can't be shown, and the note that confirms a share.
 import Base from './Base.astro';
 import Lookup from '../components/Lookup.astro';
-import { tabHref, viewer, type openLeague } from '../league-page.ts';
+import { pageHref, pages, viewer, type PageKey } from '../league-page.ts';
 
-type Tabs = Awaited<ReturnType<typeof openLeague>>['tabs'];
-interface Props { title: string; failure: 'missing' | 'failed' | null; tabs: Tabs; tab?: Tabs[number]; back?: { href: string; label: string }; full?: boolean }
-const { title, failure, tabs, tab: current, full = false } = Astro.props;
+interface Props { title: string; failure: 'missing' | 'failed' | null; league?: string; page?: PageKey; full?: boolean }
+const { title, failure, league, page: current, full = false } = Astro.props;
 const username = viewer(Astro);
-// A failed page keeps the way back to the username's leagues; without one, the lookup under the reason is the way back.
-const leagues = username ? { href: `/?${new URLSearchParams({ u: username, list: '' })}`, label: `${username}’s leagues` } : failure ? undefined : { href: '/', label: 'Find your league' };
+// The mark leads back to the username's leagues, or to the lookup.
+const leagues = username ? `/?${new URLSearchParams({ u: username, list: '' })}` : '/';
 ---
-<Base title={failure === 'missing' ? 'League not found' : failure ? 'Rafters' : title} back={failure ? leagues : Astro.props.back ?? leagues} full={full || !!failure}>
+<Base title={failure === 'missing' ? 'League not found' : failure ? 'Rafters' : title} back={failure ? { href: leagues, label: username ? `${username}’s leagues` : 'Find your league' } : undefined} full={full || !!failure}>
+  {!failure && (
+    <header class="top" slot="top">
+      <div class="top-inner">
+        <a class="top-mark" href={leagues} aria-label={username ? `${username}’s leagues` : 'Find your league'}><img src="/logo.svg" alt="" width="1091" height="1048" /></a>
+        <a class="top-league" href={pageHref(Astro, 'rafters')}>{league}</a>
+        <nav class="tabs" aria-label="League">
+          {pages.map(({ key, name }) => <a href={pageHref(Astro, key)} aria-current={key === current ? 'page' : undefined}>{name}</a>)}
+        </nav>
+      </div>
+      <p class="copied" role="status"></p>
+    </header>
+  )}
   <Fragment slot="endzone">
     {failure ? (
       <>
@@ -22,29 +34,10 @@ const leagues = username ? { href: `/?${new URLSearchParams({ u: username, list:
       </>
     ) : <slot name="endzone" />}
   </Fragment>
-  {!failure && (
-    <div class="tab-bar" slot="bar">
-      <p class="copied" role="status"></p>
-      <nav class="tabs" aria-label="League">
-        {tabs.map(tab => (
-          <a href={tabHref(Astro, tab.key)} aria-current={tab === current ? 'page' : undefined} data-anchors={current?.key === 'home' && tab !== current ? tab.anchors.join(' ') : undefined}>{tab.name}</a>
-        ))}
-      </nav>
-    </div>
-  )}
   {!failure && !full && <slot />}
-  <Fragment slot="close"><slot name="close" /></Fragment>
 </Base>
 
 <script>
-  // A fragment never reaches the server, so Home sends an anchor from the one-page league on to the tab that has it now. A missed name is worth reading first.
-  const follow = () => {
-    const tab = document.querySelector<HTMLAnchorElement>(`.tabs a[data-anchors~="${CSS.escape(location.hash.slice(1))}"]`);
-    if (tab && !document.querySelector('.miss')) location.replace(tab.href + location.hash);
-  };
-  follow();
-  addEventListener('hashchange', follow);
-
   // Browsers leave a focused cell that is mostly in view where it is, even half under the managers' column, so it moves clear of the edges (the table's scroll padding).
   document.addEventListener('focusin', event => {
     const target = event.target as Element;
@@ -55,9 +48,10 @@ const leagues = username ? { href: `/?${new URLSearchParams({ u: username, list:
   const status = document.querySelector('.copied');
   let timer = 0;
   const say = (text: string, hold = 1800) => {
-    status!.textContent = text;
+    if (!status) return;
+    status.textContent = text;
     clearTimeout(timer);
-    timer = window.setTimeout(() => { status!.textContent = ''; }, hold);
+    timer = window.setTimeout(() => { status.textContent = ''; }, hold);
   };
   document.addEventListener('click', event => {
     const link = (event.target as Element).closest<HTMLAnchorElement>('a.share');

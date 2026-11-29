@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { publishControlledHistory as publish, withHistory } from '../support/history.ts';
 import { recordsSource } from '../fixtures/records-source.ts';
-import { readTabs } from '../../src/history/tabs.ts';
+import { readPlaces } from '../../src/history/places.ts';
 import { readTradeMap } from '../../src/history/trades.ts';
 
 /** Controlled 2019–2021 history. Its own 2021 trades are two between Timh17 and sebastian12, one of them with a pick and waiver budget. */
@@ -55,14 +55,14 @@ test('published trade map keeps a roster’s trades with whoever managed it that
   });
 });
 
-test('a trade alone gives a league its Moves tab, and a league without one has no map', async () => {
+test('a trade alone gives a league its Moves place, and a league without one has no map', async () => {
   const league = (...trades: object[]) => {
     const source = recordsSource([[100, 90, 50, 50], [90, 100, 60, 40]]);
     source.responses[`league/${source.seedLeagueId}/transactions/1`] = trades;
     return source;
   };
   const trade = { transaction_id: '960000000000000001', leg: 1, type: 'trade', status: 'complete', status_updated: 100, adds: null, drops: null, roster_ids: [3, 1] };
-  const moves = async (storePath: string) => (await readTabs({ storePath }))!.some(tab => tab.key === 'moves');
+  const moves = async (storePath: string) => (await readPlaces({ storePath }))!.includes('moves');
   await withHistory(async storePath => {
     await publish(storePath, league({ ...trade, status: 'failed' }));
     assert.deepEqual(await readTradeMap({ storePath }), { managers: [], pairs: [] });

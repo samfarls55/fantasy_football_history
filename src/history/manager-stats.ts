@@ -9,7 +9,7 @@ import { playerStats } from './player-records.ts';
 import { perArchive } from './per-archive.ts';
 import { recordUnit } from './records.ts';
 import { weeklyStats } from './weekly.ts';
-import type { Place } from './tabs.ts';
+import type { Place } from './places.ts';
 import type { Archive } from './types.ts';
 
 /** One manager's result in a stat. */

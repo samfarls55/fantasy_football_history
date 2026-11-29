@@ -5,11 +5,11 @@ import Section from './Section.astro';
 import { isViewer } from '../league-page.ts';
 import type { CardView } from '../history/records.ts';
 
-interface Props { category: CardView['category']; rows: CardView['rows'] }
-const { category, rows } = Astro.props;
+interface Props { category: CardView['category']; rows: CardView['rows']; heading?: 'h2' | 'h3' }
+const { category, rows, heading } = Astro.props;
 const slots = rows.toSorted((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
 ---
-<Section id={category.key} title={category.name}>
+<Section id={category.key} title={category.name} heading={heading}>
   <details class="play-how"><summary class="play-unit">titles</summary><p>{category.rule}</p></details>
   <div class="table-wrap slots-wrap">
     <ol class="slots" style={`--n: ${slots.length}`}>

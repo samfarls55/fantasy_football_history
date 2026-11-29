@@ -5,7 +5,7 @@ import Miss from '../../../../components/Miss.astro';
 import Rank from '../../../../components/Rank.astro';
 import Records from '../../../../components/Records.astro';
 import ShareLink from '../../../../components/ShareLink.astro';
-import { fixed, isViewer, leagueHref, managerHref, openLeague, saysUnit, statHref } from '../../../../league-page.ts';
+import { compareGroups, fixed, isViewer, leagueHref, managerHref, openLeague, saysUnit, statHref } from '../../../../league-page.ts';
 import { readBadges } from '../../../../history/badges.ts';
 import { beltRule, readManagerBelt } from '../../../../history/belt.ts';
 import { ordinal } from '../../../../history/careers.ts';
@@ -19,7 +19,8 @@ import { readManagerRivalries } from '../../../../history/rivalries.ts';
 const typed = Astro.params.manager!;
 const vsParam = Astro.url.searchParams.get('vs');
 
-const { failure, tabs, view } = await openLeague(Astro, async storePath => {
+// The career leads with titles and record, head to head follows the finishes, and only records they lead show.
+const { failure, view } = await openLeague(Astro, async storePath => {
   const league = (await readSeasons(storePath))![0].name;
   const named = (await readManagerName(typed, { storePath }))!;
   const manager = named.id ? await readManager(named.id, { storePath }) : null;
@@ -53,13 +54,13 @@ const depth = (season: { finish: number | null; teams: number }) => season.finis
 const widest = Math.max(1, ...(page?.facing?.games ?? []).map(game => Math.abs(Number(game.side.points) - Number(game.opponent.points))));
 const run = recordCategories.find(category => category.key === 'belt-run')!;
 /** The career line: what Legacy's table says of them, then their belt. */
-const career: { label: string; rule: string; figure: string | number; unit: string; sample?: string }[] = page ? [
-  ...['titles', 'record', 'win-rate', 'playoffs', 'points', 'points-against'].flatMap(key => page.ranks.filter(stat => stat.key === key)).map(({ label, rule, row }) => ({ label, rule, ...row })),
+const career: { key?: string; label: string; rule: string; figure: string | number; unit: string; sample?: string }[] = page ? [
+  ...['titles', 'record', 'win-rate', 'playoffs', 'points', 'points-against'].flatMap(key => page.ranks.filter(stat => stat.key === key)).map(({ key, label, rule, row }) => ({ key, label, rule, ...row })),
   ...page.belt ? [{ label: 'The belt', rule: beltRule, figure: page.belt.reigns, unit: recordUnit('reigns', page.belt.reigns) }] : [],
   ...page.belt && page.belt.bestRun !== null ? [{ label: run.name, rule: run.rule, figure: page.belt.bestRun, unit: recordUnit(run.unit, page.belt.bestRun) }] : [],
 ] : [];
 ---
-<League title={page ? `${page.manager.name} · ${view!.league}` : 'Manager not found'} failure={failure} tabs={tabs} back={view ? { href: leagueHref(Astro), label: view.league } : undefined} full={!page}>
+<League title={page ? `${page.manager.name} · ${view!.league}` : 'Manager not found'} failure={failure} league={view?.league} page="managers" full={!page}>
   <Fragment slot="endzone">
     {view && !page && (
       <>
@@ -72,7 +73,7 @@ const career: { label: string; rule: string; figure: string | number; unit: stri
         <h1 class="manager-name"><span data-person class:list={[{ me: isViewer(Astro, page.manager.name) }]}>{page.manager.name}{isViewer(Astro, page.manager.name) && <span class="unseen"> (you)</span>}</span><ShareLink label={`Share ${page.manager.name}`} /></h1>
         <p class="league-years">{page.manager.range}{!page.manager.current && ', former manager'}</p>
         {/* The badge is who they are in this league, so it sits with the name, beside the stat that earned it. */}
-        {badge && <p class="manager-badge" id="badge"><strong class="badge">{badge.badge}</strong><span><a class="badge-stat" href={statHref(Astro, tabs, badge)}>{badge.label}</a>: {badge.names && `${badge.names.join(', ')}, `}{badge.figure}{!saysUnit(badge.label, badge.unit) && ` ${badge.unit}`}</span></p>}
+        {badge && <p class="manager-badge" id="badge"><strong class="badge">{badge.badge}</strong><span><a class="badge-stat" href={statHref(Astro, badge)}>{badge.label}</a>: {badge.names && `${badge.names.join(', ')}, `}{badge.figure}{!saysUnit(badge.label, badge.unit) && ` ${badge.unit}`}</span></p>}
         {page.missed && <Miss {...page.missed} href={name => managerHref(Astro, page.manager.name, { vs: name })} clear={managerHref(Astro, page.manager.name)} />}
       </>
     )}
@@ -83,7 +84,7 @@ const career: { label: string; rule: string; figure: string | number; unit: stri
       <section class="block" id="careers" aria-label="Career">
         <ul class="career">
           {career.map(stat => (
-            <li><span class="career-label">{stat.label}</span><span class="career-figure">{stat.figure}</span><details class="play-how"><summary class="play-unit">{stat.unit}</summary><p>{stat.rule}</p></details></li>
+            <li class:list={{ lead: stat.key === 'titles' || stat.key === 'record' }}><span class="career-label">{stat.label}</span><span class="career-figure">{stat.figure}</span><details class="play-how"><summary class="play-unit">{stat.unit}</summary><p>{stat.rule}</p></details></li>
           ))}
         </ul>
       </section>
@@ -105,29 +106,6 @@ const career: { label: string; rule: string; figure: string | number; unit: stri
             ))}
           </ol>
         </div>
-      </section>
-      )}
-
-      {page.records.length > 0 && (
-      <section class="block" id="records">
-        <h2 class="painted">Records held</h2>
-        <Records views={page.records} heading="h3" />
-      </section>
-      )}
-
-      {page.ranks.length > 0 && (
-      <section class="block" id="ranks">
-        <h2 class="painted">Ranks</h2>
-        {tabs.map(tab => ({ tab, ranks: page.ranks.filter(stat => tab.places.includes(stat.place) && stat.key !== 'seasons') })).filter(({ ranks }) => ranks.length).map(({ tab, ranks }) => (
-          <>
-            <h3>{tab.name}</h3>
-            <ul class="ranks">
-              {ranks.map(({ key, place, label, rule, better, row, of, last }) => (
-                <Rank {...row} href={statHref(Astro, tabs, { place, key })} label={label} rule={rule} of={of} low={better === 'lower'} last={last} />
-              ))}
-            </ul>
-          </>
-        ))}
       </section>
       )}
 
@@ -175,6 +153,30 @@ const career: { label: string; rule: string; figure: string | number; unit: stri
         )}
       </section>
       )}
+
+      {page.records.length > 0 && (
+      <section class="block" id="records">
+        <h2 class="painted">Records held</h2>
+        <Records views={page.records} heading="h3" />
+      </section>
+      )}
+
+      {page.ranks.length > 0 && (
+      <section class="block" id="ranks">
+        <h2 class="painted">Ranks</h2>
+        {compareGroups.map(group => ({ group, ranks: page.ranks.filter(stat => stat.place === group.place && stat.key !== 'seasons') })).filter(({ ranks }) => ranks.length).map(({ group, ranks }) => (
+          <>
+            <h3>{group.name}</h3>
+            <ul class="ranks">
+              {ranks.map(({ key, place, label, rule, better, row, of, last }) => (
+                <Rank {...row} href={statHref(Astro, { place, key })} label={label} rule={rule} of={of} low={better === 'lower'} last={last} />
+              ))}
+            </ul>
+          </>
+        ))}
+      </section>
+      )}
+
     </>
   )}
 </League>

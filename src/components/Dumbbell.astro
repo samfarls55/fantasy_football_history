@@ -1,0 +1,27 @@
+---
+// Two rates per manager on one 0–100% line: a hollow dot for the first, a solid one for the second, joined, so who fades and who closes reads at a glance.
+import Manager from './Manager.astro';
+import Section from './Section.astro';
+import { fixed } from '../league-page.ts';
+import type { StatView } from '../history/manager-stats.ts';
+
+interface Props { id: string; title: string; from: StatView; to: StatView }
+const { id, title, from, to } = Astro.props;
+const start = new Map(from.rows.map(row => [row.personId, row]));
+const rows = to.rows.flatMap(row => start.has(row.personId) ? [{ name: row.name, current: row.current, a: start.get(row.personId)!.value, b: row.value }] : [])
+  .sort((x, y) => Number(y.current) - Number(x.current) || (y.b - y.a) - (x.b - x.a));
+---
+<Section id={id} title={title} heading="h3">
+  <div class="dumbbell">
+    <p class="dumbbell-head" aria-hidden="true"><span class="from">{from.label} <small>{from.unit}</small></span><span class="to">{to.label} <small>{to.unit}</small></span></p>
+    <ol>
+      {rows.map(row => (
+        <li class:list={{ former: !row.current }}>
+          <span class="dumbbell-who"><Manager name={row.name} /></span>
+          <span class="dumbbell-line" style={`--a: ${(row.a / 100).toFixed(3)}; --b: ${(row.b / 100).toFixed(3)}; --lo: ${(Math.min(row.a, row.b) / 100).toFixed(3)}; --hi: ${(Math.max(row.a, row.b) / 100).toFixed(3)}`} aria-hidden="true"><i class="span" /><i class="a" /><i class="b" /></span>
+          <span class="dumbbell-figure"><span class="unseen">{from.label} </span>{fixed(row.a, 0)}%<span aria-hidden="true"> → </span><span class="unseen">{to.label} </span><strong>{fixed(row.b, 0)}%</strong></span>
+        </li>
+      ))}
+    </ol>
+  </div>
+</Section>
