@@ -5,7 +5,7 @@ import Miss from '../../../../components/Miss.astro';
 import Rank from '../../../../components/Rank.astro';
 import Records from '../../../../components/Records.astro';
 import ShareLink from '../../../../components/ShareLink.astro';
-import { compareGroups, fixed, isViewer, leagueHref, managerHref, openLeague, saysUnit, statHref } from '../../../../league-page.ts';
+import { fixed, groups, isViewer, leagueHref, managerHref, openLeague, placeGroup, saysUnit, statHref } from '../../../../league-page.ts';
 import { readBadges } from '../../../../history/badges.ts';
 import { beltRule, readManagerBelt } from '../../../../history/belt.ts';
 import { ordinal } from '../../../../history/careers.ts';
@@ -164,7 +164,7 @@ const career: { key?: string; label: string; rule: string; figure: string | numb
       {page.ranks.length > 0 && (
       <section class="block" id="ranks">
         <h2 class="painted">Ranks</h2>
-        {compareGroups.map(group => ({ group, ranks: page.ranks.filter(stat => stat.place === group.place && stat.key !== 'seasons') })).filter(({ ranks }) => ranks.length).map(({ group, ranks }) => (
+        {groups.map(group => ({ group, ranks: page.ranks.filter(stat => placeGroup(stat.place) === group && stat.key !== 'seasons') })).filter(({ ranks }) => ranks.length).map(({ group, ranks }) => (
           <>
             <h3>{group.name}</h3>
             <ul class="ranks">

@@ -100,7 +100,7 @@ For a team in a completed week with n eligible scoring teams, expected wins for 
 
 Unluckiest season ranks expected wins minus actual wins, with the largest positive difference first. The season table's Wins vs expected shows actual wins minus expected wins. These have opposite signs intentionally. Example: expected 8.5, actual 6 gives an unluckiest-season value of 2.5 and a season-table value of -2.5. Luckiest season ranks actual wins minus expected wins, the same sign as the season table, largest first.
 
-The Luck comparison's chart adds up each person's actual and expected wins over their completed seasons, using only seasons with full regular-season coverage, and draws actual minus expected. These are the same season comparisons the two season awards rank. A season still being played adds nothing. `src/history/career-luck.ts` sums them as exact rationals and converts only for display.
+The Excuses comparison's chart adds up each person's actual and expected wins over their completed seasons, using only seasons with full regular-season coverage, and draws actual minus expected. These are the same season comparisons the two season awards rank. A season still being played adds nothing. `src/history/career-luck.ts` sums them as exact rationals and converts only for display.
 
 Best season without a title uses dominance among completed nonchampionship team-seasons. Most dominant season uses the same dominance calculation across all completed candidates. Neither ranks a current unfinished season as a full-season award.
 
@@ -278,7 +278,7 @@ Most-drafted player, Most-drafted team, Most-drafted college and Average player 
 - **Age** is the days from the birth date to the date the draft started in America/New_York, over 365.25. A draft without a start time supplies no age. The average covers the picks with a known age, and the youngest average ranks first.
 - A named answer needs at least two picks, since answers picked once each are no tendency and would list a young league's whole roster. Ties list every answer. None of the four carries a sample.
 
-`src/history/drafts.ts` calculates all four. In a league whose drafts supply no draft result, they alone give it a Draft comparison.
+`src/history/drafts.ts` calculates all four. In a league whose drafts supply no draft result, they alone give it a Players comparison.
 
 ## The ex and lopsided trades
 
