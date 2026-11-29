@@ -64,10 +64,11 @@ const ranked = (page?.ranks ?? []).filter(stat => stat.key !== 'seasons').map(({
   const at = last ? 1 : of > 1 ? (row.rank - 1) / (of - 1) : 0;
   return { place, worse: shame ? 1 - at : at, tied: row.tied, props: { ...row, href: statHref(Astro, { place, key }), label, rule, of, low: better === 'lower', last } };
 });
-/** Their three best and three worst ranks lead, one they hold alone before one they share; with fewer than six, the two would overlap, so only the full list shows. */
+/** Their three best and three worst ranks lead, one they hold alone before one they share; a rank is never in both; with fewer than six, only the full list shows. */
+const best = ranked.toSorted((a, b) => a.worse - b.worse || Number(a.tied) - Number(b.tied)).slice(0, 3);
 const split = ranked.length >= 6 ? {
-  best: ranked.toSorted((a, b) => a.worse - b.worse || Number(a.tied) - Number(b.tied)).slice(0, 3),
-  worst: ranked.toSorted((a, b) => b.worse - a.worse || Number(a.tied) - Number(b.tied)).slice(0, 3),
+  best,
+  worst: ranked.filter(stat => !best.includes(stat)).toSorted((a, b) => b.worse - a.worse || Number(a.tied) - Number(b.tied)).slice(0, 3),
 } : null;
 /** The full list waits behind one disclosure when best and worst lead it. */
 const Every = split ? 'details' : 'div';

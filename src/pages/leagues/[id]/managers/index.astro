@@ -75,7 +75,7 @@ const luckRule = 'Each completed regular-season week counts as the share of the 
         </nav>
 
         {group.key === 'legacy' && rating && greatest && (
-          <Diverging id="greatest" title="Who’s the greatest" heading="h3" unit={rating.unit} rule={`${rating.rule} Solid pennants are titles, hollow ones finals lost.`} left="Below 1,500" right="Above 1,500" rows={greatest} />
+          <Diverging id="power-rating" title="Who’s the greatest" heading="h3" unit={rating.unit} rule={`${rating.rule} Solid pennants are titles, hollow ones finals lost.`} left="Below 1,500" right="Above 1,500" rows={greatest} />
         )}
         {group.key === 'games' && (
           <>
