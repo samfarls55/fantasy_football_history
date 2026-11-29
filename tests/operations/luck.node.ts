@@ -4,6 +4,7 @@ import { publishControlledHistory as publish, withHistory } from '../support/his
 import { recordsSource } from '../fixtures/records-source.ts';
 import { readManagerStats } from '../../src/history/manager-stats.ts';
 import { readCategory, readRecordsHeld } from '../../src/history/records.ts';
+import { readCareerLuck } from '../../src/history/career-luck.ts';
 
 /** Each manager's short name, figure, sample and rank, best first. */
 const rows = async (storePath: string, key: string) => (await readManagerStats({ storePath }))!.find(stat => stat.key === key)?.rows
@@ -126,5 +127,32 @@ test('published most points in a loss and fewest in a win name both managers, an
     const heldBy = async (id: number) => (await readRecordsHeld(`person-96000000000000000${id}`, { storePath }))!.map(view => view.category.key);
     assert.equal((await heldBy(2)).includes('points-in-loss'), true);
     assert.equal((await heldBy(1)).includes('points-in-loss'), false);
+  });
+});
+
+test('published career luck adds up actual and expected wins over completed seasons only', async () => {
+  await withHistory(async storePath => {
+    assert.equal(await readCareerLuck({ storePath }), null, 'unpublished history has no luck');
+    // Two weeks of 2021, M1 against M2 and M3 against M4. Each week M1 outscores only M3 (1/3 of a win) and loses;
+    // M2 outscores all three and wins; M3 outscores nobody and loses; M4 outscores two (2/3) and wins.
+    const source = recordsSource([[20, 40, 10, 30], [20, 40, 10, 30]]);
+    const league = source.responses[`league/${source.seedLeagueId}`] as any;
+    league.status = 'complete';
+    // One week of 2020 in the same order.
+    const older = recordsSource([[2, 4, 1, 3]]);
+    const olderId = '900000000000002020';
+    league.previous_league_id = olderId;
+    for (const [path, response] of Object.entries(older.responses)) {
+      if (path.startsWith('league/')) source.responses[path.replace(older.seedLeagueId, olderId)] = structuredClone(response);
+    }
+    Object.assign(source.responses[`league/${olderId}`] as any, { league_id: olderId, season: '2020', status: 'complete' });
+    await publish(storePath, source);
+    const luck = async () => (await readCareerLuck({ storePath }))!.map(row => [row.name.replace('Record manager ', 'M'), row.actual, row.exactKey, row.seasons]);
+    // Three weeks each: M1 won 0 of 1 expected, M2 3 of 3, M3 0 of 0, M4 3 of 2.
+    assert.deepEqual(await luck(), [['M01', 0, '-1/1', 2], ['M02', 3, '0/1', 2], ['M03', 0, '0/1', 2], ['M04', 3, '1/1', 2]]);
+    // A season still being played adds nothing yet.
+    league.status = 'in_season';
+    await publish(storePath, source);
+    assert.deepEqual(await luck(), [['M01', 0, '-1/3', 1], ['M02', 1, '0/1', 1], ['M03', 0, '0/1', 1], ['M04', 1, '1/3', 1]]);
   });
 });
