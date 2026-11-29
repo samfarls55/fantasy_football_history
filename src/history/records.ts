@@ -65,7 +65,7 @@ export interface CategoryDefinition {
   shame?: boolean;
   /** Player records: what the manager did with the player. */
   verb?: string;
-  /** What to call the places below first when all of them show, rather than the runners-up. */
+  /** What to call the places past third, which wait in a disclosure under the bars. */
   rest?: string;
   /** The places below first show without opening them. */
   open?: boolean;
