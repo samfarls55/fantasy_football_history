@@ -35,7 +35,10 @@ function beltReigns(archive: Archive): Reign[] {
 }
 
 export const beltRule = 'The first champion starts with it, and beating the holder in the regular season or championship playoffs takes it. A tie keeps it. If the holder leaves, it goes to the latest champion still playing.';
-export function reignStart({ year, week }: Reign['from']): string { return week === null ? `the start of ${year}` : `Week\u00a0${week}, ${year}`; }
+/** When a reign began, said the same way everywhere: the week it was taken, or the season alone when the belt passed on. */
+export function reignStart({ year, week }: Reign['from']): string { return week === null ? year : `Week\u00a0${week}, ${year}`; }
+/** A reign's defenses, said the same way everywhere. */
+export function reignDefenses(count: number): string { return count === 0 ? 'No defenses yet' : count === 1 ? '1 defense' : `${count} defenses`; }
 
 /** Every reign with a defense. */
 export const beltCandidates: CategoryDefinition['candidates'] = (archive, selection) =>

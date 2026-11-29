@@ -524,7 +524,7 @@ tr.former th { font-weight: 600; }
 .manager-badge .badge { font-size: 32px; color: var(--paint); }
 
 /* The belt: a row of weeks per season, each reign a block from the week it began. The chosen one is hollow, and its holder and start stand painted on a strip of end zone
-   over the rows, which stays in view while they scroll under it. A block with room carries its holder's name; the looked-up manager's are white. */
+   over the rows, which stays in view while they scroll under it. A block with room for the whole name carries it; the looked-up manager's are white. */
 .belt { position: relative; display: grid; grid-template-columns: 5rem repeat(var(--weeks), minmax(0, 1fr)); grid-template-rows: 92px; row-gap: var(--s-2); align-items: center; min-width: 0; border: 0; border-top: 6px solid var(--paint); }
 .belt-year, .reign { display: contents; }
 .belt-year > *, .reign > * { grid-row: var(--row); }
@@ -541,22 +541,31 @@ tr.former th { font-weight: 600; }
 .reign input:checked { border: 3px solid var(--paint); }
 .reign input:focus-visible { position: relative; z-index: 1; }
 .reign.mine input:checked { border-color: var(--paint); }
-.reign-name { min-width: 0; container-type: inline-size; pointer-events: none; }
-.reign-name span { display: none; padding: 0 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 800; color: var(--ink-on-paint); }
-@container (min-width: 44px) { .reign-name span { display: block; padding: 0 4px; font-size: 13px; } }
-@container (min-width: 112px) { .reign-name span { padding: 0 8px; font-size: 14px; } }
+/* A name that won't fit whole wraps onto a second line, which is cut away: never an ellipsis, never part of a name. The empty first item holds the first line open. */
+:is(.reign-name, .strip-name, .strip-week) { display: flex; flex-wrap: wrap; min-width: 0; overflow: hidden; }
+:is(.reign-name, .strip-name, .strip-week)::before { content: ''; height: 100%; }
+:is(.reign-name, .strip-name, .strip-week) > span { flex: none; white-space: nowrap; }
+.reign-name { height: 20px; padding-right: 3px; pointer-events: none; }
+.reign-name span { padding: 0 6px; font-size: 13px; font-weight: 800; line-height: 20px; color: var(--ink-on-paint); }
+/* The current holder is always named: on their block, running on over the weeks still to come when it is too short, and back over the row's end when there are none. */
+.reign.now .reign-name { grid-column: 2 / -1; flex-wrap: nowrap; height: 38px; padding: 0; overflow: visible; }
+.reign.now .reign-name::before { flex: 0 1 var(--lead); }
+.reign.now .reign-name span { min-width: calc(var(--fill) - 9px); margin-left: 3px; line-height: 38px; background: var(--chalk); }
+.reign.now.mine .reign-name span { background: var(--paint); }
+.reign.now.mine:hover .reign-name span { background: var(--chalk); }
 .reign .reign-says {
   grid-row: 1 / span calc(var(--rows) + 1); grid-column: 1 / -1; align-self: start; position: sticky; top: var(--top-h); z-index: 2; height: 92px; padding: 12px 14px 0; pointer-events: none;
   background: repeating-linear-gradient(135deg, var(--endzone-a) 0 14px, var(--endzone-b) 14px 28px);
 }
 .reign input:not(:checked) ~ .reign-says { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .reign-says strong { display: block; width: fit-content; margin-left: -0.12em; font-size: clamp(28px, 4vw, 40px); line-height: 1.15; overflow-wrap: anywhere; }
-.reign-says > span { color: var(--chalk); }
+.reign-says > span { display: flex; flex-wrap: wrap; gap: 0 16px; color: var(--chalk); }
 .belt-list { margin-top: var(--s-3); }
 .belt-list li > :last-child { display: flex; flex-wrap: wrap; gap: 0 16px; }
 .belt-list li { align-items: center; min-height: max(var(--tap), 32px); padding: 0; font-size: 15px; }
 .belt-list li > :first-child { font-size: 18px; color: var(--paint); }
 .belt-all { margin-left: -4px; }
+.belt-strip + .belt-all { margin-top: var(--s-3); }
 /* The holder stands close under the heading, with since-when hanging from the name. */
 .belt-holder { font-size: clamp(36px, 6vw, 64px); line-height: 1.15; }
 .block > .belt-holder { margin-top: var(--s-2); }
@@ -835,20 +844,19 @@ tr.former th { font-weight: 600; }
 .belt-how { margin-top: var(--s-2); font-size: 19px; line-height: 1.35; color: var(--chalk); }
 .belt-defenses { display: block; margin-top: var(--s-1); font: 700 16px/1.2 var(--stencil); letter-spacing: 0.06em; text-transform: uppercase; color: var(--chalk); }
 .belt-strip { margin: var(--s-5) 0 0; }
-.belt-strip ol { list-style: none; display: grid; grid-template-columns: repeat(var(--weeks), minmax(0, 1fr)); column-gap: 3px; padding-top: 10px; border-top: 6px solid var(--paint); }
-.belt-strip li { grid-column: var(--from) / var(--to); grid-row: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.belt-strip ol { list-style: none; display: grid; grid-template-columns: repeat(var(--weeks), minmax(0, 1fr)); column-gap: 3px; padding-top: 36px; border-top: 6px solid var(--paint); }
+.belt-strip li { position: relative; grid-column: var(--from) / var(--to); grid-row: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .belt-strip li::before { content: ''; height: 30px; border-radius: 2px; background: var(--chalk-quiet); transform-origin: left; animation: chalk 500ms cubic-bezier(.3, .7, .2, 1) both; }
 .belt-strip li.now::before { background: var(--chalk); box-shadow: inset 0 0 0 3px var(--paint); }
 .belt-strip li.mine::before { background: var(--paint); }
 .belt-strip li.vacant::before { background: none; border: 2px dashed var(--chalk-quiet); }
-.strip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; font-size: 15px; line-height: 1.2; }
+.strip-name { height: 18px; font-weight: 800; font-size: 15px; line-height: 18px; }
 .belt-strip li:not(.now) .strip-name { color: var(--chalk); font-weight: 600; }
-.strip-week { font-size: 13px; line-height: 1.1; color: var(--chalk); white-space: nowrap; }
+.strip-week { height: 15px; font-size: 13px; line-height: 15px; color: var(--chalk); }
+/* The current holder is named above their block, which always ends the strip, so the name can run back over the weeks before it. */
+.belt-strip li.now .strip-name span { position: absolute; right: 0; bottom: calc(100% + 8px); }
+.belt-strip li.now .strip-week { flex-wrap: nowrap; justify-content: flex-end; overflow: visible; }
 .strip-axis { display: flex; justify-content: space-between; margin-top: var(--s-2); font: 700 14px/1 var(--stencil); letter-spacing: 0.06em; text-transform: uppercase; color: var(--chalk-quiet); }
-.belt-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--s-4); margin-top: var(--s-3); }
-.belt-foot .play-how { flex: 1 1 100%; order: 2; }
-.belt-foot .belt-all { order: 1; }
-#belt-holder .belt-foot .play-how[open] { order: 3; }
 .belt-legend { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 15px; color: var(--chalk); }
 .belt-legend span::before { content: ''; display: inline-block; width: 22px; height: 14px; margin-right: 8px; vertical-align: -2px; border-radius: 2px; box-sizing: border-box; }
 .key-reign::before { background: var(--chalk-quiet); }
