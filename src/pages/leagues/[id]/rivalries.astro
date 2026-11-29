@@ -1,12 +1,12 @@
 ---
-// PROTOTYPE (proto/four-tabs). Rivalries: person against person. The head-to-head heat grid opens the page, then the active streaks,
+// Rivalries: person against person. The head-to-head heat grid opens the page, then the active streaks,
 // the belt's whole history with its longest run, and who trades with whom.
 import League from '../../../layouts/League.astro';
 import Belt from '../../../components/Belt.astro';
 import HeadToHead from '../../../components/HeadToHead.astro';
 import Records from '../../../components/Records.astro';
 import TradeMap from '../../../components/TradeMap.astro';
-import { openPage, rivalryRecords } from '../../../league-page.ts';
+import { openPage } from '../../../league-page.ts';
 import { readBelt } from '../../../history/belt.ts';
 import { readPlaceRecords } from '../../../history/records.ts';
 import { readHeadToHead, readRivalryStreaks } from '../../../history/rivalries.ts';
@@ -14,7 +14,7 @@ import { readTradeMap } from '../../../history/trades.ts';
 
 const { frame, view } = await openPage(Astro, 'rivalries', async storePath => ({
   belt: (await readBelt({ storePath }))!,
-  runs: (await readPlaceRecords(['legacy'], { storePath }))!.filter(record => rivalryRecords.includes(record.category.key)),
+  runs: (await readPlaceRecords(['rivalries'], { storePath }))!,
   headToHead: await readHeadToHead({ storePath }),
   streaks: (await readRivalryStreaks({ storePath }))!,
   trades: (await readTradeMap({ storePath }))!,

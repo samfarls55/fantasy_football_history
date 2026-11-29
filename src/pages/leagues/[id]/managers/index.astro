@@ -1,5 +1,5 @@
 ---
-// PROTOTYPE (proto/four-tabs). Managers: every manager as a card that opens their page, then one comparison of everyone at a time,
+// Managers: every manager as a card that opens their page, then one comparison of everyone at a time,
 // switched by ?compare=. Careers, Games and Luck open with a chart; every group keeps its full sortable table.
 import League from '../../../../layouts/League.astro';
 import Diverging from '../../../../components/Diverging.astro';
@@ -13,7 +13,7 @@ import { compareGroups, compareHref, fixed, openPage, saysUnit, statHref } from 
 import { readBadges } from '../../../../history/badges.ts';
 import { readManagers } from '../../../../history/managers.ts';
 import { readManagerStats } from '../../../../history/manager-stats.ts';
-import { readCareerLuck } from '../../../../history/proto-luck.ts';
+import { readCareerLuck } from '../../../../history/career-luck.ts';
 import { readScheduleSwap } from '../../../../history/schedule-swap.ts';
 
 const asked = Astro.url.searchParams.get('compare');
@@ -69,7 +69,7 @@ const luckRule = 'Each completed regular-season week counts as the share of the 
       </section>
 
       <section class="block" id="compare">
-        <h2 class="painted"><span><span id="compare-name">Compare {group.name.toLowerCase()}</span><ShareLink label={`Share ${group.name}`} query={group.key === 'careers' ? {} : { compare: group.key }} hash="#compare" /></span></h2>
+        <h2 class="painted"><span><span id="compare-name">Compare {group.name.toLowerCase()}</span><ShareLink label={`Share ${group.name}`} hash="#compare" /></span></h2>
         <nav class="compare-switch" aria-label="Compare">
           {groups.map(entry => <a href={compareHref(Astro, entry.key)} aria-current={entry === group ? 'page' : undefined}>{entry.name}</a>)}
         </nav>
@@ -85,7 +85,7 @@ const luckRule = 'Each completed regular-season week counts as the share of the 
         )}
         {group.key === 'luck' && view.luck && (
           <Diverging id="luck" title="Wins vs expected" heading="h3" unit="wins above or below expected" rule={luckRule} left="Unlucky" right="Lucky"
-            rows={view.luck.map(row => ({ name: row.name, current: row.current, value: row.actual - row.expected, figure: `${row.actual > row.expected ? '+' : ''}${fixed(row.actual - row.expected, 1)}`, note: `${fixed(row.actual, 1)} won, ${fixed(row.expected, 1)} expected` }))} />
+            rows={view.luck.map(row => ({ name: row.name, current: row.current, value: row.aboveExpected, figure: `${row.aboveExpected > 0 ? '+' : ''}${fixed(row.aboveExpected, 1)}`, note: `${fixed(row.actual, 1)} won, ${fixed(row.expected, 1)} expected` }))} />
         )}
 
         <div class="compare-table">

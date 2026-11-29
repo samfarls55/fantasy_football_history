@@ -19,7 +19,7 @@ import { readManagerRivalries } from '../../../../history/rivalries.ts';
 const typed = Astro.params.manager!;
 const vsParam = Astro.url.searchParams.get('vs');
 
-// PROTOTYPE (proto/four-tabs): the career leads with titles and record, head to head follows the finishes, and only records they lead show.
+// The career leads with titles and record, head to head follows the finishes, and only records they lead show.
 const { failure, view } = await openLeague(Astro, async storePath => {
   const league = (await readSeasons(storePath))![0].name;
   const named = (await readManagerName(typed, { storePath }))!;
@@ -33,10 +33,7 @@ const { failure, view } = await openLeague(Astro, async storePath => {
     .sort((a, b) => Number(b.current) - Number(a.current) || b.meetings - a.meetings || Math.abs(b.edge) - Math.abs(a.edge) || a.name.localeCompare(b.name));
   const opponent = vsParam ? (await readManagerName(vsParam, { storePath }))! : null;
   return { league, suggestion: null, page: {
-    manager, versus, badge: (await readBadges({ storePath }))!.find(badge => badge.personId === manager.id), belt: await readManagerBelt(manager.id, { storePath }), records: (await readRecordsHeld(manager.id, { storePath }))!.flatMap(card => {
-      const mine = card.leaders.filter(row => row.personId === manager.id);
-      return mine.length ? [{ ...card, leaders: [...mine, ...card.leaders.filter(row => !mine.includes(row))] }] : [];
-    }),
+    manager, versus, badge: (await readBadges({ storePath }))!.find(badge => badge.personId === manager.id), belt: await readManagerBelt(manager.id, { storePath }), records: (await readRecordsHeld(manager.id, { storePath }))!,
     ranks: (await readManagerStats({ storePath }))!.flatMap(({ rows, ...stat }) => {
       const row = rows.find(row => row.personId === manager.id);
       return row ? [{ ...stat, row, of: rows.length, last: row.rank > 1 && !rows.some(other => other.rank > row.rank) }] : [];

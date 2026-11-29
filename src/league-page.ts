@@ -2,28 +2,26 @@ import type { AstroGlobal } from 'astro';
 import { ensureLeague, leagueStorePath } from './leagues.ts';
 import { readSeasons } from './history/read.ts';
 import { withHistorySnapshot } from './history/store.ts';
-import { readTabs, type Place } from './history/tabs.ts';
+import { readPlaces, type Place } from './history/places.ts';
 
 type Page = Pick<AstroGlobal, 'params' | 'url'>;
 
-type Tabs = NonNullable<Awaited<ReturnType<typeof readTabs>>>;
-
-/** Every page under a league opens the same way: import it if needed, then read its tabs and its whole view from one publication, or say why it can't be shown. */
+/** Every page under a league opens the same way: import it if needed, then read the places it has a stat for and its whole view from one publication, or say why it can't be shown. */
 export async function openLeague<T>(page: Page & Pick<AstroGlobal, 'response'>, read: (storePath: string) => Promise<T>) {
   const id = page.params.id!;
   const { status, archive } = /^\d+$/.test(id) ? await ensureLeague(id) : { status: 'missing' as const, archive: null };
   if (status === 'ready') {
     const storePath = leagueStorePath(id);
-    return withHistorySnapshot(archive, async () => ({ failure: null, tabs: (await readTabs({ storePath }))!, view: await read(storePath) }), storePath);
+    return withHistorySnapshot(archive, async () => ({ failure: null, places: (await readPlaces({ storePath }))!, view: await read(storePath) }), storePath);
   }
   page.response.status = status === 'missing' ? 404 : 502;
-  return { failure: status, tabs: [] as Tabs, view: null };
+  return { failure: status, places: [] as Place[], view: null };
 }
 
 /** One of the four pages: its league's name, the places that have a stat, whatever else it reads, and the frame its layout takes. */
 export async function openPage<T>(page: Page & Pick<AstroGlobal, 'response'>, key: PageKey, read: (storePath: string) => Promise<T>) {
-  const { failure, tabs, view } = await openLeague(page, async storePath => ({ league: (await readSeasons(storePath))![0].name, ...await read(storePath) }));
-  return { frame: { failure, page: key, league: view?.league, places: tabs.flatMap(tab => tab.places) }, view };
+  const { failure, places, view } = await openLeague(page, async storePath => ({ league: (await readSeasons(storePath))![0].name, ...await read(storePath) }));
+  return { frame: { failure, page: key, league: view?.league, places }, view };
 }
 
 /** The Sleeper username the visitor looked up, from ?u=. */
@@ -38,7 +36,7 @@ export function leagueHref(page: Page, path = '', query: Record<string, string> 
   return `/leagues/${page.params.id}${path}${search && `?${search}`}`;
 }
 
-/** PROTOTYPE (proto/four-tabs): the four pages every league has, in tab order. */
+/** The four pages every league has, in tab order. */
 export const pages = [
   { key: 'rafters', name: 'Rafters', path: '' },
   { key: 'records', name: 'Records', path: '/records' },
@@ -60,7 +58,6 @@ export const recordSections = [
   { key: 'draft', name: 'Draft', places: ['draft'] },
   { key: 'moves', name: 'Moves', places: ['moves'] },
 ] as const satisfies { key: string; name: string; places: Place[] }[];
-export const rivalryRecords = ['belt-run'];
 
 /** The Managers index compares everyone one group of per-manager stats at a time. */
 export const compareGroups = [
@@ -82,14 +79,14 @@ export function statHref(page: Page, { place, key }: { place: Place; key: string
   return compareHref(page, compareGroups.find(group => group.place === place)!.key, key);
 }
 /** A record card's spot: the record book, or Rivalries for the belt's. */
-export function recordHref(page: Page, key: string): string {
-  return `${pageHref(page, rivalryRecords.includes(key) ? 'rivalries' : 'records')}#${key}`;
+export function recordHref(page: Page, { key, place }: { key: string; place?: Place }): string {
+  return `${pageHref(page, place === 'rivalries' ? 'rivalries' : 'records')}#${key}`;
 }
 
 /** Where every anchor of the one-page league and the seven tabs lives now, so links shared before still land. */
-export function movedAnchors(page: Page, records: { key: string }[], stats: { key: string; place: Place }[]): Record<string, string> {
+export function movedAnchors(page: Page, records: { key: string; place?: Place }[], stats: { key: string; place: Place }[]): Record<string, string> {
   return {
-    ...Object.fromEntries(records.map(({ key }) => [key, recordHref(page, key)])),
+    ...Object.fromEntries(records.map(record => [record.key, recordHref(page, record)])),
     ...Object.fromEntries(stats.map(stat => [stat.key, statHref(page, stat)])),
     ...Object.fromEntries(recordSections.map(({ key }) => [key, `${pageHref(page, 'records')}#${key}`])),
     champions: `${pageHref(page, 'rafters')}#champions`, 'belt-holder': `${pageHref(page, 'rafters')}#belt-holder`, records: pageHref(page, 'records'),

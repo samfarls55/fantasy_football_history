@@ -2,22 +2,19 @@
 import RecordContext from './RecordContext.astro';
 import RecordWho from './RecordWho.astro';
 import ShareLink from './ShareLink.astro';
-import { fixed, isViewer, recordHref } from '../league-page.ts';
+import { fixed, isViewer } from '../league-page.ts';
 import { recordUnit, type CardView } from '../history/records.ts';
-import type { TabKey } from '../history/tabs.ts';
 
 interface Props {
   view: CardView;
   heading: 'h2' | 'h3';
   /** The card's place in its run, for the stagger. */
   index: number;
-  headline?: boolean; wide?: boolean; across?: boolean;
-  /** The tab the card leads to from Home. The stat's anchor and share link stay there. */
-  tab?: { key: TabKey; name: string };
+  wide?: boolean; across?: boolean;
 }
-const { view: { category, rows, leaders }, heading: Title, index, headline, wide, across, tab } = Astro.props;
+const { view: { category, rows, leaders }, heading: Title, index, wide, across } = Astro.props;
 type Row = typeof rows[number];
-// PROTOTYPE: a tie shows two in place, so a card keeps its shape; the rest wait with the places below. Ties share a rank, so every row ranked third or better is there; none drops silently.
+// A tie shows two in place, so a card keeps its shape; the rest wait with the places below. Ties share a rank, so every row ranked third or better is there; none drops silently.
 const first = leaders.slice(0, 2);
 const tied = leaders.slice(2);
 const others = [...tied, ...rows.filter(row => row.rank > 1 && (row.rank <= 3 || category.rest))];
@@ -32,7 +29,7 @@ const involves = (row: Row) => [row.manager, row.opponent, ...(row.winners ?? []
 const hash = [...category.key].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) >>> 0, 7);
 const landing =`--tilt: ${hash % 27 - 15}deg; --flip: ${hash >> 4 & 1 ? -1 : 1}; --dx: ${-(hash >> 5) % 10}px; --dy: ${(hash >> 9) % 9 - 3}px`;
 ---
-<li id={tab ? undefined : category.key} class:list={['play', { shame: category.shame, headline, wide, across }]} style={`--i: ${index}; ${landing}`}>
+<li id={category.key} class:list={['play', { shame: category.shame, wide, across }]} style={`--i: ${index}; ${landing}`}>
   {category.shame && (
     <svg class="flag" viewBox="0 0 56 46" aria-hidden="true">
       <path class="flag-cloth" d="M13 11c9-6 20-3 30-6 4-1 8 0 10 2l-3 26c-8 4-17 1-25 4-5 2-10 3-14 1z" />
@@ -40,8 +37,7 @@ const landing =`--tilt: ${hash % 27 - 15}deg; --flip: ${hash >> 4 & 1 ? -1 : 1};
       <circle class="flag-knot" cx="11" cy="11" r="7" />
     </svg>
   )}
-  <Title class="play-title">{tab ? <a class="play-lead" href={recordHref(Astro, category.key)}><span class="painted">{tab.name}</span> <span class="unseen">{category.shame && 'Shame: '}</span><span class="play-name">{category.name}</span></a>
-    : <><span class="unseen">{category.shame ? 'Shame: ' : 'Fame: '}</span>{category.name}<ShareLink label={`Share ${category.name}`} hash={`#${category.key}`} /></>}</Title>
+  <Title class="play-title"><span class="unseen">{category.shame ? 'Shame: ' : 'Fame: '}</span>{category.name}<ShareLink label={`Share ${category.name}`} hash={`#${category.key}`} /></Title>
   <div class="play-figure"><span class="play-value">{value(leaders[0])}</span><details class="play-how"><summary class="play-unit">{unit(leaders[0])}</summary><p>{category.rule}</p></details></div>
   <div class="play-who">
     {first.map(row => (

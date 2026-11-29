@@ -8,7 +8,7 @@ import type { readHeadToHead, readRivalryStreaks } from '../history/rivalries.ts
 
 interface Props { rows: Awaited<ReturnType<typeof readHeadToHead>>; streaks: NonNullable<Awaited<ReturnType<typeof readRivalryStreaks>>> }
 const { rows, streaks } = Astro.props;
-// PROTOTYPE: each record shades its cell by the share won, a tie counting half, so who owns whom reads as a heat map.
+// Each record shades its cell by the share won, a tie counting half, so who owns whom reads as a heat map.
 const won = (record: string) => { const [w, l, t = 0] = record.split('–').map(Number); return (w + t / 2) / (w + l + t); };
 const linked = rows?.map(row => ({ ...row, cells: row.cells.map((cell, index) => cell && {
   ...cell, share: won(cell.record), link: { href: `${managerHref(Astro, row.name, { vs: rows[index].name })}#vs`, label: `${row.name} ${cell.record} against ${rows[index].name}, every meeting` },
