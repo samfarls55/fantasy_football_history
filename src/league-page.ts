@@ -50,7 +50,7 @@ export function pageHref(page: Page, key: PageKey, query: Record<string, string>
 
 /** The record book's sections, each holding the record cards of its places. The longest belt run lives with the belt, on Rivalries. */
 export const recordSections = [
-  { key: 'legacy', name: 'Legacy', places: ['home', 'legacy'] },
+  { key: 'legacy', name: 'Legacy', places: ['legacy'] },
   { key: 'games', name: 'Games', places: ['games'] },
   { key: 'luck', name: 'Luck', places: ['luck'] },
   { key: 'lineups', name: 'Lineups', places: ['lineups'] },

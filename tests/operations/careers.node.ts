@@ -132,18 +132,19 @@ test('published finals lost count resolved finals alone, and the most without a 
   });
 });
 
-test('published most dominant season leaves Legacy, and its holder’s records, when it is Home’s headline team-season', async () => {
+test('published most dominant season leaves Legacy, and its holder’s records, when its team-season is already the best without a title', async () => {
   const season = (first: number, third: number, unresolved = false) => seasonsSource({ ...placed([1, 2, 3, 4], { unresolved }), weeks: [[[1, 2, first, 90], [3, 4, third, 80]], [[1, 2, 100, 90], [3, 4, 100, 90]]] });
   const dominant = (source: ReturnType<typeof seasonsSource>) => published(source, async storePath => {
     const leaders = (await readCategory('dominant-season', { storePath }))!.leaders;
-    const card = (await readPlaceRecords(['legacy'], { storePath }))!.find(view => view.category.key === 'dominant-season');
+    const legacy = (await readPlaceRecords(['legacy'], { storePath }))!;
+    const card = legacy.find(view => view.category.key === 'dominant-season');
     // Which of the two records each leader's own page lists.
     const shelves = await Promise.all(leaders.map(async row => (await readRecordsHeld(row.personId!, { storePath }))!.map(view => view.category.key).filter(key => ['dominant-season', 'best-without-title'].includes(key))));
-    return { held: leaders.map(row => row.name), card: card?.leaders.map(row => row.name), shelves };
+    return { held: leaders.map(row => row.name), card: card?.leaders.map(row => row.name), shelves, legacy: legacy.map(view => view.category.key) };
   });
-  // M1 wins the title each time. M3 outscoring everyone without it is already Home's headline.
-  assert.deepEqual(await dominant(season(100, 200)), { held: ['M3'], card: undefined, shelves: [['best-without-title']] });
-  assert.deepEqual(await dominant(season(200, 100)), { held: ['M1'], card: ['M1'], shelves: [['dominant-season']] });
-  assert.deepEqual(await dominant(season(200, 200)), { held: ['M1', 'M3'], card: ['M1', 'M3'], shelves: [['dominant-season'], ['best-without-title']] }, 'Home names only one of the two');
-  assert.deepEqual(await dominant(season(100, 200, true)), { held: ['M3'], card: ['M3'], shelves: [['dominant-season']] }, 'an unresolved title leaves Home no headline');
+  // M1 wins the title each time. M3 outscoring everyone without it already leads Best season without a title, an ordinary Legacy record after M2's lost final.
+  assert.deepEqual(await dominant(season(100, 200)), { held: ['M3'], card: undefined, shelves: [['best-without-title']], legacy: ['bridesmaid', 'best-without-title'] });
+  assert.deepEqual(await dominant(season(200, 100)), { held: ['M1'], card: ['M1'], shelves: [['dominant-season']], legacy: ['dominant-season', 'bridesmaid', 'best-without-title'] });
+  assert.deepEqual(await dominant(season(200, 200)), { held: ['M1', 'M3'], card: ['M1', 'M3'], shelves: [['dominant-season'], ['best-without-title']], legacy: ['dominant-season', 'bridesmaid', 'best-without-title'] }, 'Best season without a title names only one of the two');
+  assert.deepEqual(await dominant(season(100, 200, true)), { held: ['M3'], card: ['M3'], shelves: [['dominant-season']], legacy: ['dominant-season'] }, 'an unresolved title leaves no best season without one, and no lost final');
 });
