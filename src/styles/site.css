@@ -606,10 +606,10 @@ tr.former th { font-weight: 600; }
 .trade-node { position: absolute; width: var(--size); height: var(--size); translate: -50% -50%; border: 3px solid var(--paint); border-radius: 50%; background: var(--endzone-b); }
 .trade-node.mine { background: var(--paint); }
 .trade-node > span { position: absolute; white-space: nowrap; font-size: 16px; line-height: 1.3; }
-.trade-node.right > span { left: calc(100% + 8px); top: 50%; translate: 0 -50%; }
-.trade-node.left > span { right: calc(100% + 8px); top: 50%; translate: 0 -50%; }
-.trade-node.top > span { bottom: calc(100% + 6px); left: 50%; translate: -50% 0; }
-.trade-node.bottom > span { top: calc(100% + 6px); left: 50%; translate: -50% 0; }
+.trade-node-right > span { left: calc(100% + 8px); top: 50%; translate: 0 -50%; }
+.trade-node-left > span { right: calc(100% + 8px); top: 50%; translate: 0 -50%; }
+.trade-node-top > span { bottom: calc(100% + 6px); left: 50%; translate: -50% 0; }
+.trade-node-bottom > span { top: calc(100% + 6px); left: 50%; translate: -50% 0; }
 .trade-pairs { list-style: none; border-top: 6px solid var(--paint); }
 .trade-pairs li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); align-items: baseline; border-bottom: 2px solid var(--chalk-faint); }
 .trade-total { font-family: var(--stencil); font-weight: 900; font-size: 24px; }

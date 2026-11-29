@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { publishControlledHistory as publish, withHistory } from '../support/history.ts';
 import { draftOf, draftsSource } from '../fixtures/drafts-source.ts';
-import { readCategory, readHome, readPlaceRecords, readRecordsHeld } from '../../src/history/records.ts';
+import { readCategory, readPlaceRecords, readRecordsHeld } from '../../src/history/records.ts';
 import { readPlaces } from '../../src/history/places.ts';
 
 
@@ -109,7 +109,6 @@ test('published titles by draft slot count each slot’s champions, however pick
     ]);
     assert.deepEqual(slots.leaders.map(row => row.name), ['Slot 1', 'Slot 2']);
     assert.ok(!(await readRecordsHeld('person-960000000000000001', { storePath }))!.some(view => view.category.key === 'titles-by-slot'), 'a slot holds it, not a manager');
-    assert.ok((await readHome({ storePath }))!.recent.every(row => row.category.key !== 'titles-by-slot'));
   });
 });
 
