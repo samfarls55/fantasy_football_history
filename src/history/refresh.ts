@@ -76,7 +76,12 @@ function bracketEntries(value: unknown, path: string, season: Season, family: Br
     };
     finals[0].championship = true;
     visit(finals[0], new Set());
-    for (const entry of entries) if (entry.competition !== 'playoffs' && entry.placement === null && ![entry.fromA, entry.fromB].some(edge => edge?.outcome === 'l')) throw new Error(`${path}: unclassified main-bracket contest ${entry.match}; missing championship ancestry`);
+    // A reseeded bracket fills later rounds by seed, so its earlier rounds have no edge to the title. Any unplaced contest no loser feeds is still on the way to it.
+    const reseeded = season.settings.playoff_seed_type === 1;
+    for (const entry of entries) if (entry.competition !== 'playoffs' && entry.placement === null && ![entry.fromA, entry.fromB].some(edge => edge?.outcome === 'l')) {
+      if (!reseeded) throw new Error(`${path}: unclassified main-bracket contest ${entry.match}; missing championship ancestry`);
+      entry.competition = 'playoffs';
+    }
   }
   return entries;
 }

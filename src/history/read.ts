@@ -87,7 +87,9 @@ export async function readSeasonBracket(year: string, options: { storePath?: str
   });
   const rounds = [...new Set(entries.map(entry => entry.round))].sort((a, b) => a - b).map(round => ({ round, games: games.filter(game => game.round === round) }));
   const firstRound = Math.min(...season.bracket.filter(entry => entry.competition === 'playoffs').map(entry => entry.round));
-  const byes = started && scope === 'playoffs' ? season.teams.filter(team => entries.some(entry => entry.round > firstRound && (entry.rosterA === team.rosterId && !entry.fromA || entry.rosterB === team.rosterId && !entry.fromB))).map(team => ({ ...team, personName: archive.people.find(person => person.id === team.personId)!.name })) : [];
+  // A bye enters after the first round without playing in it. A reseeded bracket places first-round winners in later rounds with no edge either.
+  const firstRoundRosters = new Set(entries.filter(entry => entry.round === firstRound).flatMap(entry => [entry.rosterA, entry.rosterB]));
+  const byes = started && scope === 'playoffs' ? season.teams.filter(team => !firstRoundRosters.has(team.rosterId) && entries.some(entry => entry.round > firstRound && (entry.rosterA === team.rosterId && !entry.fromA || entry.rosterB === team.rosterId && !entry.fromB))).map(team => ({ ...team, personName: personName(archive, team.personId) })) : [];
   return { year, scope, availableScopes, rounds, byes };
 }
 

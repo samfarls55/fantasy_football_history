@@ -41,6 +41,41 @@ async function everyRead(storePath: string) {
   };
 }
 
+test('a reseeded bracket imports its first round as championship playoffs and its title from the p 1 final', async () => {
+  // Six teams, as Sleeper sends a reseeded bracket: round 2 holds each bye in t1 and a reseeded winner in t2 with no t2_from.
+  const reseeded: Year = {
+    owners: [1, 2, 3, 4, 5, 6],
+    weeks: [
+      [[1, 6, 100, 90], [2, 5, 100, 90], [3, 4, 100, 90]], [[1, 5, 100, 90], [2, 4, 100, 90], [3, 6, 100, 90]],
+      [[3, 6, 100, 90], [4, 5, 100, 90]],
+      [[1, 4, 100, 90], [2, 3, 100, 90], [6, 5, 80, 90]],
+      [[1, 2, 120, 110], [4, 3, 90, 100]],
+    ],
+    playoffs: { start: 3, bracket: [
+      { r: 1, m: 1, t1: 3, t2: 6, w: 3, l: 6 }, { r: 1, m: 2, t1: 4, t2: 5, w: 4, l: 5 },
+      { r: 2, m: 3, t1: 1, t2: 4, w: 1, l: 4 }, { r: 2, m: 4, t1: 2, t2: 3, w: 2, l: 3 },
+      { r: 2, m: 5, p: 5, t1: 6, t2: 5, w: 5, l: 6 },
+      { r: 3, m: 6, p: 1, t1: 1, t2: 2, t1_from: { w: 3 }, t2_from: { w: 4 }, w: 1, l: 2 },
+      { r: 3, m: 7, p: 3, t1: 4, t2: 3, t1_from: { l: 3 }, t2_from: { l: 4 }, w: 3, l: 4 },
+    ] },
+  };
+  const source = seasonsSource(reseeded);
+  (source.responses[`league/${league(2021)}`] as any).settings.playoff_seed_type = 1;
+  await withHistory(async storePath => {
+    await publish(storePath, source);
+    const [season] = (await readSeasons(storePath))!;
+    assert.deepEqual([season.champion?.name, season.runnerUp?.name], ['M1', 'M2']);
+    assert.deepEqual(season.playoffPersonIds.toSorted(), [1, 2, 3, 4, 5, 6].map(person));
+    const bracket = (await readSeasonBracket('2021', { storePath }))!;
+    assert.deepEqual(bracket.rounds.map(({ round, games }) => [round, games.map(game => game.match)]), [[1, [1, 2]], [2, [3, 4]], [3, [6]]]);
+    assert.deepEqual(bracket.byes.map(team => team.personName), ['M1', 'M2'], 'a reseeded round-1 winner is no bye');
+    assert.deepEqual(bracket.availableScopes, ['playoffs', 'placement']);
+    assert.equal((await readManager(person(3), { storePath, scope: 'playoffs' }))?.facts.record, '1–1');
+    assert.equal((await readManager(person(5), { storePath, scope: 'playoffs' }))?.facts.record, '0–1');
+    assert.deepEqual(season.teams.map(team => team.finish), [1, 2, 3, 4, 5, 6]);
+  });
+});
+
 test('a roster nobody owned plays as No owner: its games count for its opponents, and it is nobody on any manager list, record or grid', async () => {
   const source = seasonsSource(
     titled([[[1, 2, 100, 90], [3, 4, 100, 90]], [[1, 2, 100, 90]]], 1, 2),
