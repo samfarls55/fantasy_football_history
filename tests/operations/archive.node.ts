@@ -19,9 +19,11 @@ const versionOne = (leagueId: string) => JSON.stringify({
   source: { 'state/nfl': { season: '2021', week: 4 } },
 });
 
-for (const withHistory of stores) test(`a version 1 archive counts as missing and is imported again without raw responses (${withHistory.name})`, async () => {
+for (const withHistory of stores) test(`an archive from an older schema counts as missing and is imported again without raw responses (${withHistory.name})`, async () => {
   await withHistory(async storePath => {
     const source = await fixture();
+    await seed(storePath, versionOne(source.seedLeagueId).replace('"version":1', '"version":2'));
+    assert.equal(await readSeasons(storePath), null);
     await seed(storePath, versionOne(source.seedLeagueId));
     assert.equal(await readSeasons(storePath), null);
     assert.equal(await readCategory('highest-score', { storePath }), null);
@@ -31,7 +33,7 @@ for (const withHistory of stores) test(`a version 1 archive counts as missing an
     assert.equal((await readSeason('2020', { storePath }))?.rows.find(row => row.personId === tim)?.points, 25.5);
 
     const published = JSON.parse(await stored(storePath));
-    assert.equal(published.version, 2);
+    assert.equal(published.version, 3);
     assert.deepEqual(Object.keys(published).sort((a, b) => a.localeCompare(b)), ['contests', 'coverage', 'drafts', 'franchises', 'importedAt', 'leagueId', 'people', 'performances', 'players', 'seasons', 'transactions', 'version']);
   });
 });

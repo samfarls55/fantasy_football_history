@@ -106,7 +106,7 @@ export async function refresh(options: RefreshOptions = {}): Promise<RefreshResu
   const previous = options.previous === undefined ? await loadArchive(storePath) : options.previous;
   const provider = options.provider ?? sleeperProvider;
   const archive: Archive = {
-    version: 2, leagueId, importedAt: (options.now ?? new Date()).toISOString(),
+    version: 3, leagueId, importedAt: (options.now ?? new Date()).toISOString(),
     seasons: [], people: [], franchises: [], contests: [], performances: [], players: [],
     transactions: [], drafts: [], coverage: [],
   };
@@ -179,7 +179,7 @@ export async function refresh(options: RefreshOptions = {}): Promise<RefreshResu
       return { id: `${id}-${rosterId}`, rosterId, personId, franchiseId, name, nameSource: historicalName ? 'historical-roster' : 'account-fallback', avatar, standing: null, finish: null, playoffSeed: null };
     });
     if (new Set(teams.map(team => team.rosterId)).size !== teams.length) throw new Error(`${path}/rosters: duplicate roster ID`);
-    const season: Season = { id, year, name: string(league.name, `${path} name`), previousLeagueId, complete, completedWeeks, regularWeeks: completedWeeks.filter(week => !playoffs || week < playoffStart), teams, scoring, settings, rosterPositions, championId: null, runnerUpId: null, playoffPersonIds: [], bracket: [] };
+    const season: Season = { id, year, name: string(league.name, `${path} name`), previousLeagueId, complete, completedWeeks, regularWeeks: completedWeeks.filter(week => !playoffs || week < playoffStart), teams, scoring, settings, rosterPositions, championId: null, runnerUpId: null, playoffPersonIds: [], bracket: [], upcoming: null };
     archive.seasons.push(season);
     season.bracket = playoffs ? [
       ...bracketEntries(await get(`${path}/winners_bracket`), `${path}/winners_bracket`, season, 'winners'),
@@ -301,6 +301,28 @@ export async function refresh(options: RefreshOptions = {}): Promise<RefreshResu
         if (team.finish !== null && team.finish !== finish) throw new Error(`${path}: contradictory final placement for roster ${rosterId}`);
         team.finish = finish;
       }
+    }
+    // The season in play keeps next week's pairings, so the belt can say who the holder meets next. They look ahead rather than
+    // record history, so a week Sleeper won't send counts as unscheduled instead of failing the import. A pairing that isn't two
+    // known rosters, or a playoff pairing no bracket contest matches, is left out.
+    if (!complete && year === stateSeason) {
+      const week = lastComplete + 1;
+      const weekPath = `${path}/matchups/${week}`;
+      const pairs = new Map<string, string[]>();
+      for (const [index, value] of list(await get(weekPath).catch(() => []), weekPath).entries()) {
+        const row = object(value, `${weekPath} ${index}`);
+        if (row.matchup_id == null) continue;
+        const matchupId = sourceId(row.matchup_id, `${weekPath} matchup_id`);
+        pairs.set(matchupId, [...pairs.get(matchupId) ?? [], sourceId(row.roster_id, `${weekPath} roster_id`)]);
+      }
+      const games = [...pairs.values()].flatMap(pair => {
+        const sides = pair.map(rosterId => teams.find(team => team.rosterId === rosterId));
+        if (sides.length !== 2 || sides.some(team => !team)) return [];
+        const bracket = !playoffs || week < playoffStart ? null : season.bracket.filter(entry => entry.weeks.includes(week) && [entry.rosterA, entry.rosterB].every(rosterId => rosterId !== null && pair.includes(rosterId)));
+        if (bracket && bracket.length !== 1) return [];
+        return [{ personIds: sides.map(team => team!.personId) as [string, string], competition: bracket?.[0].competition ?? 'regular' as const }];
+      });
+      if (games.length) season.upcoming = { week, games };
     }
     await importOwnershipInputs(archive, season, get, playerSource);
     next = previousLeagueId;

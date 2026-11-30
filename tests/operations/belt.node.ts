@@ -122,3 +122,25 @@ test('a reign is said one way: its defenses, and its start as a week or, when th
   assert.equal(reignStart({ year: '2026', week: 11 }), 'Week 11, 2026');
   assert.equal(reignStart({ year: '2023', week: null }), '2023');
 });
+
+test('published belt names who the holder has beaten this reign and who they meet next', async () => {
+  const first = titled([[], [[1, 2, 100, 90]]], 1, 2);
+  const read = (year: Year) => published([first, year], async storePath => {
+    const { beaten, next } = (await readBelt({ storePath }))!;
+    return { beaten: beaten.map(({ person, week, year }) => [person.name, week, year]), next: next && [next.week, next.opponent.name] };
+  });
+  // Manager 1 beats 2, ties 3, loses to 4; manager 4 then beats 2 and meets 3 next. A tie beats nobody, and the run starts over with the new holder.
+  assert.deepEqual(await read({ live: true, weeks: [[[1, 2, 100, 90]], [[1, 3, 80, 80]], [[1, 4, 70, 71]], [[4, 2, 100, 90]]], playoffs: { start: 6, bracket: [] }, next: [[4, 3], [1, 2]] }),
+    { beaten: [['M2', 4, '2022']], next: [5, 'M3'] });
+  // With no week scheduled there is no next defense.
+  assert.deepEqual(await read({ live: true, weeks: [[[1, 2, 100, 90]]] }), { beaten: [['M2', 1, '2022']], next: null });
+});
+
+test('published belt has no next defense once the season is over or the holder has no game that counts', async () => {
+  const first = titled([[], [[1, 2, 100, 90]]], 1, 2);
+  const next = (...years: Year[]) => published(years, async storePath => (await readBelt({ storePath }))!.next);
+  assert.equal(await next(first), null);
+  // In the playoffs, a consolation game is not a defense.
+  const bracket = [final(2, 3)];
+  assert.equal(await next(first, { live: true, weeks: [[[1, 2, 100, 90]]], playoffs: { start: 2, bracket: bracket.map(game => ({ ...game, w: null, l: null })), lower: [{ r: 1, m: 1, t1: 1, t2: 4, w: null, l: null, p: 1 }] }, next: [[2, 3], [1, 4]] }), null);
+});

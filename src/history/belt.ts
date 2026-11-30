@@ -1,7 +1,7 @@
 import { Exact } from './decimal.ts';
 import { readArchive } from './store.ts';
 import { identity } from './game-records.ts';
-import { completedContests } from './scope.ts';
+import { completedContests, inScope } from './scope.ts';
 import type { CategoryDefinition } from './records.ts';
 import { recordUnit } from './wording.ts';
 import type { Archive, Contest } from './types.ts';
@@ -52,31 +52,43 @@ export const beltCandidates: CategoryDefinition['candidates'] = (archive, select
   });
 
 /**
- * Every reign, oldest first, and each season with games, its weeks with the reigns that run over them.
+ * Every reign, oldest first, and each season with games, its weeks with the reigns that run over them; who the holder has beaten this reign, and who they meet next.
  * A span runs from the week its reign was taken, or week 1 of a season it was carried into, up to the week the next one was taken.
  * A reign passed on as its season opened and lost in week 1 held the belt into that week only: it gets the first half of week 1, and the reign that took it the rest.
  */
 export async function readBelt(options: { storePath?: string } = {}) {
   const archive = await readArchive(options.storePath);
   if (!archive) return null;
-  const reigns = beltReigns(archive).map(({ personId, from, defenses }) => ({ person: archive.people.find(person => person.id === personId) ?? null, from, defenses: defenses.length }));
+  const personOf = (personId: string | null) => archive.people.find(person => person.id === personId) ?? null;
+  const all = beltReigns(archive);
+  const reigns = all.map(({ personId, from, defenses }) => ({ person: personOf(personId), from, defenses: defenses.length }));
+  const holder = all.at(-1)?.personId ?? null;
+  const opponent = (personIds: string[]) => personOf(personIds.find(personId => personId !== holder)!)!;
+  // A tie defends the belt but beats nobody, and a roster nobody owned has no one to list.
+  const beaten = holder ? all.at(-1)!.defenses.filter(game => game.winnerId === holder).flatMap(game => {
+    const person = personOf(game.sides.find(side => side.personId !== holder)?.personId ?? null);
+    return person ? [{ person, week: lastWeek(game), year: game.year }] : [];
+  }) : [];
+  const upcoming = archive.seasons[0]?.upcoming;
+  const game = holder ? upcoming?.games.find(game => game.personIds.includes(holder) && inScope(game.competition, 'combined')) : undefined;
+  const next = game ? { week: upcoming!.week, opponent: opponent(game.personIds) } : null;
   const lostAtOnce = (index: number) => {
     const from = reigns[index]?.from;
-    const next = reigns[index + 1]?.from;
-    return from?.week === null && next?.year === from.year && next.week === 1;
+    const following = reigns[index + 1]?.from;
+    return from?.week === null && following?.year === from.year && following.week === 1;
   };
   const seasons = archive.seasons.toReversed().filter(season => reigns.length && season.year >= reigns[0].from.year && season.completedWeeks.length).map(season => {
     const weeks = season.completedWeeks.at(-1)!;
     const spans = reigns.flatMap((reign, index) => {
-      const next = reigns[index + 1]?.from;
-      if (reign.from.year > season.year || next && (next.year < season.year || next.year === season.year && (next.week ?? 1) === 1 && !lostAtOnce(index))) return [];
+      const following = reigns[index + 1]?.from;
+      if (reign.from.year > season.year || following && (following.year < season.year || following.year === season.year && (following.week ?? 1) === 1 && !lostAtOnce(index))) return [];
       const start = reign.from.year === season.year ? (reign.from.week ?? 1) + (lostAtOnce(index - 1) ? 0.5 : 0) : 1;
-      const end = next?.year === season.year ? next.week! + (lostAtOnce(index) ? 0.5 : 0) : weeks + 1;
+      const end = following?.year === season.year ? following.week! + (lostAtOnce(index) ? 0.5 : 0) : weeks + 1;
       return [{ ...reign, start, end }];
     });
     return { year: season.year, weeks, spans };
   });
-  return { reigns, seasons };
+  return { reigns, seasons, beaten, next };
 }
 
 /** A person's reigns, and the most defenses in one. */

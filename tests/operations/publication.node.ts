@@ -22,12 +22,12 @@ function publication(args: string[], storePath: string) {
 // import and calculation slices add their own fixtures to the confirmed seam.
 function candidate(name = 'Autumn league') {
   return {
-    version: 2, leagueId: '9007199254740993123', importedAt: '2026-11-03T12:00:00.000Z',
+    version: 3, leagueId: '9007199254740993123', importedAt: '2026-11-03T12:00:00.000Z',
     seasons: [{
       id: '9007199254740993123', year: '2026', name, previousLeagueId: null,
       complete: false, completedWeeks: [1], regularWeeks: [1], teams: [],
       scoring: {}, settings: {}, rosterPositions: [], championId: null,
-      runnerUpId: null, playoffPersonIds: [], bracket: [],
+      runnerUpId: null, playoffPersonIds: [], bracket: [], upcoming: null,
     }],
     people: [], franchises: [], contests: [], performances: [], players: [],
     transactions: [], drafts: [], coverage: [],

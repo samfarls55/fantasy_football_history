@@ -1,5 +1,5 @@
 ---
-// Rafters: the champions hung as banners above the fold, then the all-time standings beside the belt.
+// Rafters: the champions hung as banners above the fold, then the all-time standings board, then the belt.
 import League from '../../layouts/League.astro';
 import BeltHolder from '../../components/BeltHolder.astro';
 import Miss from '../../components/Miss.astro';
@@ -29,13 +29,16 @@ const { frame, view } = await openPage(Astro, 'rafters', async storePath => {
     // A title No owner won hangs no name: it is nobody's.
     champions: season.teams.filter(owned).filter(team => team.finish === 1).map(team => nameOf.get(team.personId) ?? team.name),
   }));
-  const standings = managers.map(({ name, current, facts }) => ({ name, current, titles: facts.championships, ...facts }));
-  return { plates, standings, belt: (await readBelt({ storePath }))!,
+  // The seasons each manager won, oldest first, for the banners beside their name.
+  const years = (personId: string) => seasons.toReversed().filter(season => season.complete && season.teams.some(team => team.finish === 1 && team.personId === personId)).map(season => season.year);
+  // Current managers first, best win rate first, then most wins; a manager who never played a game has no place. The board and a challenger's rank read this one order.
+  const standings = managers.map(({ id, name, current, facts }) => ({ id, name, current, years: years(id), ...facts })).filter(row => row.games > 0)
+    .sort((a, b) => Number(b.current) - Number(a.current) || (b.winPercentage ?? 0) - (a.winPercentage ?? 0) || b.wins - a.wins);
+  return { plates, standings, managers: managers.map(({ id, name, avatar, current }) => ({ id, name, avatar, current })), belt: (await readBelt({ storePath }))!,
     manager: named?.id ? nameOf.get(named.id)! : null, missed: named && !named.id ? { name: markParam!, suggestion: named.suggestion } : null };
 });
 // The browser carries the fragment along, so #vs and #rivalries land on the manager's page too.
 if (view?.manager) return Astro.redirect(managerHref(Astro, view.manager, vsParam ? { vs: vsParam } : {}));
-const winRule = managerStats.find(stat => stat.key === 'win-rate')!.rule;
 const anchors = movedAnchors(Astro, recordCategories, managerStats);
 ---
 <League title={`${view?.league} history`} failure={frame.failure} league={frame.league} page="rafters">
@@ -49,10 +52,10 @@ const anchors = movedAnchors(Astro, recordCategories, managerStats);
   </Fragment>
 
   {view && (
-    <div class="rafters-floor">
-      <Standings rows={view.standings} rule={winRule} />
-      <BeltHolder belt={view.belt} />
-    </div>
+    <>
+      <Standings rows={view.standings} />
+      <BeltHolder belt={view.belt} league={view.league} managers={view.managers} ranks={Object.fromEntries(view.standings.map((row, index) => [row.id, index + 1]))} />
+    </>
   )}
 </League>
 
