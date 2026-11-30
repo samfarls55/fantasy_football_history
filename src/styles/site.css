@@ -736,12 +736,10 @@ tr.former th { font-weight: 600; }
 @media (max-width: 1240px) {
   .field::before, .field::after { display: none; }
 }
-/* Phones: one record per row, each fame record followed by its shame twin under a short chalk hash. */
+/* Phones: one record per row, each on the same dashed line; the flag alone says shame. */
 @media (max-width: 600px) {
   .plays { grid-template-columns: 1fr; }
-  .play:nth-child(even) { border-top: 0; padding-top: 18px; }
-  .play:nth-child(even)::before { left: 0; top: 0; bottom: auto; width: 40px; border-left: 0; border-top: 3px solid var(--chalk-faint); }
-  .play:nth-child(even):target::after { top: -3px; }
+  .plays .play::before { content: none; }
   .copied { padding-left: 8px; font-size: 17px; }
   .tabs a { justify-content: center; align-items: center; min-height: 56px; padding: 4px 0 0; font-size: 15px; letter-spacing: 0.01em; }
 }
