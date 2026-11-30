@@ -1,0 +1,11 @@
+---
+// An address that isn't a page says so in the site's own paint, with the lookup right there to find a league.
+import Base from '../layouts/Base.astro';
+import Lookup from '../components/Lookup.astro';
+---
+<Base title="Page not found" full>
+  <Fragment slot="endzone">
+    <h1 class="painted failure">No page at this address.</h1>
+    <Lookup username="" heading={false} />
+  </Fragment>
+</Base>
