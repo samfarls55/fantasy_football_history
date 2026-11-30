@@ -861,7 +861,7 @@ tr.former th { font-weight: 600; }
 /* A page with nothing in its end zone starts on the field, right under the bar. */
 .endzone:not(:has(.endzone-inner > *)) { display: none; }
 
-/* Rafters: a steel truss across the end zone, the league's jersey hung first and a banner under it for every champion, oldest first. */
+/* Rafters: a steel truss across the end zone and a banner under it for every champion, oldest first. */
 .endzone:has(.rafters) .endzone-inner { padding-top: 22px; padding-bottom: 36px; }
 .endzone:has(.rafters) .miss { margin: 0 0 18px; }
 .beam {
@@ -871,12 +871,9 @@ tr.former th { font-weight: 600; }
     repeating-linear-gradient(-56deg, transparent 0 11px, rgba(248, 248, 243, 0.28) 11px 14px, transparent 14px 24px);
   box-shadow: 0 6px 10px rgba(0, 0, 0, 0.3);
 }
-.hung { list-style: none; display: grid; grid-template-columns: minmax(0, 1.15fr) repeat(var(--n), minmax(0, 1fr)); gap: 0 14px; align-items: start; }
-.hung > li { position: relative; padding-top: 30px; transform-origin: 50% 0; animation: unfurl 650ms cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i, -1) * 70ms + 260ms); }
+.hung { list-style: none; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0 14px; align-items: start; }
+.hung > li { position: relative; padding-top: 30px; transform-origin: 50% 0; animation: unfurl 650ms cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i) * 70ms + 260ms); }
 .hung > li::before { content: ''; position: absolute; top: 0; left: 24%; right: 24%; height: 30px; border-inline: 2px solid var(--chalk-quiet); }
-.jersey { padding-top: 4px !important; }
-.jersey::before { content: none !important; }
-.jersey img { display: block; width: 100%; height: auto; filter: drop-shadow(0 10px 10px rgba(0, 0, 0, 0.35)); }
 .banner-cloth {
   position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; gap: 12px; min-height: 216px; padding: 22px 8px 54px;
   text-align: center; background: var(--paint); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 26px), 0 100%);
@@ -1203,7 +1200,6 @@ tr.former th { font-weight: 600; }
   /* Four banners a rafter, each rafter its own beam. */
   .beam { display: none; }
   .hung { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 10px; }
-  .jersey { display: none; }
   .hung > li { padding-top: 46px; }
   .hung > li::before { top: 20px; height: 26px; }
   .hung > li::after { content: ''; position: absolute; top: 12px; left: -10px; right: -10px; height: 10px; border-block: 3px solid var(--chalk-quiet); background: repeating-linear-gradient(56deg, transparent 0 6px, rgba(248, 248, 243, 0.28) 6px 8px, transparent 8px 13px); }
