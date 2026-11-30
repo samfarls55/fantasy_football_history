@@ -1,8 +1,12 @@
 ---
 // The sortable table: one row per manager, a painted label over each column, current managers over the dashed line and former ones under it.
+// A label sorts its column and opens its rule on a line of its own under the labels, so a rule never widens its column. Its unit sits under it unless the label already says it.
+// A column where leading is bad flies the record book's shame flag beside its label, and its leader's figure takes the flag's yellow.
+// A cell tied three or more ways shows the count, which opens the names.
 import Manager from './Manager.astro';
 import Names from './Names.astro';
 import ShareLink from './ShareLink.astro';
+import { saysUnit } from '../league-page.ts';
 import type { StatColumn } from '../stat-table.ts';
 
 interface Props {
@@ -44,7 +48,7 @@ const sampleOf = (id: string) => counted([...shared].map(column => column.cells.
 // Most managers have been here as long as each other, so only one whose sample differs carries it: that row is the one not to read like for like.
 const usual = [...Map.groupBy(managers.filter(manager => manager.current), manager => sampleOf(manager.id))].sort((a, b) => b[1].length - a[1].length)[0]?.[0];
 const tenure = (id: string) => sampleOf(id) === usual ? undefined : sampleOf(id);
-// The current manager who leads a column of figures stands on darker ground. A lead three or more share is no lead.
+// The current manager who leads a column of figures stands on darker ground, under a flag where leading is a shame. A lead three or more share is no lead.
 const current = managers.filter(manager => manager.current);
 const leads = new Map(columns.filter(column => !column.named).map(column => {
   const values = current.flatMap(manager => column.cells.get(manager.id)?.sort ?? []);
@@ -59,8 +63,8 @@ const leads = new Map(columns.filter(column => !column.named).map(column => {
         <th scope="col"><span class="stat-label">Manager</span></th>
         {columns.map(column => (
           <th scope="col" id={column.key} class:list={{ named: column.named }} style={share(column.named)} data-better={column.better} aria-sort={column === keys[0] ? column.better === 'higher' ? 'descending' : 'ascending' : undefined}>
-            <span class="stat-label">{column.label.replace(' %', '\u00a0%')}</span>
-            <details class="play-how"><summary class="play-unit"><span>{column.unit.replaceAll('–', '⁠–⁠')}</span></summary><p>{column.rule}<ShareLink label={`Share ${column.label}`} hash={`#${column.key}`} /></p></details>
+            <details class="stat-how"><summary><span class="stat-label">{column.shame && <><svg class="key-flag" viewBox="0 0 56 46" aria-hidden="true"><path class="flag-cloth" d="M13 11c9-6 20-3 30-6 4-1 8 0 10 2l-3 26c-8 4-17 1-25 4-5 2-10 3-14 1z" /><circle class="flag-knot" cx="11" cy="11" r="7" /></svg><span class="unseen">Shame: </span></>}{column.label.replace(' %', '\u00a0%')}</span></summary><p class="stat-rule" id={`${column.key}-rule`}>{column.rule}<ShareLink label={`Share ${column.label}`} hash={`#${column.key}`} /></p></details>
+            <span class="stat-unit">{!saysUnit(column.label, column.unit) && column.unit.replaceAll('–', '⁠–⁠')}</span>
           </th>
         ))}
       </tr>
@@ -74,8 +78,8 @@ const leads = new Map(columns.filter(column => !column.named).map(column => {
             const cell = cells.get(manager.id);
             const sample = shared.has(column) ? undefined : cell?.sample;
             return cell ? (
-              <td class:list={{ named, several: cell.names && cell.names.length > 1, top: manager.current && cell.sort === leads.get(column) }} data-column={key} data-sort={cell.sort}>
-                {cell.names && <div class="stat-text"><Names names={cell.names} /></div>}
+              <td class:list={{ named, several: cell.names && cell.names.length > 1, lead: manager.current && cell.sort === leads.get(column), shame: column.shame }} data-column={key} data-sort={cell.sort}>
+                {cell.names && <div class="stat-text">{cell.names.length > 2 ? <details class="play-next names-rest"><summary>{cell.names.length} tied</summary><Names names={cell.names} /></details> : <Names names={cell.names} />}</div>}
                 <span class="stat-counted"><span class="stat-figure">{cell.figure}</span>{cell.each && ' each'}{sample && cell.each && ','}</span>{' '}
                 {sample && <span class="stat-sample">{sample}</span>}
               </td>
@@ -90,16 +94,33 @@ const leads = new Map(columns.filter(column => !column.named).map(column => {
 <script>
   // Each label becomes a button that sorts by its column: the better end first, a second press flips it, names A to Z.
   // Former managers stay below the dashed line, unknowns trail, and ties keep the served order. Without JS the served order stands.
+  // The rules move to one line under the labels that spans the table, and a press shows its column's there. Without JS each label opens its rule in place.
   for (const table of document.querySelectorAll<HTMLTableElement>('table.stats')) {
     const headers = [...table.tHead!.rows[0].cells];
     const served = [...table.tBodies[0].rows];
+    const line = table.tHead!.insertRow();
+    line.className = 'stat-rules';
+    line.hidden = true;
+    const rules = line.insertCell();
+    rules.colSpan = headers.length;
     headers.forEach((header, column) => {
       const button = document.createElement('button');
       button.type = 'button';
       const label = header.querySelector('.stat-label')!;
-      label.replaceWith(button);
+      const how = header.querySelector('details');
+      const rule = how?.querySelector('p');
+      (how ?? label).replaceWith(button);
       button.append(label);
+      if (rule) {
+        rule.hidden = true;
+        rules.append(rule);
+        button.setAttribute('aria-controls', rule.id);
+      }
       button.addEventListener('click', () => {
+        if (rule) {
+          for (const other of rules.querySelectorAll('p')) other.hidden = other !== rule;
+          line.hidden = false;
+        }
         const named = column === 0;
         const ascending = header.ariaSort ? header.ariaSort === 'descending' : named || header.dataset.better === 'lower';
         for (const other of headers) other.removeAttribute('aria-sort');

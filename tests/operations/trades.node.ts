@@ -29,8 +29,19 @@ test('published trade map counts each pair of people, every pair of a three-team
       ['Timh17', 'sebastian12', 2], ['Manager 1', 'Manager 2', 2],
       ['Timh17', 'Manager 1', 1], ['Timh17', 'Manager 2', 1],
     ]);
-    // Whoever has traded most comes first; a three-team trade is one trade for each of its people.
+    // Whoever has traded most comes first; a three-team trade is one trade for each of its people. Former managers who never traded are left off.
     assert.deepEqual((await readTradeMap({ storePath }))!.managers.map(person => person.name), ['Timh17', 'Manager 1', 'Manager 2', 'sebastian12']);
+  });
+});
+
+test('published trade map keeps a current manager who never traded, with no pair, and leaves off a former one', async () => {
+  await withHistory(async storePath => {
+    const { source } = await fixture();
+    await publish(storePath, source);
+    const map = (await readTradeMap({ storePath }))!;
+    assert.ok(map.managers.some(person => person.name === 'Manager 1'));
+    assert.ok(!map.pairs.some(pair => pair.a.name === 'Manager 1' || pair.b.name === 'Manager 1'));
+    assert.ok(!map.managers.some(person => person.name === 'Manager 3'));
   });
 });
 
@@ -65,7 +76,7 @@ test('a trade alone gives a league its Moves place, and a league without one has
   const moves = async (storePath: string) => (await readPlaces({ storePath }))!.includes('moves');
   await withHistory(async storePath => {
     await publish(storePath, league({ ...trade, status: 'failed' }));
-    assert.deepEqual(await readTradeMap({ storePath }), { managers: [], pairs: [] });
+    assert.deepEqual((await readTradeMap({ storePath }))!.pairs, []);
     assert.equal(await moves(storePath), false);
     await publish(storePath, league(trade));
     assert.deepEqual(await pairs(storePath), [['Record manager 01', 'Record manager 03', 1]]);
