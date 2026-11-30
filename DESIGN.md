@@ -57,9 +57,16 @@ More rows wait behind a disclosure ("2 more tied", "Every season").
 
 The champions hang as banners above the fold. The all-time standings and the belt each get a full-width section, standings first.
 
-- **Standings:** a hand-turned ballpark scoreboard. A white sign bolted across its top names it. The board is near-black steel, every row the same height, names painted white. Win rate, which sets the order, is the one white plate on each row. Wins and losses stay dark. Each title hangs beside the name as a small copy of the rafters banners, showing its year.
+- **Boards:** both sections are boards. A board is a near-black steel panel in a white frame, with a white sign bolted across its top edge in place of an end-zone band. Faces on a board wear a nickel ring.
+- **Standings:** a hand-turned ballpark scoreboard. Every row is the same height: rank, face, name, then the plates. Win rate, which sets the order, is the one white plate on each row; wins and losses stay dark. Each title hangs beside the name as a small copy of the rafters banners, showing its year. Former managers fade.
 - **The belt:** a championship belt drawn as one SVG. The holder's face sits in the center plate with their name on a ribbon, and every current manager's face rides the strap as a member flag. On a phone the flags drop off and the belt crops to the center plate.
-- **Belt copy:** one line under its sign says what the belt is. The current reign and the next defense sit between the belt and the history of holders.
+- **Under the belt,** in order:
+  - one line saying what the belt is;
+  - how the holder took it;
+  - the next defense as a fight card: the holder with a gold "C", the challenger with their standings rank;
+  - everyone the holder has beaten this reign, greyed and struck through;
+  - this season's holders along its weeks.
+- **Gold** appears only on the champion's "C". It is metallic and never stands in for shame yellow.
 
 ## Copy
 

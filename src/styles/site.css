@@ -1042,6 +1042,8 @@ tr.former th { font-weight: 600; }
   .board-rank { grid-area: rank; font-size: 22px; }
   .board-who { grid-area: who; gap: 8px; font-size: 20px; }
   .board-record { display: block; grid-area: record; font-size: 15px; color: var(--chalk); }
+  /* A phone row has no room for the logo beside a name and its banners; the name keeps it. */
+  .board-who .face { display: none; }
   .board-plate:not(.rate) { display: none; }
   .board-plate.rate { grid-area: rate; height: 40px; font-size: 26px; }
   .title-banner { width: 26px; height: 34px; }
