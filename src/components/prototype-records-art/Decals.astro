@@ -1,7 +1,8 @@
 ---
-// PROTOTYPE variant A, "Decals". Every card has the same four slots, top to bottom:
-//   1. the record's name, as a label        2. the figure, its unit always under it
-//   3. who holds it, as one plate           4. the chase: everyone else on the podium, by rank
+// PROTOTYPE variant A, "Decals". Every card has the same three slots, top to bottom:
+//   1. the record's name, as a label
+//   2. the holder's plate: the figure, its unit always under it, then who holds it
+//   3. the chase: everyone else on the podium, by rank
 // One formula draws every name line, the holder's and the chasers' alike: a picture of whoever the line is about
 // (the player on a player record, the manager otherwise), the name in bold, then the manager, opponent and when in chalk.
 // A trade's holder is a ledger instead: one row per side, any number of sides, each with what it received and what that scored.
@@ -95,14 +96,11 @@ const when = (row: Row, verb?: string) => row.record ? `${row.record} in ${row.
                 </svg>
               )}
               <h3 class="dk-title">{category.name}</h3>
-              <div class="dk-figure">
-                <span class="dk-value">{figure(view, top)}</span>
-                <details class="play-how dk-unit"><summary>{unit(view, top)}</summary><p>{category.rule}</p></details>
-              </div>
               <div class="dk-body">
                 {sides ? (
                   /* A trade: a row per side, most points first, each with the players it got. */
                   <div class="dk-plate dk-ledger">
+                    <div class="dk-figure"><span class="dk-value">{figure(view, top)}</span><details class="play-how dk-unit"><summary>{unit(view, top)}</summary><p>{category.rule}</p></details></div>
                     <ol>
                       {sides.map(side => (
                         <li style={`--bar: ${(Math.max(0, side.points) / most).toFixed(3)}`}>
@@ -124,6 +122,7 @@ const when = (row: Row, verb?: string) => row.record ? `${row.record} in ${row.
                   const { picture, primary, manager } = line(top);
                   return (
                     <div class="dk-plate">
+                      <div class="dk-figure"><span class="dk-value">{figure(view, top)}</span><details class="play-how dk-unit"><summary>{unit(view, top)}</summary><p>{category.rule}</p></details></div>
                       <span class="dk-pic">
                         {picture ? <img class="dk-shot" src={picture} alt="" loading="lazy" /> : <Face art={art} name={manager ?? top.name} size={52} />}
                         {picture && manager && <Face art={art} name={manager} size={24} class="dk-badge" />}
@@ -183,7 +182,7 @@ const when = (row: Row, verb?: string) => row.record ? `${row.record} in ${row.
   /* Cards keep one width. A short last row leaves turf, never a stretched card. Name and figure line up across a row. */
   .dk-grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); column-gap: var(--gutter); row-gap: var(--s-6); }
   .dk {
-    position: relative; min-width: 0; display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0;
+    position: relative; min-width: 0; display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0;
     padding-top: var(--s-4); border-top: 3px dashed var(--chalk-faint);
     animation: rise 420ms ease-out both; animation-delay: calc(var(--i) * 40ms);
   }
@@ -193,14 +192,15 @@ const when = (row: Row, verb?: string) => row.record ? `${row.record} in ${row.
   .dk-title { align-self: end; padding-right: 52px; font: 800 15px/1.2 var(--text); text-transform: uppercase; letter-spacing: .06em; color: var(--chalk); }
 
   /* 2. The figure, its unit always on the line under it. */
-  .dk-figure { margin-top: var(--s-2); }
+  /* The figure opens the holder's plate, so the record and whoever holds it read as one block. */
+  .dk-figure { grid-column: 1 / -1; margin-bottom: var(--s-3); padding-bottom: var(--s-3); border-bottom: 2px solid rgba(248, 248, 243, .1); }
   .dk-value { display: block; font-family: var(--stencil); font-weight: 900; font-size: 64px; line-height: .9; }
   .shame .dk-value { color: var(--flag); }
   .dk-unit { margin-top: var(--s-1); }
   .dk-unit summary { display: inline; font: 700 13px/1.3 var(--text); text-transform: uppercase; letter-spacing: .06em; color: var(--chalk); }
   .dk-unit p { margin-top: var(--s-1); font-size: 14px; color: var(--chalk); text-transform: none; letter-spacing: 0; }
 
-  .dk-body { margin-top: var(--s-4); }
+  .dk-body { margin-top: var(--s-2); }
 
   /* 3. The holder: one plate holding the picture and the name it shows. */
   .dk-plate { display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: var(--s-3); align-items: center; padding: var(--s-3); border-radius: 8px; background: rgba(0, 20, 5, .32); box-shadow: inset 0 0 0 1px rgba(248, 248, 243, .08); }
