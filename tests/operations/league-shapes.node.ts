@@ -76,6 +76,55 @@ test('a reseeded bracket imports its first round as championship playoffs and it
   });
 });
 
+test('a renewed league not drafted yet imports its name, managers and every earlier season, and leads with the last played one', async () => {
+  // As Sleeper sends a renewed league before its draft: no last_scored_leg, no weeks, a provisional bracket and an open roster.
+  const source = seasonsSource(titled([[[1, 2, 100, 90], [3, 4, 100, 90]], [[1, 2, 100, 90]]], 1, 2), { owners: [1, 2, 3, null], weeks: [] });
+  const renewed = source.responses[`league/${league(2022)}`] as any;
+  renewed.status = 'pre_draft';
+  renewed.name = 'Renewed league';
+  delete renewed.settings.last_scored_leg;
+  renewed.settings.playoff_week_start = 15;
+  source.responses[`league/${league(2022)}/winners_bracket`] = [{ r: 1, m: 1, t1: 1, t2: 2, w: null, l: null, p: 1 }];
+  delete source.responses[`league/${league(2022)}/matchups/1`];
+  // Sleeper ends some chains with a previous league of "0" rather than null.
+  (source.responses[`league/${league(2021)}`] as any).previous_league_id = '0';
+  // Renewed in the season, or in the offseason while Sleeper's NFL state is still on the season before.
+  for (const state of [{ season: '2022', week: 1 }, { season: '2021', week: 18 }]) await withHistory(async storePath => {
+    source.responses['state/nfl'] = state;
+    await publish(storePath, source);
+    const seasons = (await readSeasons(storePath))!;
+    assert.deepEqual(seasons.map(season => [season.year, season.name, season.previousLeagueId, season.completedWeeks, season.champion?.name ?? null]),
+      [['2022', 'Renewed league', league(2021), [], null], ['2021', 'Controlled records history', null, [1, 2], 'M1']]);
+    assert.deepEqual((await readManagers({ storePath }))!.map(manager => [manager.name, manager.current]), [['M1', true], ['M2', true], ['M3', true], ['M4', false]]);
+    const belt = (await readBelt({ storePath }))!;
+    assert.deepEqual(belt.seasons.map(season => season.year), ['2021'], 'the belt runs over the seasons with games');
+    assert.deepEqual(belt.reigns.map(reign => [reign.person?.name, reign.from.year]), [['M1', '2021']]);
+    assert.equal((await readSeason('2022', { storePath }))?.rows.length, 4);
+    assert.equal((await readScheduleSwap({ storePath }))?.year, '2021');
+    await everyRead(storePath);
+  });
+});
+
+test('a season with no playoffs counts every week as regular season and has no champion', async () => {
+  const noPlayoffs: Year = { weeks: [[[1, 2, 100, 90], [3, 4, 80, 70]], [[1, 3, 90, 100], [2, 4, 100, 90]], [[1, 4, 100, 90], [2, 3, 90, 100]]] };
+  const source = seasonsSource(titled([[[1, 2, 100, 90], [3, 4, 100, 90]], [[1, 2, 100, 90]]], 1, 2), noPlayoffs);
+  (source.responses[`league/${league(2022)}`] as any).settings.playoff_week_start = 0;
+  // Sleeper has no bracket for such a season, so none is asked for.
+  delete source.responses[`league/${league(2022)}/winners_bracket`];
+  delete source.responses[`league/${league(2022)}/losers_bracket`];
+  await withHistory(async storePath => {
+    await publish(storePath, source);
+    const season = (await readSeason('2022', { storePath }))!;
+    assert.deepEqual([season.completedWeeks, season.regularWeeks, season.champion, season.runnerUp, season.playoffPersonIds, season.bracket], [[1, 2, 3], [1, 2, 3], null, null, [], []]);
+    assert.deepEqual(season.rows.map(row => [row.personName, row.record]), [['M3', '3–0'], ['M1', '2–1'], ['M2', '1–2'], ['M4', '0–3']]);
+    assert.deepEqual((await readSeasonBracket('2022', { storePath }))!.rounds, []);
+    assert.equal((await readManager(person(1), { storePath }))?.facts.championships, 1);
+    assert.ok((await readCategory('dominant-season', { storePath, season: '2022' }))!.rows.length, 'its season awards count every week');
+    assert.equal((await readCategory('best-without-title', { storePath, season: '2022' }))!.rows.length, 0, 'a season with no champion has no best without one');
+    await everyRead(storePath);
+  });
+});
+
 test('a roster nobody owned plays as No owner: its games count for its opponents, and it is nobody on any manager list, record or grid', async () => {
   const source = seasonsSource(
     titled([[[1, 2, 100, 90], [3, 4, 100, 90]], [[1, 2, 100, 90]]], 1, 2),

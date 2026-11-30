@@ -52,7 +52,7 @@ export const beltCandidates: CategoryDefinition['candidates'] = (archive, select
   });
 
 /**
- * Every reign, oldest first, and each season's weeks with the reigns that run over them.
+ * Every reign, oldest first, and each season with games, its weeks with the reigns that run over them.
  * A span runs from the week its reign was taken, or week 1 of a season it was carried into, up to the week the next one was taken.
  * A reign passed on as its season opened and lost in week 1 held the belt into that week only: it gets the first half of week 1, and the reign that took it the rest.
  */
@@ -65,8 +65,8 @@ export async function readBelt(options: { storePath?: string } = {}) {
     const next = reigns[index + 1]?.from;
     return from?.week === null && next?.year === from.year && next.week === 1;
   };
-  const seasons = archive.seasons.toReversed().filter(season => reigns.length && season.year >= reigns[0].from.year).map(season => {
-    const weeks = season.completedWeeks.at(-1) ?? 1;
+  const seasons = archive.seasons.toReversed().filter(season => reigns.length && season.year >= reigns[0].from.year && season.completedWeeks.length).map(season => {
+    const weeks = season.completedWeeks.at(-1)!;
     const spans = reigns.flatMap((reign, index) => {
       const next = reigns[index + 1]?.from;
       if (reign.from.year > season.year || next && (next.year < season.year || next.year === season.year && (next.week ?? 1) === 1 && !lostAtOnce(index))) return [];

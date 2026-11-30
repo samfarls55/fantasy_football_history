@@ -43,7 +43,7 @@ export function sleeperImportProvider(playerCachePath: string, source: Provider 
     for (const endpoint of ['users', 'rosters', 'winners_bracket', 'losers_bracket', 'drafts']) void fetchOnce(`${path}/${endpoint}`);
     for (let week = 1; week <= last; week++) void fetchOnce(`${path}/matchups/${week}`);
     for (let round = 0; round <= last; round++) void fetchOnce(`${path}/transactions/${round}`);
-    if (league.previous_league_id) void prefetchLeague(league.previous_league_id);
+    if (league.previous_league_id && league.previous_league_id !== '0') void prefetchLeague(league.previous_league_id);
   }
   async function loadPlayers() {
     const cached = await readPublished(playerCachePath, playerCacheAge);

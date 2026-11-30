@@ -23,7 +23,8 @@ const { frame, view } = await openPage(Astro, 'rafters', async storePath => {
   const managers = (await readManagers({ storePath }))!;
   const nameOf = new Map(managers.map(manager => [manager.id, manager.name]));
   const named = markParam ? (await readManagerName(markParam, { storePath }))! : null;
-  const plates = seasons.toReversed().map(season => ({
+  // A season not played yet, such as a renewed league before its draft, hangs nothing.
+  const plates = seasons.toReversed().filter(season => season.completedWeeks.length).map(season => ({
     year: season.year, complete: season.complete,
     // A title No owner won hangs no name: it is nobody's.
     champions: season.teams.filter(owned).filter(team => team.finish === 1).map(team => nameOf.get(team.personId) ?? team.name),

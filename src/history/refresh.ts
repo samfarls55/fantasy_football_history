@@ -129,15 +129,20 @@ export async function refresh(options: RefreshOptions = {}): Promise<RefreshResu
     const complete = league.status === 'complete';
     const start = integer(settings.start_week, `${path} start_week`);
     const playoffStart = integer(settings.playoff_week_start, `${path} playoff_week_start`);
-    const lastScored = integer(settings.last_scored_leg, `${path} last_scored_leg`);
-    if (start < 1 || playoffStart <= start || lastScored > 22) throw new Error(`${path}: unsupported week coverage`);
+    const playoffs = playoffStart > 0;
+    // A season not drafted yet has scored nothing and says so by leaving this out.
+    const lastScored = settings.last_scored_leg == null ? 0 : integer(settings.last_scored_leg, `${path} last_scored_leg`);
+    if (start < 1 || playoffs && playoffStart <= start || lastScored > 22) throw new Error(`${path}: unsupported week coverage`);
     if (complete && lastScored < playoffStart - 1) throw new Error(`${path}: completed season has incomplete regular-season week coverage`);
     // A numeric score/leg alone is not completion evidence. Current weeks require
     // both league scoring progress and an NFL week that has already ended.
-    if (!complete && year > stateSeason) throw new Error(`${path}: season lies after available NFL state`);
+    // A playoff start of 0 is a season with no playoffs: every week is regular season.
+    // A league renewed in the offseason is a season ahead of the NFL state; with nothing scored, it claims no week.
+    if (!complete && year > stateSeason && lastScored) throw new Error(`${path}: season lies after available NFL state`);
     const lastComplete = complete || year < stateSeason ? lastScored : Math.min(lastScored, Math.max(0, stateWeek - 1));
     const completedWeeks = Array.from({ length: Math.max(0, lastComplete - start + 1) }, (_, index) => start + index);
-    const previousLeagueId: string | null = league.previous_league_id == null ? null : string(league.previous_league_id, `${path} previous_league_id`);
+    // Sleeper ends a chain with null or, for some leagues, "0".
+    const previousLeagueId: string | null = league.previous_league_id == null || league.previous_league_id === '0' ? null : string(league.previous_league_id, `${path} previous_league_id`);
     const users = list(await get(`${path}/users`), `${path}/users`).map((value, index) => {
       const user = object(value, `${path}/users ${index}`);
       const accountId = string(user.user_id, `${path}/users user_id`);
@@ -168,12 +173,12 @@ export async function refresh(options: RefreshOptions = {}): Promise<RefreshResu
       return { id: `${id}-${rosterId}`, rosterId, personId, franchiseId, name, nameSource: historicalName ? 'historical-roster' : 'account-fallback', avatar, standing: null, finish: null, playoffSeed: null };
     });
     if (new Set(teams.map(team => team.rosterId)).size !== teams.length) throw new Error(`${path}/rosters: duplicate roster ID`);
-    const season: Season = { id, year, name: string(league.name, `${path} name`), previousLeagueId, complete, completedWeeks, regularWeeks: completedWeeks.filter(week => week < playoffStart), teams, scoring, settings, rosterPositions, championId: null, runnerUpId: null, playoffPersonIds: [], bracket: [] };
+    const season: Season = { id, year, name: string(league.name, `${path} name`), previousLeagueId, complete, completedWeeks, regularWeeks: completedWeeks.filter(week => !playoffs || week < playoffStart), teams, scoring, settings, rosterPositions, championId: null, runnerUpId: null, playoffPersonIds: [], bracket: [] };
     archive.seasons.push(season);
-    season.bracket = [
+    season.bracket = playoffs ? [
       ...bracketEntries(await get(`${path}/winners_bracket`), `${path}/winners_bracket`, season, 'winners'),
       ...bracketEntries(await get(`${path}/losers_bracket`), `${path}/losers_bracket`, season, 'losers'),
-    ];
+    ] : [];
     for (const week of completedWeeks) {
       const weekPath = `${path}/matchups/${week}`;
       const rows = list(await get(weekPath), weekPath).map((value, index) => {
@@ -219,7 +224,7 @@ export async function refresh(options: RefreshOptions = {}): Promise<RefreshResu
       }
       for (const [matchupId, pair] of pairs) {
         if (pair.length !== 2) throw new Error(`${weekPath}: matchup ${matchupId} does not have two sides`);
-        const bracket = week < playoffStart ? null : season.bracket.filter(entry => entry.weeks.includes(week) && [entry.rosterA, entry.rosterB].every(rosterId => pair.some(row => row.team.rosterId === rosterId)));
+        const bracket = !playoffs || week < playoffStart ? null : season.bracket.filter(entry => entry.weeks.includes(week) && [entry.rosterA, entry.rosterB].every(rosterId => pair.some(row => row.team.rosterId === rosterId)));
         if (bracket && bracket.length !== 1) throw new Error(`${weekPath}: cannot unambiguously match roster pair to supported bracket contest`);
         const entry = bracket?.[0];
         const competition = entry?.competition ?? 'regular';
