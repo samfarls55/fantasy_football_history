@@ -251,6 +251,8 @@ a[data-person]::before { content: ''; position: absolute; inset: min(-12px, (100
   :is(h1, h2, h3, .play):hover .share, .share:focus-visible, .play-how .share { opacity: 1; }
 }
 .share::before { content: '0'; padding-left: 1em; background: currentColor; -webkit-mask: var(--link) no-repeat 0 50% / 1em; mask: var(--link) no-repeat 0 50% / 1em; }
+/* Forced colors drop the background the mark is painted with, so it takes the system's link color instead. */
+@media (forced-colors: active) { .share::before { forced-color-adjust: none; background: LinkText; } }
 .share::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
 .share:hover, .share:focus-visible { color: var(--paint); }
 .shame .share:hover, .shame .share:focus-visible { color: var(--flag); }
