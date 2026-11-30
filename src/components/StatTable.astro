@@ -72,7 +72,7 @@ const leads = new Map(columns.filter(column => !column.named).map(column => {
     <tbody>
       {order.map(manager => (
         <tr class:list={{ former: !manager.current }}>
-          <th scope="row" data-sort={manager.name}><Manager name={manager.name} />{(!manager.current || tenure(manager.id)) && <span class="former-mark"> {[!manager.current && 'Former', tenure(manager.id)].filter(Boolean).join(', ')}</span>}</th>
+          <th scope="row" data-sort={manager.name}><Manager name={manager.name} face />{(!manager.current || tenure(manager.id)) && <span class="former-mark"> {[!manager.current && 'Former', tenure(manager.id)].filter(Boolean).join(', ')}</span>}</th>
           {columns.map(column => {
             const { key, cells, named } = column;
             const cell = cells.get(manager.id);

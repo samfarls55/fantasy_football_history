@@ -1,26 +1,138 @@
 ---
-// Who holds the belt and how they got it, over a strip of this season's weeks: each reign a block from the week it was taken,
-// so the way the belt moves reads without its rule. A block names its holder only when the whole name fits; the current holder is always named, above the block.
+// The belt as a championship belt on a board: a leather strap carrying every current member's logo, like a title belt's flags,
+// and the holder's logo and name on the centre plate. Under it, how they took it, who they meet next, everyone they have beaten this reign,
+// and this season's reigns along its weeks.
+// A block names its holder only when the whole name fits; the current holder is always named, above the block.
+import Face from './Face.astro';
 import Manager from './Manager.astro';
 import Section from './Section.astro';
 import { isViewer, pageHref } from '../league-page.ts';
-import { reignDefenses, reignStart, type readBelt } from '../history/belt.ts';
+import { reignStart, type readBelt } from '../history/belt.ts';
 
-interface Props { belt: NonNullable<Awaited<ReturnType<typeof readBelt>>> }
-const { reigns, seasons } = Astro.props.belt;
+interface Manager { id: string; name: string; avatar: string | null; current: boolean }
+// `ranks` places each manager in the all-time standings; a challenger shows theirs, the holder a C.
+interface Props { belt: NonNullable<Awaited<ReturnType<typeof readBelt>>>; league: string; managers: Manager[]; ranks: Record<string, number> }
+const { belt: { reigns, seasons, beaten, next }, league, managers, ranks } = Astro.props;
+const members = managers.filter(manager => manager.current);
+const avatarOf = (id: string) => managers.find(manager => manager.id === id)?.avatar ?? null;
 const reign = reigns.at(-1);
 const before = reigns.at(-2);
 const season = seasons.at(-1);
 const spans = season?.spans ?? [];
 const took = reign?.from.week === null ? `Handed it in ${reignStart(reign.from)}` : null;
+const holder = managers.find(manager => manager.id === reign?.person?.id);
+
+// The strap sags between its ends: its centre line runs y = 158 + 120·t(1−t) over x = 20…980.
+const at = (t: number) => ({ x: 20 + 960 * t, y: 158 + 120 * t * (1 - t) });
+const centre = at(0.5);
+// Members hang along the strap either side of the centre plate, half a side each, as many as fit at full size.
+const side = Math.ceil(members.length / 2);
+const step = Math.min(0.06, 0.26 / Math.max(side - 1, 1));
+const radius = Math.min(21, step * 480 - 7);
+const flags = members.map((member, index) => {
+  const left = index < side;
+  const t = left ? 0.3 - (side - 1 - index) * step : 0.7 + (index - side) * step;
+  return { ...member, ...at(t) };
+});
+const initial = (name: string) => name.slice(0, 1).toUpperCase();
+// The league's name runs around the top of the plate, smaller when it is long.
+const arcSize = Math.max(10, Math.min(17, 17 * 14 / league.length));
+const rivets = Array.from({ length: 16 }, (_, k) => ({ x: Math.cos(k / 8 * Math.PI) * 148, y: Math.sin(k / 8 * Math.PI) * 101 }));
+const crown = [[0, -138, 5], [-56, -126, 4], [56, -126, 4]];
 ---
 {reign?.person && season && (
-  <Section id="belt-holder" title="The belt">
-    <p class="belt-holder"><Manager name={reign.person.name} /></p>
+  <Section id="belt-holder" title="The belt" board>
+    <p class="belt-says">The first champ got the belt. Beat whoever has it, and it’s yours.</p>
+    <div class="belt-stage">
+      <div class="belt-frame">
+        <svg class="belt-art" viewBox="0 0 1000 312" aria-hidden="true">
+          <defs>
+            <linearGradient id="belt-leather" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8e4825" /><stop offset=".45" stop-color="#6b3119" /><stop offset="1" stop-color="#3e1a0a" /></linearGradient>
+            <linearGradient id="belt-metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdfdfb" /><stop offset=".42" stop-color="#d7dad2" /><stop offset=".52" stop-color="#9da296" /><stop offset=".64" stop-color="#cfd2c9" /><stop offset="1" stop-color="#f1f2ed" /></linearGradient>
+            <linearGradient id="belt-metal-in" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b6bab0" /><stop offset=".5" stop-color="#e9ebe5" /><stop offset="1" stop-color="#f8f9f5" /></linearGradient>
+            <radialGradient id="belt-rivet" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff" /><stop offset=".6" stop-color="#b9bdb2" /><stop offset="1" stop-color="#6f7469" /></radialGradient>
+            <radialGradient id="belt-enamel" cx=".5" cy=".35" r=".75"><stop offset="0" stop-color="#2f8a3d" /><stop offset=".6" stop-color="#1d5e2b" /><stop offset="1" stop-color="#0f3a1d" /></radialGradient>
+            <linearGradient id="belt-sheen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0" /><stop offset=".5" stop-color="#fff" stop-opacity=".55" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></linearGradient>
+            <filter id="belt-grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="4" /><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.4 1.05" /><feComposite in2="SourceGraphic" operator="in" /></filter>
+            <filter id="belt-lift" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#000" flood-opacity=".45" /></filter>
+            <filter id="belt-drop" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#000" flood-opacity=".5" /></filter>
+            <clipPath id="belt-strap-clip"><path id="belt-strap" d="M30 116 Q500 176 970 116 Q988 116 988 134 L988 182 Q988 200 970 200 Q500 260 30 200 Q12 200 12 182 L12 134 Q12 116 30 116 Z" /></clipPath>
+            <clipPath id="belt-plate-clip"><ellipse rx="160" ry="112" /></clipPath>
+            <clipPath id="belt-holder-clip"><circle cy="-16" r="34" /></clipPath>
+            <path id="belt-arc" d="M -104 4 A 104 64 0 0 1 104 4" />
+          </defs>
+
+          <g filter="url(#belt-drop)">
+            <use href="#belt-strap" fill="url(#belt-leather)" />
+            <rect width="1000" height="312" clip-path="url(#belt-strap-clip)" filter="url(#belt-grain)" opacity=".22" />
+            <path d="M30 124 Q500 184 970 124" fill="none" stroke="rgba(255,225,195,.22)" stroke-width="1.5" />
+            <path d="M30 192 Q500 252 970 192" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1.5" />
+            <path class="belt-stitch" d="M30 129 Q500 189 970 129" />
+            <path class="belt-stitch" d="M30 187 Q500 247 970 187" />
+          </g>
+
+          {flags.map((flag, index) => (
+            <g class="belt-flag" transform={`translate(${flag.x.toFixed(1)} ${flag.y.toFixed(1)})`} filter="url(#belt-lift)">
+              <circle r={radius + 6} fill="url(#belt-metal)" stroke="#4f544b" stroke-width="1.3" />
+              <circle r={radius + 2} fill="url(#belt-metal-in)" />
+              <clipPath id={`belt-flag-${index}`}><circle r={radius} /></clipPath>
+              {flag.avatar
+                ? <image href={flag.avatar} x={-radius} y={-radius} width={radius * 2} height={radius * 2} clip-path={`url(#belt-flag-${index})`} preserveAspectRatio="xMidYMid slice" />
+                : <><circle r={radius} fill="url(#belt-enamel)" /><text class="belt-initial" y={radius * 0.36} font-size={radius}>{initial(flag.name)}</text></>}
+              <circle r={radius} fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1.5" />
+            </g>
+          ))}
+
+          <g transform={`translate(${centre.x} ${centre.y})`} filter="url(#belt-drop)">
+            <path d="M-74 -96 L-58 -136 L-30 -112 L0 -150 L30 -112 L58 -136 L74 -96 Z" fill="url(#belt-metal)" stroke="#4f544b" stroke-width="1.5" stroke-linejoin="round" />
+            {crown.map(([x, y, r]) => <circle cx={x} cy={y} r={r} fill="url(#belt-rivet)" stroke="#4f544b" stroke-width=".9" />)}
+            <ellipse rx="160" ry="112" fill="url(#belt-metal)" stroke="#4f544b" stroke-width="2" />
+            <ellipse rx="153" ry="105" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="1.2" />
+            {rivets.map(({ x, y }) => <circle cx={x.toFixed(1)} cy={y.toFixed(1)} r="3.4" fill="url(#belt-rivet)" stroke="#4f544b" stroke-width=".9" />)}
+            <ellipse rx="134" ry="88" fill="url(#belt-metal-in)" stroke="#4f544b" stroke-width="1.5" />
+            <ellipse rx="127" ry="81" fill="url(#belt-enamel)" />
+            <ellipse rx="127" ry="81" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="3" />
+            <text class="belt-league" font-size={arcSize}><textPath href="#belt-arc" startOffset="50%">{league}</textPath></text>
+            <circle cy="-16" r="41" fill="url(#belt-metal)" stroke="#4f544b" stroke-width="1.5" />
+            <circle cy="-16" r="36.5" fill="url(#belt-metal-in)" />
+            {holder?.avatar
+              ? <image href={holder.avatar} x="-34" y="-50" width="68" height="68" clip-path="url(#belt-holder-clip)" preserveAspectRatio="xMidYMid slice" />
+              : <><circle cy="-16" r="34" fill="url(#belt-enamel)" /><text class="belt-initial" y="-4" font-size="34">{initial(reign.person.name)}</text></>}
+            <circle cy="-16" r="34" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="2" />
+            <path d="M-170 34 L-216 34 L-200 58 L-216 82 L-170 82 Z M170 34 L216 34 L200 58 L216 82 L170 82 Z" fill="#c9ccc2" stroke="#4f544b" stroke-width="1.2" />
+            <path d="M-178 74 L-170 82 L-170 74 Z M178 74 L170 82 L170 74 Z" fill="#6f7469" />
+            <rect x="-178" y="22" width="356" height="52" fill="url(#belt-metal-in)" stroke="#4f544b" stroke-width="1.5" />
+            <rect x="-172" y="27" width="344" height="42" fill="#f8f8f3" />
+            <g clip-path="url(#belt-plate-clip)"><g transform="skewX(-18)"><rect class="belt-shine" x="-460" y="-160" width="150" height="320" fill="url(#belt-sheen)" /></g></g>
+          </g>
+        </svg>
+        {/* The holder's name sits on the ribbon as a real link, scaled with the belt. */}
+        <p class="belt-name" style={`--chars: ${reign.person.name.length}`}><Manager name={reign.person.name} /></p>
+      </div>
+    </div>
     <p class="belt-how">
       {took ?? <>Took it from {before?.person ? <Manager name={before.person.name} /> : 'nobody'} in {reignStart(reign.from)}</>}
-      <span class="belt-defenses">{reignDefenses(reign.defenses)}</span>
     </p>
+    {next && (
+      <div class="belt-bout">
+        <p class="belt-label">Next defense · Week {next.week}</p>
+        <p class="belt-bout-sides">
+          <span class="belt-side holder"><Face name={reign.person.name} avatar={avatarOf(reign.person.id)} /><span class="belt-named"><span class="belt-rank champ"><span aria-hidden="true">C</span><span class="unseen">Champion</span></span><Manager name={reign.person.name} /></span></span>
+          <span class="belt-vs">vs</span>
+          <span class="belt-side"><Face name={next.opponent.name} avatar={avatarOf(next.opponent.id)} /><span class="belt-named">{ranks[next.opponent.id] && <span class="belt-rank"><span class="unseen">Ranked </span>#{ranks[next.opponent.id]}</span>}<Manager name={next.opponent.name} /></span></span>
+        </p>
+      </div>
+    )}
+    {beaten.length > 0 && (
+      <div class="belt-beaten">
+        <p class="belt-label">Taken out</p>
+        <ol>
+          {beaten.map(({ person, week, year }) => (
+            <li><Face name={person.name} avatar={avatarOf(person.id)} /><Manager name={person.name} /><span class="belt-when">Wk {week}{year !== season.year && `, ${year}`}</span></li>
+          ))}
+        </ol>
+      </div>
+    )}
     <figure class="belt-strip" style={`--weeks: ${season.weeks}`}>
       <figcaption class="unseen">Belt holders in {season.year}, by week</figcaption>
       <ol>

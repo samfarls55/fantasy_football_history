@@ -18,7 +18,7 @@ const split = (row: Row) => `${row.fame} fame, ${row.shame} shame`;
     <ol>
       {rows.map((row, index) => (
         <li class:list={{ former: !row.current }} style={`--i: ${index}`}>
-          <span class="holders-who"><Manager name={row.name} /></span>
+          <span class="holders-who"><Manager name={row.name} face /></span>
           <span class="holders-track" title={split(row)}>
             {row.fame > 0 && <i class="fame" style={`--share: ${(row.fame / most).toFixed(3)}`} />}
             {row.shame > 0 && <i class="shame" style={`--share: ${(row.shame / most).toFixed(3)}`} />}

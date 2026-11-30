@@ -2,14 +2,14 @@ import { recordsSource } from './records-source.ts';
 
 /** Two rosters and their scores. */
 export type Game = [a: number, b: number, scoreA: number, scoreB: number];
-/** A roster per owner; a null owner is a roster nobody owns that season. */
-export interface Year { owners?: (number | null)[]; weeks: Game[][]; playoffs?: { start: number; type?: number; bracket: object[]; lower?: object[] }; live?: boolean }
+/** A roster per owner; a null owner is a roster nobody owns that season. `next` pairs rosters for the week after the last one played. */
+export interface Year { owners?: (number | null)[]; weeks: Game[][]; playoffs?: { start: number; type?: number; bracket: object[]; lower?: object[] }; live?: boolean; next?: [a: number, b: number][] }
 const id = (year: number) => `90000000000000${year}`;
 
 /** Linked seasons from 2021 on, four rosters each, owned in order unless a season says otherwise. */
 export function seasonsSource(...years: Year[]) {
   const responses: Record<string, unknown> = {};
-  years.forEach(({ owners = [1, 2, 3, 4], weeks, playoffs, live }, index) => {
+  years.forEach(({ owners = [1, 2, 3, 4], weeks, playoffs, live, next }, index) => {
     const year = 2021 + index;
     const empty = owners.map(() => 0);
     const source = recordsSource(weeks.length ? weeks.map(() => empty) : [empty]);
@@ -32,6 +32,7 @@ export function seasonsSource(...years: Year[]) {
         Object.assign(rows[b - 1], { matchup_id: matchup + 1, points: scoreB });
       });
     });
+    if (next) responses[`league/${id(year)}/matchups/${weeks.length + 1}`] = next.flatMap(([a, b], matchup) => [{ roster_id: a, matchup_id: matchup + 1 }, { roster_id: b, matchup_id: matchup + 1 }]);
     responses['state/nfl'] = { season: String(year), week: weeks.length + 1 };
   });
   return { seedLeagueId: id(2020 + years.length), responses };

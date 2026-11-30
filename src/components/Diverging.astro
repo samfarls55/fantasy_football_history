@@ -17,7 +17,7 @@ const widest = Math.max(...rows.map(row => Math.abs(row.value)), 0.0001);
     <ol>
       {rows.map(row => (
         <li class:list={{ former: !row.current }}>
-          <span class="diverging-who"><Manager name={row.name} />
+          <span class="diverging-who"><Manager name={row.name} face />
             {(row.titles || row.finals) ? <span class="pennants" aria-label={[row.titles && `${row.titles} ${row.titles > 1 ? 'titles' : 'title'}`, row.finals && `${row.finals} finals lost`].filter(Boolean).join(', ')}>
               {Array.from({ length: row.titles ?? 0 }, () => <i aria-hidden="true" />)}{Array.from({ length: row.finals ?? 0 }, () => <i class="lost" aria-hidden="true" />)}
             </span> : null}

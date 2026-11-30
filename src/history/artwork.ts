@@ -1,3 +1,5 @@
+import { perArchive } from './per-archive.ts';
+
 // Original retained pixels, traced to the source upload URL rather than a name/year.
 // These are current owner/team images, never historical identity or NFL player portraits.
 const originalArtwork: Record<string, string> = {
@@ -14,3 +16,12 @@ export function ownerArtwork(custom: unknown, account: string | null): string | 
   }
   return account ? `https://sleepercdn.com/avatars/${encodeURIComponent(account)}` : null;
 }
+
+/** Each person's team logo by name, and each player's Sleeper headshot by name. A team defense has no headshot, so it gets its NFL logo. */
+export const leagueArt = perArchive(archive => ({
+  faces: new Map(archive.people.flatMap(person => person.avatar ? [[person.name.toLowerCase(), person.avatar] as const] : [])),
+  heads: new Map(archive.players.map(player => [player.name, /^\d+$/.test(player.id)
+    ? `https://sleepercdn.com/content/nfl/players/${player.id}.jpg`
+    : `https://sleepercdn.com/images/team_logos/nfl/${player.id.toLowerCase()}.png`] as const)),
+}));
+export type LeagueArt = ReturnType<typeof leagueArt>;

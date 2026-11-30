@@ -8,9 +8,9 @@ function assertArchive(value: unknown): asserts value is Archive {
     throw new Error('The history candidate must be an archive object.');
   }
   const archive = value as Record<string, unknown>;
-  if (archive.version !== 2 || typeof archive.leagueId !== 'string' || !archive.leagueId.trim() ||
+  if (archive.version !== 3 || typeof archive.leagueId !== 'string' || !archive.leagueId.trim() ||
       typeof archive.importedAt !== 'string' || !Number.isFinite(Date.parse(archive.importedAt))) {
-    throw new Error('The history candidate needs schema version 2, a string league ID and an import date.');
+    throw new Error('The history candidate needs schema version 3, a string league ID and an import date.');
   }
   for (const field of ['seasons', 'people', 'franchises', 'contests', 'performances', 'players', 'transactions', 'drafts', 'coverage']) {
     if (!Array.isArray(archive[field])) throw new Error(`The history candidate is missing its ${field} collection.`);
@@ -28,12 +28,12 @@ export function configuredStorePath(storePath?: string): string {
   return resolve(storePath ?? process.env.MUSEUM_STORE_PATH ?? 'data/history.json');
 }
 
-/** Open the store and parse its publication. A version 1 archive counts as missing. */
+/** Open the store and parse its publication. An archive from an older schema counts as missing, so the league imports again. */
 export async function loadArchive(storePath?: string): Promise<Archive | null> {
   const contents = await readPublished(configuredStorePath(storePath));
   if (contents === null) return null;
   const archive: unknown = JSON.parse(contents);
-  if ((archive as { version?: unknown } | null)?.version === 1) return null;
+  if (Number((archive as { version?: unknown } | null)?.version) < 3) return null;
   assertArchive(archive);
   return archive;
 }

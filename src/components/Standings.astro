@@ -1,26 +1,37 @@
 ---
-// All-time standings: one bar per manager split into wins, ties and losses, best win rate first, with a pennant for each title.
-// A tick marks .500. Former managers trail under a dashed line, as in the tables.
+// All-time standings as a hand-turned ballpark board: a name painted on each row, wins and losses hung as dark plates, and win rate,
+// which sets the order, on a white one. Each title hangs beside its winner as a small rafters banner with its year. Former managers trail, dimmed.
 import Manager from './Manager.astro';
 import Section from './Section.astro';
-import { fixed } from '../league-page.ts';
 
-interface Row { name: string; current: boolean; wins: number; losses: number; ties: number; games: number; winPercentage: number | null; titles: number; record: string }
-interface Props { rows: Row[]; rule: string }
-const { rule } = Astro.props;
-const rows = Astro.props.rows.filter(row => row.games > 0)
-  .sort((a, b) => Number(b.current) - Number(a.current) || (b.winPercentage ?? 0) - (a.winPercentage ?? 0) || b.wins - a.wins);
-const share = (count: number, row: Row) => (count / row.games * 100).toFixed(2);
+interface Row { name: string; current: boolean; wins: number; losses: number; ties: number; games: number; winPercentage: number | null; years: string[] }
+interface Props { rows: Row[] }
+// Rows arrive in standing order.
+const { rows } = Astro.props;
+const ties = rows.some(row => row.ties > 0);
+const rate = (percent: number | null) => percent === null ? '—' : (percent / 100).toFixed(3).replace(/^0/, '');
+// Each plate hangs a little off true, the same way on every visit.
+const tilt = (row: number, column: number) => `${((row * 7 + column * 13) % 5 - 2) * 0.35}deg`;
 ---
-<Section id="standings" title="All-time standings">
-  <details class="play-how"><summary class="play-unit">regular-season record</summary><p>{rule}</p></details>
-  <ol class="standings">
-    {rows.map(row => (
-      <li class:list={{ former: !row.current }}>
-        <span class="standings-who"><Manager name={row.name} />{row.titles > 0 && <span class="pennants" aria-label={`${row.titles} ${row.titles > 1 ? 'titles' : 'title'}`}>{Array.from({ length: row.titles }, () => <i aria-hidden="true" />)}</span>}</span>
-        <span class="standings-bar" aria-hidden="true"><i class="w" style={`width: ${share(row.wins, row)}%`} /><i class="t" style={`width: ${share(row.ties, row)}%`} /><i class="l" style={`width: ${share(row.losses, row)}%`} /></span>
-        <span class="standings-record">{row.record}</span>
-        <span class="standings-rate">{row.winPercentage === null ? '—' : `${fixed(row.winPercentage, 1)}%`}</span>
+<Section id="standings" title="All-time standings" board>
+  <div class="board-cols" class:list={{ ties }}>
+    <span aria-hidden="true">W</span><span aria-hidden="true">L</span>{ties && <span aria-hidden="true">T</span>}<span aria-hidden="true">Pct</span>
+  </div>
+  <ol class="board-rows" class:list={{ ties }}>
+    {rows.map((row, index) => (
+      <li class:list={{ former: !row.current }} style={`--i: ${index}`}>
+        <span class="board-rank">{index + 1}</span>
+        <span class="board-who">
+          <Manager name={row.name} face />
+          {row.years.length > 0 && (
+            <span class="title-banners"><span class="unseen">Champion</span>{row.years.map((year, at) => <span class="title-banner" style={`--k: ${at}`}><span>’{year.slice(2)}</span></span>)}</span>
+          )}
+        </span>
+        <span class="board-record"><span class="unseen">Record </span>{row.wins}–{row.losses}{ties && `–${row.ties}`}</span>
+        <span class="board-plate" style={`--r: ${tilt(index, 1)}`}><span class="unseen">Wins </span>{row.wins}</span>
+        <span class="board-plate" style={`--r: ${tilt(index, 2)}`}><span class="unseen">Losses </span>{row.losses}</span>
+        {ties && <span class="board-plate" style={`--r: ${tilt(index, 3)}`}><span class="unseen">Ties </span>{row.ties}</span>}
+        <span class="board-plate rate" style={`--r: ${tilt(index, 4)}`}><span class="unseen">Win rate </span>{rate(row.winPercentage)}</span>
       </li>
     ))}
   </ol>

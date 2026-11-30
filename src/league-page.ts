@@ -3,15 +3,18 @@ import { ensureLeague, leagueStorePath } from './leagues.ts';
 import { readSeasons } from './history/read.ts';
 import { withHistorySnapshot } from './history/store.ts';
 import { readPlaces, type Place } from './history/places.ts';
+import { leagueArt } from './history/artwork.ts';
 
-type Page = Pick<AstroGlobal, 'params' | 'url'>;
+type Page = Pick<AstroGlobal, 'params' | 'url'> & Partial<Pick<AstroGlobal, 'locals'>>;
 
 /** Every page under a league opens the same way: import it if needed, then read the places it has a stat for and its whole view from one publication, or say why it can't be shown. */
-export async function openLeague<T>(page: Page & Pick<AstroGlobal, 'response'>, read: (storePath: string) => Promise<T>) {
+export async function openLeague<T>(page: Page & Pick<AstroGlobal, 'response' | 'locals'>, read: (storePath: string) => Promise<T>) {
   const id = page.params.id!;
   const { status, archive } = /^\d+$/.test(id) ? await ensureLeague(id) : { status: 'missing' as const, archive: null };
   if (status === 'ready') {
     const storePath = leagueStorePath(id);
+    // Logos and headshots ride along for every component the page renders.
+    page.locals.art = leagueArt(archive!);
     return withHistorySnapshot(archive, async () => ({ failure: null, places: (await readPlaces({ storePath }))!, view: await read(storePath) }), storePath);
   }
   page.response.status = status === 'missing' ? 404 : status === 'guillotine' ? 422 : 502;
@@ -19,9 +22,19 @@ export async function openLeague<T>(page: Page & Pick<AstroGlobal, 'response'>, 
 }
 
 /** One of the four pages: its league's name, the places that have a stat, whatever else it reads, and the frame its layout takes. */
-export async function openPage<T>(page: Page & Pick<AstroGlobal, 'response'>, key: PageKey, read: (storePath: string) => Promise<T>) {
+export async function openPage<T>(page: Page & Pick<AstroGlobal, 'response' | 'locals'>, key: PageKey, read: (storePath: string) => Promise<T>) {
   const { failure, places, view } = await openLeague(page, async storePath => ({ league: (await readSeasons(storePath))![0].name, ...await read(storePath) }));
   return { frame: { failure, page: key, league: view?.league, places }, view };
+}
+
+/** A manager's team logo: their custom upload, else their Sleeper avatar. */
+export function faceOf(page: Page, name: string): string | null {
+  return page.locals?.art?.faces.get(name.toLowerCase()) ?? null;
+}
+
+/** A player's Sleeper headshot, or his NFL logo for a team defense. */
+export function headOf(page: Page, player: string): string | null {
+  return page.locals?.art?.heads.get(player) ?? null;
 }
 
 /** The Sleeper username the visitor looked up, from ?u=. */

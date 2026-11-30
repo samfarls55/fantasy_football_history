@@ -17,7 +17,7 @@ const rows = to.rows.flatMap(row => start.has(row.personId) ? [{ name: row.name,
     <ol>
       {rows.map(row => (
         <li class:list={{ former: !row.current }}>
-          <span class="dumbbell-who"><Manager name={row.name} /></span>
+          <span class="dumbbell-who"><Manager name={row.name} face /></span>
           <span class="dumbbell-line" style={`--a: ${(row.a / 100).toFixed(3)}; --b: ${(row.b / 100).toFixed(3)}; --lo: ${(Math.min(row.a, row.b) / 100).toFixed(3)}; --hi: ${(Math.max(row.a, row.b) / 100).toFixed(3)}`} aria-hidden="true"><i class="span" /><i class="a" /><i class="b" /></span>
           <span class="dumbbell-figure"><span class="unseen">{from.label} </span>{fixed(row.a, 0)}%<span aria-hidden="true"> → </span><span class="unseen">{to.label} </span><strong>{fixed(row.b, 0)}%</strong></span>
         </li>

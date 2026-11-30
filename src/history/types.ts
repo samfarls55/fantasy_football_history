@@ -15,6 +15,8 @@ export interface Season {
   teams: SeasonTeam[]; scoring: Record<string, number>; settings: Record<string, unknown>;
   rosterPositions: string[]; championId: string | null; runnerUpId: string | null;
   playoffPersonIds: string[]; bracket: BracketEntry[];
+  /** A season in play keeps the pairings of the week after its last finished one: who meets whom next. */
+  upcoming: { week: number; games: { personIds: [string, string]; competition: Competition }[] } | null;
 }
 /** College and birth date (YYYY-MM-DD) come from the player list at import; either may be unknown. */
 export interface Player { id: string; name: string; position: string | null; college: string | null; birthDate: string | null }
@@ -65,7 +67,7 @@ export interface Draft {
 }
 export interface CoverageIssue { seasonId: string | null; area: string; detail: string; blocks: string[] }
 export interface Archive {
-  version: 2; leagueId: string; importedAt: string;
+  version: 3; leagueId: string; importedAt: string;
   seasons: Season[]; people: Person[]; franchises: Franchise[];
   contests: Contest[]; performances: Performance[]; players: Player[];
   transactions: Transaction[]; drafts: Draft[]; coverage: CoverageIssue[];

@@ -1,12 +1,17 @@
 ---
+// One record, in the same three slots as every other: its name as a label; the holder's plate, opened by the figure with its unit under it;
+// then the chase, everyone else on the podium by rank. Every name line follows one formula, holder and chasers alike:
+// a picture of whoever the line is about (the player on a player record, the manager otherwise), the name in bold, then manager, opponent and when.
+// A trade's holder is a ledger: one row per side, so a trade of any size, between any number of teams, reads the same way.
+import Face from './Face.astro';
 import Manager from './Manager.astro';
 import Names from './Names.astro';
 import RecordContext from './RecordContext.astro';
 import RecordWho from './RecordWho.astro';
 import ShareLink from './ShareLink.astro';
-import { fixed, isViewer } from '../league-page.ts';
+import { faceOf, fixed, headOf, isViewer } from '../league-page.ts';
 import type { CardView } from '../history/records.ts';
-import { recordUnit } from '../history/wording.ts';
+import { recordUnit, recordWhen } from '../history/wording.ts';
 
 interface Props {
   view: CardView;
@@ -16,29 +21,35 @@ interface Props {
 }
 const { view: { category, rows, leaders }, heading: Title, index } = Astro.props;
 type Row = typeof rows[number];
-// The ladder: the leaders, then every row ranked third or better, three bars at most. Ranks are shared by ties, so whatever doesn't fit is tied with the last bar.
-const placed = leaders.length > 3 ? leaders : [...leaders, ...rows.filter(row => row.rank > 1 && row.rank <= 3)];
-const bars = placed.slice(0, 3);
-const tied = placed.slice(3);
+const verb = category.verb;
+const top = leaders[0];
+// The chase: whoever shares the record, then second and third, three rows at most. Ranks are shared by ties, so whatever doesn't fit waits behind its count.
+const chasers = [...leaders.slice(1), ...rows.filter(row => row.rank > 1 && row.rank <= 3)];
+const shown = chasers.slice(0, 3);
+const tied = chasers.slice(3);
 const rest = category.rest ? rows.filter(row => row.rank > 3) : [];
-// One scale per card: a bar falls short of the leader's by its gap from the leader over the card's largest figure, so a record where lowest wins draws its leader longest too.
-const largest = Math.max(...bars.map(row => Math.abs(row.value)));
-const length = (row: Row) => largest ? Math.max(0.04, 1 - Math.abs(leaders[0].value - row.value) / largest) : 1;
-// One fixed precision per record so a figure and its runners-up line up; a percentage keeps the precision its category chose so distinct ranked values never share a label (docs/metrics.md).
+// A bar runs the length of the record; its fill falls short by the gap from the record over the card's largest figure, so where lowest wins the leader's is still longest.
+const largest = Math.max(...[top, ...shown].map(row => Math.abs(row.value)));
+const reach = (row: Row) => largest ? Math.max(0.04, 1 - Math.abs(top.value - row.value) / largest) : 1;
+// One fixed precision per record so a figure and its runners-up line up; a percentage keeps the precision its category chose (docs/metrics.md).
 const value = (row: Row) => row.shown ?? `${category.signed && row.value > 0 ? '+' : ''}${fixed(row.value, category.displayPrecision)}${category.percent ? '%' : ''}`;
-const unit = (row: Row) => category.displayPrecision === 0 && !row.shown ? recordUnit(category.unit, row.value) : category.unit;
+const unit = category.displayPrecision === 0 && !top.shown ? recordUnit(category.unit, top.value) : category.unit;
+// A row is about a player when a manager did something with him (benched, drafted), or when it ranks players with no manager at all (Curses, Journeyman).
+const player = (row: Row) => verb || (!row.manager && headOf(Astro, row.name)) ? (row.names ?? [row.name]) : null;
+const fared = (row: Row) => row.sides ? 'out-traded' : { won: 'beat', lost: 'lost to', tied: 'tied' }[row.result!];
 // The visitor's own row, and on a manager's page theirs, is marked; a tied game is the opponent's record too.
 const named = (name?: string) => name !== undefined && (isViewer(Astro, name) || name.toLowerCase() === Astro.params.manager?.toLowerCase());
 const mine = (row: Row) => named(row.manager) || (row.shared === true && named(row.opponent));
+// The plate rings only the visitor's own record: on a manager's page every plate is theirs, so a ring there would say nothing.
+const viewers = (row: Row) => [row.manager, row.shared ? row.opponent : undefined, ...(row.sides ?? []).map(side => side.manager)].some(name => name !== undefined && isViewer(Astro, name));
 const involves = (row: Row) => [row.manager, row.opponent, ...(row.winners ?? []).map(winner => winner.manager)].some(named);
-// How the holder fared against the opponent.
-const fared = (row: Row) => row.sides ? 'out-traded' : { won: 'beat', lost: 'lost to', tied: 'tied' }[row.result!];
-const barredLeaders = leaders.filter(row => bars.includes(row));
+const sides = top.sides?.toSorted((a, b) => b.points - a.points);
+const best = Math.max(1, ...(sides ?? []).map(side => side.points));
 // Each thrown flag lands its own way: tilt, mirror and a nudge, fixed per record so reloads match.
 const hash = [...category.key].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) >>> 0, 7);
-const landing =`--tilt: ${hash % 27 - 15}deg; --flip: ${hash >> 4 & 1 ? -1 : 1}; --dx: ${-(hash >> 5) % 10}px; --dy: ${(hash >> 9) % 9 - 3}px`;
+const landing = `--tilt: ${hash % 27 - 15}deg; --flip: ${hash >> 4 & 1 ? -1 : 1}; --dx: ${-(hash >> 5) % 10}px; --dy: ${(hash >> 9) % 9 - 3}px`;
 ---
-<li id={category.key} class:list={['play', { shame: category.shame }]} style={`--i: ${index}; ${landing}`}>
+<li id={category.key} class:list={['card', { shame: category.shame }]} style={`--i: ${index}; ${landing}`}>
   {category.shame && (
     <svg class="flag" viewBox="0 0 56 46" aria-hidden="true">
       <path class="flag-cloth" d="M13 11c9-6 20-3 30-6 4-1 8 0 10 2l-3 26c-8 4-17 1-25 4-5 2-10 3-14 1z" />
@@ -46,29 +57,74 @@ const landing =`--tilt: ${hash % 27 - 15}deg; --flip: ${hash >> 4 & 1 ? -1 : 1};
       <circle class="flag-knot" cx="11" cy="11" r="7" />
     </svg>
   )}
-  <Title class="play-title"><span class="unseen">{category.shame ? 'Shame: ' : 'Fame: '}</span>{category.name}<ShareLink label={`Share ${category.name}`} hash={`#${category.key}`} /></Title>
-  <div class="play-figure"><span class="play-value">{value(leaders[0])}</span><details class="play-how"><summary class="play-unit">{unit(leaders[0])}</summary><p>{category.rule}</p></details></div>
-  <ol class="ladder">
-    {bars.map(row => (
-      <li class:list={{ mine: mine(row) }} style={`--bar: ${length(row).toFixed(3)}`}>
-        <span class="ladder-who">{row.manager ? <Manager name={row.manager} /> : row.name}{category.verb && <> {category.verb} <Names names={row.names ?? [row.name]} /></>}</span>
-        <span class="ladder-value">{value(row)}<span class="unseen"> {unit(row)}</span></span>
-      </li>
-    ))}
-  </ol>
-  <div class="play-when">
-    {barredLeaders.map(row => (
-      <p class="play-context">
-        {barredLeaders.length > 1 && <strong>{row.manager ?? row.name}: </strong>}
-        {row.opponent && !category.verb && <span>{fared(row)} <Manager name={row.opponent} /></span>}
-        <RecordContext class="when" row={row} verb={category.verb} precision={category.displayPrecision} />
-      </p>
-    ))}
+  <Title class="card-title"><span class="unseen">{category.shame ? 'Shame: ' : 'Fame: '}</span>{category.name}<ShareLink label={`Share ${category.name}`} hash={`#${category.key}`} /></Title>
+  <div class="card-body">
+    <div class:list={['card-plate', { mine: viewers(top) }]}>
+      <div class="card-figure">
+        <span class="card-value">{value(top)}</span>
+        <details class="play-how"><summary>{unit}</summary><p>{category.rule}</p></details>
+      </div>
+      {sides ? (
+        <>
+          <ol class="ledger">
+            {sides.map(side => (
+              <li style={`--bar: ${(Math.max(0, side.points) / best).toFixed(3)}`}>
+                <Face name={side.manager} avatar={faceOf(Astro, side.manager)} />
+                <span class="ledger-who"><Manager name={side.manager} /></span>
+                <span class="ledger-points">{fixed(side.points, category.displayPrecision)}</span>
+                <span class="ledger-got">
+                  <span class="ledger-stack" aria-hidden="true">{side.received.slice(0, 4).flatMap(name => headOf(Astro, name) ?? []).map(src => <img class="head" src={src} alt="" loading="lazy" />)}</span>
+                  <span class="ledger-names">{side.received.length ? side.received.join(', ') : 'nothing'}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+          <p class="card-secondary">{recordWhen(top, verb)}</p>
+        </>
+      ) : (
+        <>
+          <span class="card-pic">
+            {player(top) && headOf(Astro, player(top)![0])
+              ? <><img class="head" src={headOf(Astro, player(top)![0])} alt="" loading="lazy" />{top.manager && <Face name={top.manager} avatar={faceOf(Astro, top.manager)} />}</>
+              : <Face name={top.manager ?? top.name} avatar={top.manager ? faceOf(Astro, top.manager) : null} />}
+          </span>
+          <span class="card-lines">
+            <span class="card-primary">{player(top) ? <Names names={player(top)!} /> : top.manager ? <Manager name={top.manager} /> : top.name}</span>
+            <span class="card-secondary">
+              {player(top) && top.manager && <span><Manager name={top.manager} /></span>}
+              {top.opponent && !verb && <span>{fared(top)} <Manager name={top.opponent} /></span>}
+              {recordWhen(top, verb) && <span>{recordWhen(top, verb)}</span>}
+            </span>
+          </span>
+        </>
+      )}
+    </div>
+    {shown.length > 0 && (
+      <ol class="chase">
+        {shown.map(row => (
+          <li class:list={{ mine: mine(row) }} style={`--bar: ${reach(row).toFixed(3)}`}>
+            <span class="chase-rank">{row.rank}</span>
+            {player(row) && headOf(Astro, player(row)![0])
+              ? <img class="head" src={headOf(Astro, player(row)![0])} alt="" loading="lazy" />
+              : <Face name={row.manager ?? row.name} avatar={row.manager ? faceOf(Astro, row.manager) : null} />}
+            <span class="card-lines">
+              <span class="card-primary">{player(row) ? <Names names={player(row)!} /> : row.manager ? <Manager name={row.manager} /> : row.name}</span>
+              <span class="card-secondary">
+                {player(row) && row.manager && <span><Manager name={row.manager} /></span>}
+                {row.opponent && !verb && <span>{fared(row)} <Manager name={row.opponent} /></span>}
+                {recordWhen(row, verb) && <span>{recordWhen(row, verb)}</span>}
+              </span>
+            </span>
+            <span class="chase-value">{value(row)}<span class="unseen"> {unit}</span></span>
+          </li>
+        ))}
+      </ol>
+    )}
     {[{ more: tied, label: `${tied.length} more tied` }, { more: rest, label: category.rest }].filter(({ more }) => more.length > 0).map(({ more, label }) => (
       <details class="play-next" open={more.some(involves)}>
         <summary>{label}</summary>
         <ol>
-          {more.map(row => <li><span class="next-rank">{row.rank}</span><span class="next-value">{value(row)} <span class="next-unit">{unit(row)}</span></span><span class="next-who"><RecordWho row={row} verb={category.verb} /></span><RecordContext class="next-when" row={row} verb={category.verb} precision={category.displayPrecision} /></li>)}
+          {more.map(row => <li><span class="next-rank">{row.rank}</span><span class="next-value">{value(row)} <span class="next-unit">{unit}</span></span><span class="next-who"><RecordWho row={row} verb={verb} /></span><RecordContext class="next-when" row={row} verb={verb} precision={category.displayPrecision} /></li>)}
         </ol>
       </details>
     ))}
