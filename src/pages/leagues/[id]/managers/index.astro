@@ -9,7 +9,7 @@ import Manager from '../../../../components/Manager.astro';
 import ScheduleSwap from '../../../../components/ScheduleSwap.astro';
 import ShareLink from '../../../../components/ShareLink.astro';
 import Stats from '../../../../components/Stats.astro';
-import { compareHref, findGroup, fixed, groups, openPage, saysUnit, shownGroups, statHref } from '../../../../league-page.ts';
+import { compareHref, defaultGroup, findGroup, fixed, groups, openPage, saysUnit, statHref } from '../../../../league-page.ts';
 import { readBadges } from '../../../../history/badges.ts';
 import { readManagers } from '../../../../history/managers.ts';
 import { readManagerStats } from '../../../../history/manager-stats.ts';
@@ -17,7 +17,7 @@ import { readCareerLuck } from '../../../../history/career-luck.ts';
 import { readScheduleSwap } from '../../../../history/schedule-swap.ts';
 
 const asked = Astro.url.searchParams.get('compare');
-const group = findGroup(asked) ?? groups[0];
+const group = findGroup(asked) ?? defaultGroup;
 
 const { frame, view } = await openPage(Astro, 'managers', async storePath => ({
   managers: (await readManagers({ storePath }))!,
@@ -26,7 +26,7 @@ const { frame, view } = await openPage(Astro, 'managers', async storePath => ({
   luck: group.key === 'excuses' ? await readCareerLuck({ storePath }) : null,
   swap: group.key === 'excuses' ? await readScheduleSwap({ storePath, season: Astro.url.searchParams.get('season') ?? undefined }) : null,
 }));
-const shown = shownGroups(frame.places);
+const shown = groups.filter(entry => entry.places.some(place => frame.places.includes(place)));
 const stat = (key: string) => view?.stats.find(entry => entry.key === key);
 const current = view?.managers.filter(manager => manager.current) ?? [];
 const former = view?.managers.filter(manager => !manager.current) ?? [];

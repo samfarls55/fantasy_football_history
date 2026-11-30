@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { publishControlledHistory as publish, withHistory } from '../support/history.ts';
 import { draftOf, draftsSource } from '../fixtures/drafts-source.ts';
-import { groups, retiredGroups } from '../../src/league-page.ts';
+import { compareHref, defaultGroup, groups, retiredGroups } from '../../src/league-page.ts';
 import { places } from '../../src/history/places.ts';
 import { readPlaceRecords, readRecordCounts } from '../../src/history/records.ts';
 
@@ -19,6 +19,13 @@ test('the record book and the comparison share five groups that hold every place
     ['legacy', ['legacy']], ['games', ['games']], ['excuses', ['luck', 'lineups']], ['players', ['players', 'draft']], ['moves', ['moves']],
   ]);
   for (const place of places.filter(place => place !== 'rivalries')) assert.equal(groups.filter(group => (group.places as readonly string[]).includes(place)).length, 1, place);
+});
+
+test('the comparison opens on Legacy by name, so only its link leaves ?compare= off whatever the groups’ order', () => {
+  const page = { params: { id: '1' }, url: new URL('http://localhost/leagues/1/managers') };
+  assert.equal(defaultGroup.key, 'legacy');
+  assert.equal(compareHref(page, 'legacy'), '/leagues/1/managers#compare');
+  for (const { key } of groups.filter(group => group !== defaultGroup)) assert.equal(compareHref(page, key), `/leagues/1/managers?compare=${key}#compare`);
 });
 
 test('every retired group key opens the group that took it', () => {
