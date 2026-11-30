@@ -40,6 +40,8 @@ const fared = (row: Row) => row.sides ? 'out-traded' : { won: 'beat', lost: 'los
 // The visitor's own row, and on a manager's page theirs, is marked; a tied game is the opponent's record too.
 const named = (name?: string) => name !== undefined && (isViewer(Astro, name) || name.toLowerCase() === Astro.params.manager?.toLowerCase());
 const mine = (row: Row) => named(row.manager) || (row.shared === true && named(row.opponent));
+// The plate rings only the visitor's own record: on a manager's page every plate is theirs, so a ring there would say nothing.
+const viewers = (row: Row) => [row.manager, row.shared ? row.opponent : undefined, ...(row.sides ?? []).map(side => side.manager)].some(name => name !== undefined && isViewer(Astro, name));
 const involves = (row: Row) => [row.manager, row.opponent, ...(row.winners ?? []).map(winner => winner.manager)].some(named);
 const sides = top.sides?.toSorted((a, b) => b.points - a.points);
 const best = Math.max(1, ...(sides ?? []).map(side => side.points));
@@ -57,7 +59,7 @@ const landing = `--tilt: ${hash % 27 - 15}deg; --flip: ${hash >> 4 & 1 ? -1 : 1}
   )}
   <Title class="card-title"><span class="unseen">{category.shame ? 'Shame: ' : 'Fame: '}</span>{category.name}<ShareLink label={`Share ${category.name}`} hash={`#${category.key}`} /></Title>
   <div class="card-body">
-    <div class:list={['card-plate', { mine: mine(top) || (sides?.some(side => named(side.manager)) ?? false) }]}>
+    <div class:list={['card-plate', { mine: viewers(top) }]}>
       <div class="card-figure">
         <span class="card-value">{value(top)}</span>
         <details class="play-how"><summary>{unit}</summary><p>{category.rule}</p></details>

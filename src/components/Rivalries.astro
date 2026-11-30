@@ -10,7 +10,7 @@ const [longest, ...rest] = Astro.props.streaks;
   <Section id="rivalries" title="Active streaks" heading="h3">
     <div class="streak-top">
       <p class="streak-run"><span class="streak-big">{longest.count}</span><span class="painted">straight wins</span></p>
-      <p class="streak-who"><Manager name={longest.winner.name} /> over <Manager name={longest.loser.name} /></p>
+      <p class="streak-who"><Manager name={longest.winner.name} face /> over <Manager name={longest.loser.name} face /></p>
       <p class="streak-record">{longest.record} all time</p>
     </div>
     {rest.length > 0 && (
@@ -18,7 +18,7 @@ const [longest, ...rest] = Astro.props.streaks;
         {rest.map(streak => (
           <li>
             <span class="streak-count">{streak.count}<span>straight wins</span></span>
-            <p><Manager name={streak.winner.name} /> over <Manager name={streak.loser.name} /></p>
+            <p><Manager name={streak.winner.name} face /> over <Manager name={streak.loser.name} face /></p>
           </li>
         ))}
       </ul>

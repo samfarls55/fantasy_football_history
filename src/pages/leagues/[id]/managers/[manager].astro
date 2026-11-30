@@ -1,11 +1,12 @@
 ---
 import League from '../../../../layouts/League.astro';
+import Face from '../../../../components/Face.astro';
 import Manager from '../../../../components/Manager.astro';
 import Miss from '../../../../components/Miss.astro';
 import Rank from '../../../../components/Rank.astro';
 import Records from '../../../../components/Records.astro';
 import ShareLink from '../../../../components/ShareLink.astro';
-import { fixed, groups, isViewer, leagueHref, managerHref, openLeague, placeGroup, saysUnit, statHref } from '../../../../league-page.ts';
+import { faceOf, fixed, groups, isViewer, leagueHref, managerHref, openLeague, placeGroup, saysUnit, statHref } from '../../../../league-page.ts';
 import { readBadges } from '../../../../history/badges.ts';
 import { beltRule, readManagerBelt } from '../../../../history/belt.ts';
 import { ordinal } from '../../../../history/careers.ts';
@@ -86,6 +87,7 @@ const EveryRankWrapper = split ? 'details' : 'div';
       <>
         {/* Name, years and badge share as few lines as fit, so Finishes makes the first screen. */}
         <div class="manager-head">
+          <Face name={page.manager.name} avatar={faceOf(Astro, page.manager.name)} />
           <h1 class="manager-name"><span data-person class:list={[{ me: isViewer(Astro, page.manager.name) }]}>{page.manager.name}{isViewer(Astro, page.manager.name) && <span class="unseen"> (you)</span>}</span><ShareLink label={`Share ${page.manager.name}`} /></h1>
           <div class="manager-meta">
             <p class="league-years">{page.manager.range}{!page.manager.current && ', former manager'}</p>
@@ -141,7 +143,7 @@ const EveryRankWrapper = split ? 'details' : 'div';
                 const open = row === page.facing;
                 return (
                   <tr class:list={{ former: !row.current }}>
-                    <th scope="row"><Manager name={row.name} />{!row.current && <span class="former-mark"> Former</span>}</th>
+                    <th scope="row"><Manager name={row.name} face />{!row.current && <span class="former-mark"> Former</span>}</th>
                     <td class:list={['versus-record', { up: row.edge > 0, down: row.edge < 0 }]}>
                       <a class="versus-open" href={`${managerHref(Astro, page.manager.name, open ? {} : { vs: row.name })}#${open ? 'rivalries' : 'vs'}`} aria-label={`${row.record} against ${row.name}, ${open ? 'close the meetings' : 'every meeting'}`} aria-current={open ? 'true' : undefined}>{row.record}</a>
                     </td>

@@ -23,7 +23,7 @@ const share = (value = 0) => `--share: ${(value / longest).toFixed(3)}`;
       {rows.map(({ high, low }) => (
         <li class:list={{ former: !high.current }}>
           <span class="extreme low" style={share(low?.value)}>{low?.figure ?? '—'}<span class="unseen"> {bottom.label}</span></span>
-          <span class="extreme-who"><Manager name={high.name} /></span>
+          <span class="extreme-who"><Manager name={high.name} face /></span>
           <span class="extreme high" style={share(high.value)}>{high.figure}<span class="unseen"> {top.label}</span></span>
         </li>
       ))}

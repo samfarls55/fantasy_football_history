@@ -54,7 +54,7 @@ const luckRule = 'Each completed regular-season week counts as the share of the 
             const badge = view.badges.find(badge => badge.personId === manager.id);
             return (
               <li style={`--i: ${index}`}>
-                <p class="roster-name"><Manager name={manager.name} /></p>
+                <p class="roster-name"><Manager name={manager.name} face /></p>
                 <p class="roster-line">
                   {manager.facts.championships > 0 && <span class="pennants" aria-label={`${manager.facts.championships} ${manager.facts.championships > 1 ? 'titles' : 'title'}`}>{Array.from({ length: manager.facts.championships }, () => <i aria-hidden="true" />)}</span>}
                   <span class="roster-record">{manager.facts.record}</span>
@@ -65,7 +65,7 @@ const luckRule = 'Each completed regular-season week counts as the share of the 
             );
           })}
         </ul>
-        {former.length > 0 && <p class="roster-former"><span class="painted">Former</span>{former.map(manager => <span><Manager name={manager.name} /> <span class="roster-years">{manager.range}</span></span>)}</p>}
+        {former.length > 0 && <p class="roster-former"><span class="painted">Former</span>{former.map(manager => <span><Manager name={manager.name} face /> <span class="roster-years">{manager.range}</span></span>)}</p>}
       </section>
 
       <section class="block" id="compare">

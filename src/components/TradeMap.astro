@@ -44,12 +44,12 @@ const lines = pairs.map(({ a, b, count }) => ({ from: spot(a), to: spot(b), coun
       </div>}
       <div class="trade-list">
         {repeat.length > 0 && <ul class="trade-pairs" aria-labelledby="trade-map-name">
-          {repeat.map(({ a, b, count }) => <li><strong class="trade-total">{count}<span class="unseen"> {recordUnit('trades', count)}</span></strong><span class="trade-who"><Manager name={a.name} /> and <Manager name={b.name} /></span></li>)}
+          {repeat.map(({ a, b, count }) => <li><strong class="trade-total">{count}<span class="unseen"> {recordUnit('trades', count)}</span></strong><span class="trade-who"><Manager name={a.name} face /> and <Manager name={b.name} face /></span></li>)}
         </ul>}
         {single.length > 0 && <details class="play-next">
           <summary>{single.length} single {single.length > 1 ? 'trades' : 'trade'}</summary>
           <ul class="trade-pairs">
-            {single.map(({ a, b }) => <li><strong class="trade-total">1<span class="unseen"> trade</span></strong><span class="trade-who"><Manager name={a.name} /> and <Manager name={b.name} /></span></li>)}
+            {single.map(({ a, b }) => <li><strong class="trade-total">1<span class="unseen"> trade</span></strong><span class="trade-who"><Manager name={a.name} face /> and <Manager name={b.name} face /></span></li>)}
           </ul>
         </details>}
       </div>
