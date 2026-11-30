@@ -1,15 +1,15 @@
 # Design
 
-Rafters is a football field seen from above. Every page is turf with chalk lines, painted stencil type, and a thrown yellow flag for shame. Read this before changing anything a visitor sees. `src/styles/site.css` holds every rule below; its comments say why each one exists.
+Rafters is a football field seen from above. Every page is turf with chalk lines, and painted stencil type. Read this before changing anything a visitor sees. `src/styles/site.css` holds every rule below; its comments say why each one exists.
 
 ## The field
 
 - **Turf:** two mowed greens in 160px stripes, with grass grain over everything. The end zone is a darker green, pinstriped at 135°.
 - **Paint and chalk:** white paint (`--paint`) for figures and the visitor's own name; chalk (`--chalk`) for everything secondary. Chalk text holds 4.5:1 on either stripe.
-- **Flag yellow** (`--flag`) means shame and nothing else. A shame record's figure is yellow and a flag lands on its card.
+- **Yellow** (`--yellow`) is for the lookup button and nothing else. It never marks good or bad: fame and shame records look the same, and a record's name says which it is.
 - **Type:** `Big Shoulders Stencil Display` for anything painted (headings, figures, numbers on charts); `Sofia Sans Semi Condensed` for everything read. No third font.
 - **Spacing:** one scale, `--s-1` to `--s-7`. Every gap is one of them.
-- **Motion:** one staggered rise as a page loads, bars chalked in from the left, flags thrown onto shame cards. No looping animation.
+- **Motion:** one staggered rise as a page loads, bars chalked in from the left. No looping animation.
 
 ## Headings
 
@@ -36,7 +36,7 @@ Every manager name is the one `Manager` link. Every picture comes from one looku
 
 Every record uses the same card with three slots, top to bottom (`RecordCard.astro`):
 
-1. **The name,** as a label, with a share link and, on shame, a flag.
+1. **The name,** as a label, with a share link.
 2. **The holder's plate:** a dark panel. The figure opens it, big, with its unit **always on the line under it**. Under a hairline sits who holds it: picture, bold name, then one chalk line of manager, opponent, and when.
 3. **The chase:** everyone else on the podium, numbered by rank. Each row repeats the plate's name line at a smaller size, with its value on the right and a bar under it. The bar's length shows how close the row came to the record. A tie for the record is another "1", with its own date.
 
@@ -51,7 +51,7 @@ More rows wait behind a disclosure ("2 more tied", "Every season").
 - Charts draw in chalk on turf. A chart's unit sits under its label and opens how it's counted.
 - Former managers trail under a dashed line.
 - The visitor's row is solid paint.
-- A column or chart where leading is bad flies the flag and takes the yellow.
+- Leading a column where leading is bad looks like leading any other. The one chart that splits fame from shame, who owns the record book, draws fame in solid paint and shame hatched in chalk.
 
 ## The Rafters tab
 
@@ -66,7 +66,7 @@ The champions hang as banners above the fold. The all-time standings and the bel
   - the next defense as a fight card: the holder with a gold "C", the challenger with their standings rank;
   - everyone the holder has beaten this reign, greyed and struck through;
   - this season's holders along its weeks.
-- **Gold** appears only on the champion's "C". It is metallic and never stands in for shame yellow.
+- **Gold** appears only on the champion's "C". It is metallic and never stands in for the button's yellow.
 
 ## Copy
 
