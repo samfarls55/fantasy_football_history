@@ -4,9 +4,9 @@
 import Manager from './Manager.astro';
 import Section from './Section.astro';
 
-interface Row { name: string; current: boolean; wins: number; losses: number; ties: number; games: number; winPercentage: number | null; years: string[] }
+interface Row { name: string; current: boolean; rank: number; wins: number; losses: number; ties: number; games: number; winPercentage: number | null; years: string[] }
 interface Props { rows: Row[] }
-// Rows arrive in standing order.
+// Rows arrive in standing order, each with its competition rank.
 const { rows } = Astro.props;
 const ties = rows.some(row => row.ties > 0);
 const rate = (percent: number | null) => percent === null ? '—' : (percent / 100).toFixed(3).replace(/^0/, '');
@@ -20,7 +20,7 @@ const tilt = (row: number, column: number) => `${((row * 7 + column * 13) % 5 - 
   <ol class="board-rows" class:list={{ ties }}>
     {rows.map((row, index) => (
       <li class:list={{ former: !row.current }} style={`--i: ${index}`}>
-        <span class="board-rank">{index + 1}</span>
+        <span class="board-rank">{row.rank}</span>
         <span class="board-who">
           <Manager name={row.name} face />
           {row.years.length > 0 && (
