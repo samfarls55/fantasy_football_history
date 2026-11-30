@@ -1,5 +1,6 @@
 ---
 // The same managers down the side and across the top, with one's record beside the other in each cell. The axis labels say which way it reads.
+// The names across the top read level, every other one a step higher, so each has two columns of room and none is cut short.
 import Manager from './Manager.astro';
 
 interface Props {
@@ -28,7 +29,7 @@ const { labelledby, rowLabel, columnLabel, rows } = Astro.props;
     <colgroup></colgroup><colgroup span={rows.length}></colgroup>
     <thead>
       <tr><td></td><th scope="colgroup" colspan={rows.length}><span class="grid-axis">{columnLabel}</span></th></tr>
-      <tr><th scope="col">{rowLabel}</th>{rows.map(row => <th scope="col"><span class="grid-top"><Manager name={row.name} /></span></th>)}</tr>
+      <tr><th scope="col">{rowLabel}</th>{rows.map((row, index) => <th scope="col" class:list={{ raised: index % 2 }}><span class="grid-top"><Manager name={row.name} /></span></th>)}</tr>
     </thead>
     <tbody>
       {rows.map(row => (

@@ -420,7 +420,7 @@ tr.former th { font-weight: 600; }
   .table-wrap th:first-child { animation-timeline: scroll(inline); }
 }
 
-/* A grid of records, every manager by every other. The names over the columns run upward, so a column is only as wide as its records. */
+/* A grid of records, every manager by every other. The names over the columns read level on two steps, every other one raised, so a name can run over its neighbours' columns. */
 /* Every column is the same width, and the grid fills the field until its columns are comfortably wide; a big league's scrolls. */
 .grid { table-layout: fixed; width: 100%; min-width: calc(142px + var(--n) * 54px); max-width: calc(142px + var(--n) * 96px); font-size: 18px; }
 .grid th, .grid td { padding: 0; }
@@ -434,7 +434,10 @@ tr.former th { font-weight: 600; }
 .grid th:first-child a[data-person] { overflow-wrap: break-word; }
 .grid-axis { display: inline-block; position: sticky; left: 142px; }
 .grid-axis::first-letter { text-transform: uppercase; }
-.grid-top { display: flex; align-items: center; margin: 0 auto; width: 44px; line-height: 44px; writing-mode: vertical-rl; transform: rotate(180deg); }
+.grid-top { display: inline-block; position: relative; left: 50%; translate: -50% 0; white-space: nowrap; }
+/* A raised name stands a step up, on a chalk tick down to the goal line so it still reads as its column's. */
+.grid thead th.raised { padding-bottom: 36px; }
+.grid thead th.raised .grid-top::after { content: ''; position: absolute; left: calc(50% - 1px); top: calc(100% + 4px); width: 2px; height: 26px; background: var(--chalk-faint); }
 .grid :is(tbody th, .grid-top) { font-family: var(--text); font-weight: 800; font-size: 17px; line-height: 1.2; letter-spacing: 0; text-transform: none; color: var(--paint); }
 /* A better record is a patch of darker, bolder ground and the actual one is chalked around, so neither needs color, white paint or yellow. */
 .grid .better { background: rgba(0, 20, 5, 0.34); font-weight: 800; color: var(--paint); }
