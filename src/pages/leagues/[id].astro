@@ -32,8 +32,13 @@ const { frame, view } = await openPage(Astro, 'rafters', async storePath => {
   // The seasons each manager won, oldest first, for the banners beside their name.
   const years = (personId: string) => seasons.toReversed().filter(season => season.complete && season.teams.some(team => team.finish === 1 && team.personId === personId)).map(season => season.year);
   // Current managers first, best win rate first, then most wins; a manager who never played a game has no place. The board and a challenger's rank read this one order.
-  const standings = managers.map(({ id, name, current, facts }) => ({ id, name, current, years: years(id), ...facts })).filter(row => row.games > 0)
+  const standings = managers.map(({ id, name, current, facts }) => ({ id, name, current, years: years(id), rank: 0, ...facts })).filter(row => row.games > 0)
     .sort((a, b) => Number(b.current) - Number(a.current) || (b.winPercentage ?? 0) - (a.winPercentage ?? 0) || b.wins - a.wins);
+  // Ranks are competition ranks (1, 2, 2, 4): an equal win rate shares a rank, and former managers rank after current ones.
+  standings.forEach((row, index) => {
+    const before = standings[index - 1];
+    row.rank = before && before.current === row.current && before.winPercentage === row.winPercentage ? before.rank : index + 1;
+  });
   return { plates, standings, managers: managers.map(({ id, name, avatar, current }) => ({ id, name, avatar, current })), belt: (await readBelt({ storePath }))!,
     manager: named?.id ? nameOf.get(named.id)! : null, missed: named && !named.id ? { name: markParam!, suggestion: named.suggestion } : null };
 });
@@ -54,7 +59,7 @@ const anchors = movedAnchors(Astro, recordCategories, managerStats);
   {view && (
     <>
       <Standings rows={view.standings} />
-      <BeltHolder belt={view.belt} league={view.league} managers={view.managers} ranks={Object.fromEntries(view.standings.map((row, index) => [row.id, index + 1]))} />
+      <BeltHolder belt={view.belt} league={view.league} managers={view.managers} ranks={Object.fromEntries(view.standings.map(row => [row.id, row.rank]))} />
     </>
   )}
 </League>
