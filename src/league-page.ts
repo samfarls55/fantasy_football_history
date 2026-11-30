@@ -14,7 +14,7 @@ export async function openLeague<T>(page: Page & Pick<AstroGlobal, 'response'>, 
     const storePath = leagueStorePath(id);
     return withHistorySnapshot(archive, async () => ({ failure: null, places: (await readPlaces({ storePath }))!, view: await read(storePath) }), storePath);
   }
-  page.response.status = status === 'missing' ? 404 : 502;
+  page.response.status = status === 'missing' ? 404 : status === 'guillotine' ? 422 : 502;
   return { failure: status, places: [] as Place[], view: null };
 }
 

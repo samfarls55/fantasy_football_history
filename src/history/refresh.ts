@@ -86,6 +86,11 @@ function bracketEntries(value: unknown, path: string, season: Season, family: Br
   return entries;
 }
 
+/** A guillotine league cuts its lowest team each week, so it has no head-to-head games to keep. Sleeper marks one with `settings.type` 3. */
+export class GuillotineLeague extends Error {
+  constructor(path: string) { super(`${path}: guillotine leagues have no head-to-head games to import`); }
+}
+
 export const sleeperProvider: Provider = {
   async get(path) {
     const response = await fetch(`https://api.sleeper.app/v1/${path}`, { signal: AbortSignal.timeout(30_000) });
@@ -124,10 +129,12 @@ export async function refresh(options: RefreshOptions = {}): Promise<RefreshResu
     const year = string(league.season, `${path} season`);
     if (!/^\d{4}$/.test(year) || archive.seasons.some(season => season.year === year)) throw new Error(`${path}: invalid or repeated season year`);
     const settings = object(league.settings, `${path} settings`);
+    if (settings.type === 3) throw new GuillotineLeague(path);
     const scoring = Object.fromEntries(Object.entries(object(league.scoring_settings, `${path} scoring`)).map(([key, value]) => [key, number(value, `${path} scoring ${key}`)]));
     const rosterPositions = list(league.roster_positions, `${path} roster_positions`).map((value, index) => string(value, `${path} slot ${index}`));
     const complete = league.status === 'complete';
     const start = integer(settings.start_week, `${path} start_week`);
+    // A playoff start of 0 is a season with no playoffs: every week is regular season.
     const playoffStart = integer(settings.playoff_week_start, `${path} playoff_week_start`);
     const playoffs = playoffStart > 0;
     // A season not drafted yet has scored nothing and says so by leaving this out.
@@ -136,7 +143,6 @@ export async function refresh(options: RefreshOptions = {}): Promise<RefreshResu
     if (complete && lastScored < playoffStart - 1) throw new Error(`${path}: completed season has incomplete regular-season week coverage`);
     // A numeric score/leg alone is not completion evidence. Current weeks require
     // both league scoring progress and an NFL week that has already ended.
-    // A playoff start of 0 is a season with no playoffs: every week is regular season.
     // A league renewed in the offseason is a season ahead of the NFL state; with nothing scored, it claims no week.
     if (!complete && year > stateSeason && lastScored) throw new Error(`${path}: season lies after available NFL state`);
     const lastComplete = complete || year < stateSeason ? lastScored : Math.min(lastScored, Math.max(0, stateWeek - 1));

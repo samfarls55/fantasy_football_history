@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { publishControlledHistory as publish, withHistory } from '../support/history.ts';
 import { seasonsSource, titled, type Year } from '../fixtures/seasons-source.ts';
+import { GuillotineLeague } from '../../src/history/refresh.ts';
 import { readSeasons, readSeason, readSeasonBracket, readSeasonMatchups, readMatchup } from '../../src/history/read.ts';
 import { readManager, readManagers, readManagerSeason } from '../../src/history/managers.ts';
 import { readBelt } from '../../src/history/belt.ts';
@@ -122,6 +123,17 @@ test('a season with no playoffs counts every week as regular season and has no c
     assert.ok((await readCategory('dominant-season', { storePath, season: '2022' }))!.rows.length, 'its season awards count every week');
     assert.equal((await readCategory('best-without-title', { storePath, season: '2022' }))!.rows.length, 0, 'a season with no champion has no best without one');
     await everyRead(storePath);
+  });
+});
+
+test('a guillotine league fails as one, whichever linked season is guillotine', async () => {
+  const guillotine = (year: number, source = seasonsSource({ weeks: [[[1, 2, 100, 90]]] }, { live: true, weeks: [[[1, 2, 100, 90]]] })) => {
+    Object.assign((source.responses[`league/${league(year)}`] as any).settings, { type: 3, playoff_week_start: 0, last_chopped_leg: 1 });
+    return source;
+  };
+  for (const year of [2022, 2021]) await withHistory(async storePath => {
+    await assert.rejects(publish(storePath, guillotine(year)), error => error instanceof GuillotineLeague);
+    assert.equal(await readSeasons(storePath), null);
   });
 });
 
