@@ -21,7 +21,6 @@ const { frame, view } = await openPage(Astro, 'records', async storePath => ({
     <>
       <nav class="book-index" aria-label="Record book">
         <ol>{view.sections.map(({ key, name }) => <li><a href={`#${key}`}>{name}</a></li>)}</ol>
-        <p class="book-key" aria-hidden="true"><svg class="key-flag" viewBox="0 0 56 46"><path class="flag-cloth" d="M13 11c9-6 20-3 30-6 4-1 8 0 10 2l-3 26c-8 4-17 1-25 4-5 2-10 3-14 1z" /><circle class="flag-knot" cx="11" cy="11" r="7" /></svg>Shame</p>
       </nav>
       <RecordHolders rows={view.holders} />
       {view.sections.map(({ key, name, records }) => {

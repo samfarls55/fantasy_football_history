@@ -45,19 +45,9 @@ const viewers = (row: Row) => [row.manager, row.shared ? row.opponent : undefine
 const involves = (row: Row) => [row.manager, row.opponent, ...(row.winners ?? []).map(winner => winner.manager)].some(named);
 const sides = top.sides?.toSorted((a, b) => b.points - a.points);
 const best = Math.max(1, ...(sides ?? []).map(side => side.points));
-// Each thrown flag lands its own way: tilt, mirror and a nudge, fixed per record so reloads match.
-const hash = [...category.key].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) >>> 0, 7);
-const landing = `--tilt: ${hash % 27 - 15}deg; --flip: ${hash >> 4 & 1 ? -1 : 1}; --dx: ${-(hash >> 5) % 10}px; --dy: ${(hash >> 9) % 9 - 3}px`;
 ---
-<li id={category.key} class:list={['card', { shame: category.shame }]} style={`--i: ${index}; ${landing}`}>
-  {category.shame && (
-    <svg class="flag" viewBox="0 0 56 46" aria-hidden="true">
-      <path class="flag-cloth" d="M13 11c9-6 20-3 30-6 4-1 8 0 10 2l-3 26c-8 4-17 1-25 4-5 2-10 3-14 1z" />
-      <path class="flag-fold" d="M30 7c-2 9-1 19 1 29" />
-      <circle class="flag-knot" cx="11" cy="11" r="7" />
-    </svg>
-  )}
-  <Title class="card-title"><span class="unseen">{category.shame ? 'Shame: ' : 'Fame: '}</span>{category.name}<ShareLink label={`Share ${category.name}`} hash={`#${category.key}`} /></Title>
+<li id={category.key} class="card" style={`--i: ${index}`}>
+  <Title class="card-title">{category.name}<ShareLink label={`Share ${category.name}`} hash={`#${category.key}`} /></Title>
   <div class="card-body">
     <div class:list={['card-plate', { mine: viewers(top) }]}>
       <div class="card-figure">

@@ -9,8 +9,6 @@ export interface StatColumn {
   rule: string;
   /** Which way is better: the label's first press puts that end on top. */
   better: 'higher' | 'lower';
-  /** Leading is bad, as on a shame record: the leader's patch flies the flag. */
-  shame?: true;
   /** By manager ID. A manager without a cell shows a dash and sorts last either way. */
   cells: Map<string, StatCell>;
 }
