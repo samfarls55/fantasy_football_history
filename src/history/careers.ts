@@ -67,7 +67,7 @@ const yearChanges: ManagerStat['values'] = archive => new Map(archive.people.fla
 export const careerStats: ManagerStat[] = [
   { key: 'titles', place: 'legacy', label: 'Titles', unit: 'won', displayPrecision: 0, better: 'higher', values: seasonCount((season, personId) => season.championId === personId),
     rule: 'Championship games won.' },
-  { key: 'finals-lost', place: 'legacy', label: 'Finals lost', unit: 'finals', displayPrecision: 0, better: 'higher', values: seasonCount((season, personId) => season.runnerUpId === personId),
+  { key: 'finals-lost', place: 'legacy', label: 'Finals lost', unit: 'finals', displayPrecision: 0, better: 'higher', shame: true, values: seasonCount((season, personId) => season.runnerUpId === personId),
     rule: 'Championship games lost.' },
   { key: 'record', place: 'legacy', label: 'Record', unit: archive => completedContests(archive).some(game => game.tie) ? 'W–L–T' : 'W–L', displayPrecision: 0, better: 'higher',
     values: fromCareer(({ facts }) => ({ value: Exact.from(facts.wins), shown: facts.record })),

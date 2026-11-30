@@ -65,7 +65,7 @@ export interface CategoryDefinition {
   shame?: boolean;
   /** Player records: what the manager did with the player. */
   verb?: string;
-  /** What to call the places below first when all of them show, rather than the runners-up. */
+  /** What to call the places past third, which wait in a disclosure under the bars. */
   rest?: string;
   /** The places below first show without opening them. */
   open?: boolean;
@@ -99,8 +99,6 @@ export const recordCategories: CategoryDefinition[] = [
     rule: 'Regular-season games won, with a tie counting as half a win.' },
   { key: 'career-points', name: 'Most career points', group: 'Careers', unit: 'points', displayPrecision: 2, scope: 'games', candidates: careerCandidates('career-points'),
     rule: 'Official regular-season scores added up, all seasons together.' },
-  { key: 'best-without-title', name: 'Best season without a title', group: 'Seasons', place: 'home', unit: 'scoring vs league', percent: true, signed: true, displayPrecision: 1, shame: true, scope: 'regular', completedSeasons: true, candidates: seasonCandidates('best-without-title'),
-    rule: 'Their regular-season points per game vs the league average, among teams that didn’t win the title.' },
   { key: 'luckiest-season', name: 'Luckiest season', group: 'Seasons', place: 'luck', unit: 'wins above expected', displayPrecision: 1, scope: 'regular', completedSeasons: true, candidates: seasonCandidates('luckiest-season'),
     rule: 'Each regular-season week counts as the share of the league they outscored. Added up, those are their expected wins; this is how many more they got.' },
   { key: 'unluckiest-season', name: 'Unluckiest season', group: 'Seasons', place: 'luck', unit: 'wins below expected', displayPrecision: 1, shame: true, scope: 'regular', completedSeasons: true, candidates: seasonCandidates('unluckiest-season'),
@@ -115,6 +113,8 @@ export const recordCategories: CategoryDefinition[] = [
     rule: 'Games in one reign the belt holder didn’t lose, regular season and championship playoffs together.' },
   { key: 'bridesmaid', name: 'Most finals lost without a title', group: 'Careers', place: 'legacy', unit: 'finals', displayPrecision: 0, shame: true, scope: 'none', candidates: bridesmaidCandidates,
     rule: 'Championship games lost by managers who have never won one.' },
+  { key: 'best-without-title', name: 'Best season without a title', group: 'Seasons', place: 'legacy', unit: 'scoring vs league', percent: true, signed: true, displayPrecision: 1, shame: true, scope: 'regular', completedSeasons: true, candidates: seasonCandidates('best-without-title'),
+    rule: 'Their regular-season points per game vs the league average, among teams that didn’t win the title.' },
   { key: 'highest-score', name: 'Highest score', group: 'Matchups', place: 'games', unit: 'points', displayPrecision: 2, scope: 'games', candidates: scoreCandidates,
     rule: 'A team’s official score for one regular-season week.' },
   { key: 'lowest-score', name: 'Lowest score', group: 'Matchups', place: 'games', unit: 'points', displayPrecision: 2, shame: true, scope: 'games', order: 'ascending', candidates: scoreCandidates,
@@ -291,37 +291,3 @@ export async function readRecordCollection(options: { storePath?: string } = {})
   }) }));
 }
 
-const homeCategories = ['best-without-title', 'benched-player', 'unluckiest-season', 'productive-pickup', 'productive-drop', 'winning-streak'];
-/** One publication supplies the entire Home, including every category's recent places. */
-export async function readHome(options: { storePath?: string } = {}) {
-  const archive = await readArchive(options.storePath);
-  if (!archive) return null;
-  const categories = recordCategories.map(category => ranking(archive, category));
-  const identity = (row: Ranking['rows'][number]) => {
-    const owner = archive.people.find(person => person.id === row.personId)!;
-    return { ...row, owner: { id: owner.id, name: owner.name, avatar: owner.avatar } };
-  };
-  const features = homeCategories.map(key => {
-    const view = categories.find(view => view.category.key === key)!;
-    return { category: view.category, leaders: view.leaders.map(identity), blocked: view.blocked, href: categoryHref(key) };
-  });
-  const candidates = [...new Map(categories.flatMap(view => view.rows.filter(row => row.period).map(row => ({
-    ...identity(row), category: view.category, categoryHref: categoryHref(view.category.key, { result: row.id }),
-  }))).map(row => [`${row.category.key}/${row.id}`, row])).values()]
-    .sort((a, b) => comparePeriods(b.period, a.period) || a.category.key.localeCompare(b.category.key) || a.id.localeCompare(b.id));
-  // Give each category a place before filling spare places with repeated categories.
-  const selected = new Set<typeof candidates[number]>();
-  const selectedCategories = new Set<string>();
-  for (const row of candidates) {
-    if (selectedCategories.has(row.category.key)) continue;
-    selected.add(row);
-    selectedCategories.add(row.category.key);
-    if (selected.size === 6) break;
-  }
-  for (const row of candidates) {
-    if (selected.size === 6) break;
-    selected.add(row);
-  }
-  const recent = candidates.filter(row => selected.has(row));
-  return { features, recent };
-}

@@ -48,35 +48,40 @@ export function pageHref(page: Page, key: PageKey, query: Record<string, string>
   return leagueHref(page, pages.find(entry => entry.key === key)!.path, query);
 }
 
-/** The record book's sections, each holding the record cards of its places. The longest belt run lives with the belt, on Rivalries. */
-export const recordSections = [
-  { key: 'legacy', name: 'Legacy', places: ['home', 'legacy'] },
+/** The record book's sections and the Managers comparison's groups: one list, each group holding the stats of one or more places. The longest belt run lives with the belt, on Rivalries. */
+export const groups = [
+  { key: 'legacy', name: 'Legacy', places: ['legacy'] },
   { key: 'games', name: 'Games', places: ['games'] },
-  { key: 'luck', name: 'Luck', places: ['luck'] },
-  { key: 'lineups', name: 'Lineups', places: ['lineups'] },
-  { key: 'players', name: 'Players', places: ['players'] },
-  { key: 'draft', name: 'Draft', places: ['draft'] },
+  { key: 'excuses', name: 'Excuses', places: ['luck', 'lineups'] },
+  { key: 'players', name: 'Players', places: ['players', 'draft'] },
   { key: 'moves', name: 'Moves', places: ['moves'] },
 ] as const satisfies { key: string; name: string; places: Place[] }[];
+export type GroupKey = typeof groups[number]['key'];
+export type Group = typeof groups[number];
+/** The seven groups became five: an old ?compare= or record book anchor naming one of these opens the group that took it. */
+export const retiredGroups = { luck: 'excuses', lineups: 'excuses', draft: 'players' } as const satisfies Record<string, GroupKey>;
+/** The group a ?compare= or anchor names, retired or not. */
+export function findGroup(key: string | null): Group | undefined {
+  const current = retiredGroups[key as keyof typeof retiredGroups] ?? key;
+  return groups.find(group => group.key === current);
+}
+/** The group that holds a place's stats. The belt's place has none. */
+export function placeGroup(place: Place): Group | undefined {
+  return groups.find(group => (group.places as readonly Place[]).includes(place));
+}
+/** The groups this league has a stat for. */
+export function shownGroups(places: readonly Place[]): Group[] {
+  return groups.filter(group => group.places.some(place => places.includes(place)));
+}
 
-/** The Managers index compares everyone one group of per-manager stats at a time. */
-export const compareGroups = [
-  { key: 'careers', name: 'Careers', place: 'legacy' },
-  { key: 'games', name: 'Games', place: 'games' },
-  { key: 'luck', name: 'Luck', place: 'luck' },
-  { key: 'lineups', name: 'Lineups', place: 'lineups' },
-  { key: 'players', name: 'Players', place: 'players' },
-  { key: 'draft', name: 'Draft', place: 'draft' },
-  { key: 'moves', name: 'Moves', place: 'moves' },
-] as const satisfies { key: string; name: string; place: Place }[];
-export type CompareKey = typeof compareGroups[number]['key'];
-export function compareHref(page: Page, key: CompareKey, hash = 'compare', query: Record<string, string> = {}): string {
-  return `${pageHref(page, 'managers', key === 'careers' ? query : { compare: key, ...query })}#${hash}`;
+/** The Managers index compares everyone one group at a time; the first is its default. */
+export function compareHref(page: Page, key: GroupKey, hash = 'compare', query: Record<string, string> = {}): string {
+  return `${pageHref(page, 'managers', key === groups[0].key ? query : { compare: key, ...query })}#${hash}`;
 }
 
 /** A manager stat's column in the comparison that has it. */
 export function statHref(page: Page, { place, key }: { place: Place; key: string }): string {
-  return compareHref(page, compareGroups.find(group => group.place === place)!.key, key);
+  return compareHref(page, placeGroup(place)!.key, key);
 }
 /** A record card's spot: the record book, or Rivalries for the belt's. */
 export function recordHref(page: Page, { key, place }: { key: string; place?: Place }): string {
@@ -88,13 +93,13 @@ export function movedAnchors(page: Page, records: { key: string; place?: Place }
   return {
     ...Object.fromEntries(records.map(record => [record.key, recordHref(page, record)])),
     ...Object.fromEntries(stats.map(stat => [stat.key, statHref(page, stat)])),
-    ...Object.fromEntries(recordSections.map(({ key }) => [key, `${pageHref(page, 'records')}#${key}`])),
+    ...Object.fromEntries([...groups.map(({ key }) => key), ...Object.keys(retiredGroups)].map(key => [key, `${pageHref(page, 'records')}#${findGroup(key)!.key}`])),
     champions: `${pageHref(page, 'rafters')}#champions`, 'belt-holder': `${pageHref(page, 'rafters')}#belt-holder`, records: pageHref(page, 'records'),
-    careers: compareHref(page, 'careers'), managers: pageHref(page, 'managers'),
+    careers: compareHref(page, 'legacy'), managers: pageHref(page, 'managers'),
     rivalries: `${pageHref(page, 'rivalries')}#rivalries`, 'head-to-head': `${pageHref(page, 'rivalries')}#head-to-head`,
     belt: `${pageHref(page, 'rivalries')}#belt`, 'trade-map': `${pageHref(page, 'rivalries')}#trade-map`,
-    extremes: compareHref(page, 'games', 'extremes'), weekly: compareHref(page, 'games'), 'schedule-swap': compareHref(page, 'luck', 'schedule-swap'),
-    scouting: compareHref(page, 'draft'), 'move-habits': compareHref(page, 'moves'), 'manager-players': compareHref(page, 'players'),
+    extremes: compareHref(page, 'games', 'extremes'), weekly: compareHref(page, 'games'), 'schedule-swap': compareHref(page, 'excuses', 'schedule-swap'),
+    scouting: compareHref(page, 'players'), 'move-habits': compareHref(page, 'moves'), 'manager-players': compareHref(page, 'players'),
   };
 }
 

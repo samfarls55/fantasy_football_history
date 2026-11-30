@@ -1,19 +1,19 @@
 ---
 // Records: every single-event record in one book. Who holds the most opens it; then a section per subject under a sticky index.
-// Titles by draft slot is drawn, so it leads Draft as a chart instead of a card.
+// Titles by draft slot is drawn, so it leads Players as a chart instead of a card.
 import League from '../../../layouts/League.astro';
 import RecordHolders from '../../../components/RecordHolders.astro';
 import Records from '../../../components/Records.astro';
 import Section from '../../../components/Section.astro';
 import SlotTitles from '../../../components/SlotTitles.astro';
-import { openPage, recordSections } from '../../../league-page.ts';
+import { groups, openPage, retiredGroups } from '../../../league-page.ts';
 import { readCategory, readPlaceRecords, readRecordCounts } from '../../../history/records.ts';
 
 const { frame, view } = await openPage(Astro, 'records', async storePath => ({
-  sections: (await Promise.all(recordSections.map(async section => ({ ...section,
-    records: (await readPlaceRecords(section.places, { storePath }))! })))).filter(section => section.records.length),
+  sections: (await Promise.all(groups.map(async group => ({ ...group,
+    records: (await readPlaceRecords(group.places, { storePath }))! })))).filter(group => group.records.length),
   slotRows: (await readCategory('titles-by-slot', { storePath, limit: 1000 }))?.rows ?? [],
-  holders: (await readRecordCounts(recordSections.flatMap(section => section.places), { storePath }))!,
+  holders: (await readRecordCounts(groups.flatMap(group => group.places), { storePath }))!,
 }));
 ---
 <League title={`Records · ${view?.league}`} failure={frame.failure} league={frame.league} page="records">
@@ -36,3 +36,13 @@ const { frame, view } = await openPage(Astro, 'records', async storePath => ({
     </>
   )}
 </League>
+
+<script is:inline define:vars={{ retiredGroups }}>
+  // A section the seven groups had, like #draft, opens the section that took it, on arrival or when only the fragment changes.
+  const follow = () => {
+    const to = retiredGroups[location.hash.slice(1)];
+    if (to) location.replace(`#${to}`);
+  };
+  follow();
+  addEventListener('hashchange', follow);
+</script>

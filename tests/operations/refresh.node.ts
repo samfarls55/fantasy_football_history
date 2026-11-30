@@ -6,10 +6,16 @@ import { stores } from '../support/stores.ts';
 import { readSeasons, readSeason } from '../../src/history/read.ts';
 import { readManager } from '../../src/history/managers.ts';
 import { readFranchise } from '../../src/history/franchises.ts';
-import { readHome, readCategory } from '../../src/history/records.ts';
+import { readCategory, readPlaceRecords } from '../../src/history/records.ts';
+import { places } from '../../src/history/places.ts';
 import { readRivalry } from '../../src/history/rivalries.ts';
 import { readContributors, readPlayerContributions } from '../../src/history/contributions.ts';
 import { dropsSource } from '../fixtures/drops-source.ts';
+
+/** The record book, every place at once. */
+const readBook = (storePath: string) => readPlaceRecords(places, { storePath });
+/** The leading figure of one record's card. */
+const lead = (book: Awaited<ReturnType<typeof readBook>>, key: string) => book?.find(view => view.category.key === key)?.leaders[0].value;
 
 const tim = 'person-608473907007143936';
 const sebastian = 'person-740265931783245824';
@@ -61,7 +67,7 @@ async function platform(storePath: string) {
     player: await readPlayerContributions({ personId: tim }, '50', { storePath }),
     franchisePlayer: await readPlayerContributions({ franchiseId: 'franchise-7' }, '50', { storePath }),
     bench: await readCategory('benched-player', { storePath }),
-    home: await readHome({ storePath }),
+    book: await readBook(storePath),
   };
 }
 
@@ -76,7 +82,7 @@ test('one persisted correction updates all affected public views while official 
     assert.equal(before.manager?.facts.record, '1–7');
     assert.equal(before.franchise?.facts.points, 181);
     assert.equal(before.player?.points, 431.7);
-    assert.equal(before.home?.features[3].leaders[0].value, 18.3);
+    assert.equal(lead(before.book, 'productive-pickup'), 18.3);
 
     // Only the official team override changes: 25.5 -> 23.5 against 24.25.
     source.responses['league/900000000000002020/matchups/1'][0].custom_points = 23.5;
@@ -90,7 +96,8 @@ test('one persisted correction updates all affected public views while official 
     assert.deepEqual([official.rivalry?.record, official.rivalry?.averageMargin], ['0–1', -0.75]);
     assert.equal(official.closest?.rows[0].value, 0.75);
     assert.equal(official.dominance?.rows.find(row => row.personId === tim)?.exactKey, '-300/191');
-    assert.deepEqual(official.home?.features, before.home?.features, 'this override does not change these six feature leaders');
+    const unmoved = (book: typeof before.book) => book?.filter(view => ['best-without-title', 'benched-player', 'unluckiest-season', 'productive-pickup', 'productive-drop', 'winning-streak'].includes(view.category.key)).map(view => view.leaders);
+    assert.deepEqual(unmoved(official.book), unmoved(before.book), 'this override does not change these six records’ leaders');
     assert.deepEqual(official.contributions, before.contributions);
     assert.deepEqual(official.pickups, before.pickups);
     assert.deepEqual(official.drops, before.drops);
@@ -100,7 +107,7 @@ test('one persisted correction updates all affected public views while official 
     const week6 = source.responses[`league/${source.seedLeagueId}/matchups/6`].find((row: any) => row.roster_id === 7);
     week6.players_points['50'] = 25.5;
     week6.starters_points[week6.starters.indexOf('50')] = 25.5;
-    // Bench performance corrections feed the lineup, category and Home, without a start.
+    // Bench performance corrections feed the lineup and the record, without a start.
     source.responses[`league/${source.seedLeagueId}/matchups/6`].find((row: any) => row.roster_id === 1).players_points['901'] = 60.25;
     await publish(storePath, source);
     const corrected = await platform(storePath);
@@ -110,8 +117,8 @@ test('one persisted correction updates all affected public views while official 
     assert.equal(corrected.contributions?.rows.find(row => row.id === `50:${tim}`)?.value, 443.8);
     assert.equal(corrected.pickups?.leaders[0].value, 25.5);
     assert.equal(corrected.drops?.rows.find(row => row.personId === sebastian)?.value, 25.5);
-    assert.equal(corrected.home?.features[3].leaders[0].value, 25.5);
-    assert.equal(corrected.home?.features[1].leaders[0].value, 60.25);
+    assert.equal(lead(corrected.book, 'productive-pickup'), 25.5);
+    assert.equal(lead(corrected.book, 'benched-player'), 60.25);
     assert.equal(corrected.bench?.leaders[0].value, 60.25);
     const { readMatchup } = await import('../../src/history/read.ts');
     const timGame = await readMatchup('2021', `${source.seedLeagueId}-w6-m2`, { storePath });
@@ -153,7 +160,7 @@ test('a newly completed current week publishes once across the museum without fi
     assert.deepEqual(initial?.completedWeeks, [1, 2, 3, 4, 5, 6, 7]);
     assert.deepEqual([initial?.rows.find(row => row.personId === tim)?.record, initial?.rows.find(row => row.personId === tim)?.points], ['0–7', 140]);
     assert.equal((await readCategory('lowest-score', { storePath, season: '2021' }))?.rows[0].value, 10, 'unplayed zero is not a low-score record');
-    assert.equal((await readHome({ storePath }))?.features[5].leaders[0].value, 7);
+    assert.equal(lead(await readBook(storePath), 'winning-streak'), 7);
 
     league.settings.last_scored_leg = 8;
     source.responses['state/nfl'].week = 9;
@@ -177,7 +184,7 @@ test('a newly completed current week publishes once across the museum without fi
         pickups: await readCategory('productive-pickup', { storePath }),
         drops: await readCategory('productive-drop', { storePath }),
         highScore: await readCategory('highest-score', { storePath, season: '2021' }),
-        home: await readHome({ storePath }),
+        book: await readBook(storePath),
         awards: await Promise.all(['dominant-season', 'best-without-title', 'unluckiest-season'].map(key => readCategory(key, { storePath }))),
       };
     }
@@ -196,10 +203,9 @@ test('a newly completed current week publishes once across the museum without fi
     assert.equal(completed.pickups?.leaders[0].value, 500);
     assert.equal(completed.drops?.leaders[0].value, 900);
     assert.equal(completed.highScore?.leaders[0].value, 60);
-    assert.equal(completed.home?.features[3].leaders[0].value, 500);
-    assert.equal(completed.home?.features[4].leaders[0].value, 900);
-    assert.equal(completed.home?.features[5].leaders[0].value, 8);
-    assert.deepEqual(completed.home?.recent[0].period, { year: '2021', week: 8, playedAt: null });
+    assert.equal(lead(completed.book, 'productive-pickup'), 500);
+    assert.equal(lead(completed.book, 'productive-drop'), 900);
+    assert.equal(lead(completed.book, 'winning-streak'), 8);
     assert.equal(completed.season?.complete, false);
     assert.equal(completed.season?.champion, null);
     assert.equal(completed.season?.runnerUp, null);

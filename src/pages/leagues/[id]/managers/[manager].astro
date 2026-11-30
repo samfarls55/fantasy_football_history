@@ -5,7 +5,7 @@ import Miss from '../../../../components/Miss.astro';
 import Rank from '../../../../components/Rank.astro';
 import Records from '../../../../components/Records.astro';
 import ShareLink from '../../../../components/ShareLink.astro';
-import { compareGroups, fixed, isViewer, leagueHref, managerHref, openLeague, saysUnit, statHref } from '../../../../league-page.ts';
+import { fixed, groups, isViewer, leagueHref, managerHref, openLeague, placeGroup, saysUnit, statHref } from '../../../../league-page.ts';
 import { readBadges } from '../../../../history/badges.ts';
 import { beltRule, readManagerBelt } from '../../../../history/belt.ts';
 import { ordinal } from '../../../../history/careers.ts';
@@ -59,6 +59,19 @@ const career: { key?: string; label: string; rule: string; figure: string | numb
   ...page.belt ? [{ label: 'The belt', rule: beltRule, figure: page.belt.reigns, unit: recordUnit('reigns', page.belt.reigns) }] : [],
   ...page.belt && page.belt.bestRun !== null ? [{ label: run.name, rule: run.rule, figure: page.belt.bestRun, unit: recordUnit(run.unit, page.belt.bestRun) }] : [],
 ] : [];
+/** Every rank but seasons played, drawn as a ball on a line. How far from good the rank sits, 0 at best and 1 at worst: first place is best unless leading the stat is a shame. */
+const ranked = (page?.ranks ?? []).filter(stat => stat.key !== 'seasons').map(({ key, place, label, rule, better, shame, row, of, last }) => {
+  const at = last ? 1 : of > 1 ? (row.rank - 1) / (of - 1) : 0;
+  return { place, worse: shame ? 1 - at : at, tied: row.tied, props: { ...row, href: statHref(Astro, { place, key }), label, rule, of, low: better === 'lower', last } };
+});
+/** Their three best and three worst ranks lead, one they hold alone before one they share; a rank is never in both; with fewer than six, only the full list shows. */
+const best = ranked.toSorted((a, b) => a.worse - b.worse || Number(a.tied) - Number(b.tied)).slice(0, 3);
+const split = ranked.length >= 6 ? {
+  best,
+  worst: ranked.filter(stat => !best.includes(stat)).toSorted((a, b) => b.worse - a.worse || Number(a.tied) - Number(b.tied)).slice(0, 3),
+} : null;
+/** The full list waits behind one disclosure when best and worst lead it. */
+const Every = split ? 'details' : 'div';
 ---
 <League title={page ? `${page.manager.name} · ${view!.league}` : 'Manager not found'} failure={failure} league={view?.league} page="managers" full={!page}>
   <Fragment slot="endzone">
@@ -70,10 +83,15 @@ const career: { key?: string; label: string; rule: string; figure: string | numb
     )}
     {page && (
       <>
-        <h1 class="manager-name"><span data-person class:list={[{ me: isViewer(Astro, page.manager.name) }]}>{page.manager.name}{isViewer(Astro, page.manager.name) && <span class="unseen"> (you)</span>}</span><ShareLink label={`Share ${page.manager.name}`} /></h1>
-        <p class="league-years">{page.manager.range}{!page.manager.current && ', former manager'}</p>
-        {/* The badge is who they are in this league, so it sits with the name, beside the stat that earned it. */}
-        {badge && <p class="manager-badge" id="badge"><strong class="badge">{badge.badge}</strong><span><a class="badge-stat" href={statHref(Astro, badge)}>{badge.label}</a>: {badge.names && `${badge.names.join(', ')}, `}{badge.figure}{!saysUnit(badge.label, badge.unit) && ` ${badge.unit}`}</span></p>}
+        {/* Name, years and badge share as few lines as fit, so Finishes makes the first screen. */}
+        <div class="manager-head">
+          <h1 class="manager-name"><span data-person class:list={[{ me: isViewer(Astro, page.manager.name) }]}>{page.manager.name}{isViewer(Astro, page.manager.name) && <span class="unseen"> (you)</span>}</span><ShareLink label={`Share ${page.manager.name}`} /></h1>
+          <div class="manager-meta">
+            <p class="league-years">{page.manager.range}{!page.manager.current && ', former manager'}</p>
+            {/* The badge is who they are in this league, so it sits with the name, beside the stat that earned it. */}
+            {badge && <p class="manager-badge" id="badge"><strong class="badge">{badge.badge}</strong><span><a class="badge-stat" href={statHref(Astro, badge)}>{badge.label}</a>: {badge.names && `${badge.names.join(', ')}, `}{badge.figure}{!saysUnit(badge.label, badge.unit) && ` ${badge.unit}`}</span></p>}
+          </div>
+        </div>
         {page.missed && <Miss {...page.missed} href={name => managerHref(Astro, page.manager.name, { vs: name })} clear={managerHref(Astro, page.manager.name)} />}
       </>
     )}
@@ -164,16 +182,21 @@ const career: { key?: string; label: string; rule: string; figure: string | numb
       {page.ranks.length > 0 && (
       <section class="block" id="ranks">
         <h2 class="painted">Ranks</h2>
-        {compareGroups.map(group => ({ group, ranks: page.ranks.filter(stat => stat.place === group.place && stat.key !== 'seasons') })).filter(({ ranks }) => ranks.length).map(({ group, ranks }) => (
+        {split && ([['Best at', split.best], ['Worst at', split.worst]] as const).map(([heading, ranks]) => (
           <>
-            <h3>{group.name}</h3>
-            <ul class="ranks">
-              {ranks.map(({ key, place, label, rule, better, row, of, last }) => (
-                <Rank {...row} href={statHref(Astro, { place, key })} label={label} rule={rule} of={of} low={better === 'lower'} last={last} />
-              ))}
-            </ul>
+            <h3>{heading}</h3>
+            <ul class="ranks">{ranks.map(stat => <Rank {...stat.props} />)}</ul>
           </>
         ))}
+        <Every class="every-rank">
+          {split && <summary>Every rank</summary>}
+          {groups.map(group => ({ group, ranks: ranked.filter(stat => placeGroup(stat.place) === group) })).filter(({ ranks }) => ranks.length).map(({ group, ranks }) => (
+            <>
+              <h3>{group.name}</h3>
+              <ul class="ranks">{ranks.map(stat => <Rank {...stat.props} />)}</ul>
+            </>
+          ))}
+        </Every>
       </section>
       )}
 

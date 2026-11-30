@@ -9,7 +9,8 @@
 - **Advancement:** the source bracket's raw `w`/`l` progression; a lower-bracket advancement can belong to the lower scorer and differs from a scored win.
 - **Championship path:** the main title contest and its winner-edge ancestors. Other main contests are placement; lower contests are consolation.
 - **Game scope:** regular, championship playoffs, combined regular + championship playoffs, consolation, or placement.
-- **Place:** where a stat lives. A record's place is its section of the record book; a manager stat's place is its group in the comparison. The belt's record has the place `rivalries` and stays with the belt.
-- **Record book:** the Records tab. Every single-event record card, a section per place, under a chart of how many each manager leads.
+- **Place:** where a stat lives. A record's or manager stat's place decides its group. The belt's record has the place `rivalries`, which no group holds, and stays with the belt.
+- **Group:** a named list of one or more places, shared by the record book and the comparison: Legacy, Games, Excuses (`luck` and `lineups`), Players (`players` and `draft`), and Moves.
+- **Record book:** the Records tab. Every single-event record card, a section per group, under a chart of how many each manager leads.
 - **Comparison:** the Managers tab's one sortable table of every manager, one group of manager stats at a time (`?compare=`).
-- **Wins vs expected:** actual wins minus expected wins from weekly all-play results. A season ranks it for Luckiest and Unluckiest season; the Luck comparison adds it up over a career.
+- **Wins vs expected:** actual wins minus expected wins from weekly all-play results. A season ranks it for Luckiest and Unluckiest season; the Excuses comparison adds it up over a career.

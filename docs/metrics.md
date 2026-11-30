@@ -100,7 +100,7 @@ For a team in a completed week with n eligible scoring teams, expected wins for 
 
 Unluckiest season ranks expected wins minus actual wins, with the largest positive difference first. The season table's Wins vs expected shows actual wins minus expected wins. These have opposite signs intentionally. Example: expected 8.5, actual 6 gives an unluckiest-season value of 2.5 and a season-table value of -2.5. Luckiest season ranks actual wins minus expected wins, the same sign as the season table, largest first.
 
-The Luck comparison's chart adds up each person's actual and expected wins over their completed seasons, using only seasons with full regular-season coverage, and draws actual minus expected. These are the same season comparisons the two season awards rank. A season still being played adds nothing. `src/history/career-luck.ts` sums them as exact rationals and converts only for display.
+The Excuses comparison's chart adds up each person's actual and expected wins over their completed seasons, using only seasons with full regular-season coverage, and draws actual minus expected. These are the same season comparisons the two season awards rank. A season still being played adds nothing. `src/history/career-luck.ts` sums them as exact rationals and converts only for display.
 
 Best season without a title uses dominance among completed nonchampionship team-seasons. Most dominant season uses the same dominance calculation across all completed candidates. Neither ranks a current unfinished season as a full-season award.
 
@@ -170,7 +170,7 @@ The Careers comparison on Managers (`src/history/careers.ts`) has one row per pe
 - **Power rating:** Elo, in rating points. Everyone starts at 1500 and each contest moves the two people's ratings by 24 × (result − expected result), where a win is 1, a tie 0.5, and expected = 1 / (1 + 10^((opponent's rating − own rating) / 400)). Seasons and weeks run in order, every contest of a week uses the ratings from before that week, and ratings carry from season to season with the person. A new person on an old roster starts at 1500. It shows whole numbers and ranks by the number shown.
 - **Biggest swing:** the largest absolute difference between a person's final finishes in two consecutive completed seasons, whichever roster they held. A season away, an unfinished season or an unknown finish makes no pair, and no pair leaves it unknown. The seasons it happened in are its sample, as "1st to 10th in 2020"; of equal changes the latest shows, with how many more there were.
 
-Most finals lost without a title ranks people who lost at least one final and hold no resolved title in any season. Most dominant season is left out of the record book when every team-season that leads it also leads Best season without a title, the book's first record. A manager's page leaves it out the same way, when each of their team-seasons that leads it also leads Best season without a title.
+Most finals lost without a title ranks people who lost at least one final and hold no resolved title in any season. Most dominant season is left out of the record book when every team-season that leads it also leads Best season without a title, the Legacy record after Most finals lost without a title. A manager's page leaves it out the same way, when each of their team-seasons that leads it also leads Best season without a title.
 
 ## Rivalries and nemesis
 
@@ -226,7 +226,7 @@ A bench performance is a player present on the weekly roster and absent from its
 
 Missing bench points remain `null` with an internal `player-points` coverage issue blocking `benched-player`. Category reads honor that block for all seasons or the affected selected season, suppressing both rankings and leading holders; a genuine empty selection remains distinct. The block conservatively applies to every game scope within that season. An initial archive can retain unknown lineup rows while the affected record claim stays unavailable. Once a complete bench publication exists, a later missing score rejects the candidate before publication with endpoint/roster/player diagnostics and retains the previous complete history. Numeric zero remains eligible, and empty slots and byes create no bench record.
 
-Current position metadata is not proof of historical lineup eligibility; Lineups uses it and says so. A current team avatar is not an NFL player's photo. All four Players category leaders and rows use player initials when no supported player portrait exists, including pickup and contribution rankings. Home independently resolves team artwork through the owning person and captions it as team artwork; this does not change player attribution or supported original-image URL mappings.
+Current position metadata is not proof of historical lineup eligibility; Lineups uses it and says so. A current team avatar is not an NFL player's photo. All four Players category leaders and rows use player initials when no supported player portrait exists, including pickup and contribution rankings.
 
 ## Charms, journeymen and armies
 
@@ -278,7 +278,7 @@ Most-drafted player, Most-drafted team, Most-drafted college and Average player 
 - **Age** is the days from the birth date to the date the draft started in America/New_York, over 365.25. A draft without a start time supplies no age. The average covers the picks with a known age, and the youngest average ranks first.
 - A named answer needs at least two picks, since answers picked once each are no tendency and would list a young league's whole roster. Ties list every answer. None of the four carries a sample.
 
-`src/history/drafts.ts` calculates all four. In a league whose drafts supply no draft result, they alone give it a Draft comparison.
+`src/history/drafts.ts` calculates all four. In a league whose drafts supply no draft result, they alone give it a Players comparison.
 
 ## The ex and lopsided trades
 
@@ -304,11 +304,9 @@ These count recorded events in any week of any season, for whoever held the rost
 - **Trades:** the Trades rule above, once for each person in the trade. The sample is the person's seasons.
 - **Can't quit you** (`cant-quit-you`): repeated completed pickups of one player by one person. A player picked up once is not a candidate. The row gives how many seasons it happened in.
 
-## Recent Home results
+## Result dates
 
-Label the list Recent top-ten results. Select performances currently in a category's first ten ranks, including ties, with a supported historical period. Order by historical event date, not import time, then category key and result ID for stable ties. Deduplicate the same category/result identity. Select the newest result from each distinct category until six places are filled, then fill any spare places from the remaining candidates. Present the selected results in their original historical order. A category entry links to its ranking with that result retained. This selection does not establish that a record was newly broken.
-
-For a game or bench score use the played game's date; for a streak use its final counted game; for a completed-season award use the season's completion; for a title use the resolved final. For a career or contribution aggregate use its latest contributing historical event. Derivation alone does not create a new event timestamp.
+A result's period dates it by historical event, never by import time; a category's newest and oldest sorts follow it. For a game or bench score use the played game's date; for a streak use its final counted game; for a completed-season award use the season's completion; for a title use the resolved final. For a career or contribution aggregate use its latest contributing historical event. Derivation alone does not create a new event timestamp.
 
 Use dates at supported precision and stable ordering for equal dates. Do not invent exact kickoff times from a year/week label.
 
@@ -326,7 +324,7 @@ Tests through the import-to-public application boundary must cover ties, source 
 
 `src/history/metrics.ts` supplies career facts to manager/franchise profiles, season standings and career rankings. `src/history/decimal.ts` retains reduced BigInt rationals for sums, differences, products, quotients and comparisons. Category comparisons use `Exact.compare`; reduced `Exact.key` values establish canonical equality. Public numeric facts retain their existing shape; convert only after ranking or for display. Never feed a rounded display value back into a calculation.
 
-`src/history/records.ts` registers the four-group category catalog and category candidate calculators. Later category slices supply a calculator on their existing definition and return exact metrics with stable result IDs, relevant historical links, optional secondary identities and a supported historical period. The same persisted visitor reads, ranks, cutoff expansion, sorting and category page apply to all registered calculators. A category's `place` names the record-book section its card shows in, where `home` and `legacy` share Legacy, or `rivalries` for the belt's record, which shows on Rivalries. `src/history/places.ts` reads which places a league has a stat for, and the Managers comparison offers a group for each.
+`src/history/records.ts` registers the four-group category catalog and category candidate calculators. Later category slices supply a calculator on their existing definition and return exact metrics with stable result IDs, relevant historical links, optional secondary identities and a supported historical period. The same persisted visitor reads, ranks, cutoff expansion, sorting and category page apply to all registered calculators. A category's `place` names the record-book section its card shows in, or `rivalries` for the belt's record, which shows on Rivalries. `src/history/places.ts` reads which places a league has a stat for, and the Managers comparison offers a group for each.
 
 URL parameters are `season`, eligible `scope`, `sort`, `limit` (a rank boundary, initially 10), and optional `result` (stable selected result identity). Sorting rearranges the included canonical places; it does not change them. Show more increases the rank boundary and retains all equal-value rows. Championship links omit game scope.
 
