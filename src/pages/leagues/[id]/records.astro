@@ -30,7 +30,7 @@ const { frame, view } = await openPage(Astro, 'records', async storePath => ({
   {view && variant !== 'O' && (
     <>
       {variant !== 'C' && <nav class="book-index" aria-label="Record book"><ol>{view.sections.map(({ key, name }) => <li><a href={`#${key}`}>{name}</a></li>)}</ol></nav>}
-      {variant === 'A' && <Decals art={view.art} holders={view.holders} sections={view.sections} slotRows={view.slotRows} />}
+      {variant === 'A' && <Decals art={view.art} holders={view.holders} sections={view.sections} slotRows={view.slotRows} stress={Astro.url.searchParams.get('stress') === 'trade'} />}
       {variant === 'B' && <Cards art={view.art} holders={view.holders} sections={view.sections} slotRows={view.slotRows} />}
       {variant === 'C' && <Lockers art={view.art} holders={view.holders} sections={view.sections} />}
     </>

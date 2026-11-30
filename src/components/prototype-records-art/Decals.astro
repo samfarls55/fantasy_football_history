@@ -1,14 +1,18 @@
 ---
-// PROTOTYPE variant A, "Decals": team logos ride beside every name. Each card reads top down in three tiers:
-// the record and its figure; the holder, pictured (a player record shows the player, badged with his manager's logo); then the chase, numbered by rank, each bar measured against the record.
+// PROTOTYPE variant A, "Decals". Every card has the same four slots, top to bottom:
+//   1. the record's name, as a label        2. the figure, its unit always under it
+//   3. who holds it, as one plate           4. the chase: everyone else on the podium, by rank
+// One formula draws every name line, the holder's and the chasers' alike: a picture of whoever the line is about
+// (the player on a player record, the manager otherwise), the name in bold, then the manager, opponent and when in chalk.
+// A trade's holder is a ledger instead: one row per side, any number of sides, each with what it received and what that scored.
 import Manager from '../Manager.astro';
 import Names from '../Names.astro';
-import RecordContext from '../RecordContext.astro';
 import RecordWho from '../RecordWho.astro';
 import Section from '../Section.astro';
 import SlotTitles from '../SlotTitles.astro';
 import Face from './Face.astro';
-import { figure, head, playerName, unit, type Art } from './art.ts';
+import { figure, head, unit, type Art } from './art.ts';
+import { fixed } from '../../league-page.ts';
 import type { CardView } from '../../history/records.ts';
 
 interface Props {
@@ -16,12 +20,29 @@ interface Props {
   holders: { name: string; current: boolean; fame: number; shame: number }[];
   sections: { key: string; name: string; records: CardView[] }[];
   slotRows: any[];
+  /** PROTOTYPE stress test (?stress=trade): the trade card drawn as an invented four-team, nine-player trade. */
+  stress?: boolean;
 }
-const { art, holders, sections, slotRows } = Astro.props;
+const { art, holders, sections, slotRows, stress } = Astro.props;
+const fakeTrade = (top: Row) => {
+  const names = Object.keys(art.heads).filter(name => !name.includes('D/ST')).slice(400, 409);
+  const managers = holders.slice(0, 4).map(holder => holder.name);
+  return [
+    { manager: top.manager!, received: names.slice(0, 3), points: 312.4 },
+    { manager: managers[1], received: names.slice(3, 5), points: 188.9 },
+    { manager: managers[2], received: names.slice(5, 8), points: 96.2 },
+    { manager: managers[3], received: names.slice(8, 9), points: 12.5 },
+  ];
+};
+type Row = CardView['rows'][number];
 const total = (row: Props['holders'][number]) => row.fame + row.shame;
 const ranked = holders.toSorted((a, b) => Number(b.current) - Number(a.current) || total(b) - total(a) || b.fame - a.fame);
 const most = Math.max(1, ...ranked.map(total));
-const fared = { won: 'beat', lost: 'lost to', tied: 'tied' } as const;
+const fared = (row: Row) => row.sides ? 'out-traded' : { won: 'beat', lost: 'lost to', tied: 'tied' }[row.result!];
+// When it happened, worded as the record book words it: "Week 3, 2020", "Weeks 1–12, 2023", "11–3 in 2024".
+const when = (row: Row, verb?: string) => row.record ? `${row.record} in ${row.leaderContext!.slice(0, 4)}`
+  : (row.leaderContext ?? row.sample ?? '').split(' · ').slice(verb ? 1 : 0).join(', ')
+    .replace(/Week (\d+), (\d{4}) – Week (\d+), \2/, 'Weeks $1–$3, $2').replace(/Week (\d+), (\d{4})/g, 'Week $1, $2');
 ---
 <Section id="record-holders" title="Who owns the record book">
   <div class="holders decal-holders">
@@ -45,73 +66,105 @@ const fared = { won: 'beat', lost: 'lost to', tied: 'tied' } as const;
   return (
     <Section id={key} title={name}>
       {slots && <SlotTitles category={slots.category} rows={slotRows} heading="h3" />}
-      <ul class="plays">
+      <ul class="dk-grid">
         {records.filter(record => record !== slots).map((view, index) => {
           const { category, rows, leaders } = view;
+          const verb = category.verb;
           const top = leaders[0];
-          // The chase: whoever shares the record, then second and third, three rows at most; the rest wait behind their count.
           const chasers = [...leaders.slice(1), ...rows.filter(row => row.rank > 1 && row.rank <= 3)];
           const shown = chasers.slice(0, 3);
           const tied = chasers.slice(3);
           const rest = category.rest ? rows.filter(row => row.rank > 3) : [];
           const largest = Math.max(...[top, ...shown].map(row => Math.abs(row.value)));
-          const length = (row: typeof rows[number]) => largest ? Math.max(0.04, 1 - Math.abs(top.value - row.value) / largest) : 1;
-          const shot = head(art, view, top);
-          const hash = [...category.key].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) >>> 0, 7);
-          const landing = `--tilt: ${hash % 27 - 15}deg; --flip: ${hash >> 4 & 1 ? -1 : 1}; --dx: ${-(hash >> 5) % 10}px; --dy: ${(hash >> 9) % 9 - 3}px`;
+          const reach = (row: Row) => largest ? Math.max(0.04, 1 - Math.abs(top.value - row.value) / largest) : 1;
+          const sides = (stress && top.sides ? fakeTrade(top) : top.sides)?.toSorted((a, b) => b.points - a.points);
+          const most = sides ? Math.max(1, ...sides.map(side => side.points)) : 1;
+          // The name line's parts, for any row.
+          const line = (row: Row) => ({
+            picture: verb ? head(art, view, row) : null,
+            primary: verb ? (row.names ?? [row.name]) : null,
+            manager: row.manager,
+          });
           return (
-            <li id={category.key} class:list={['play', 'decal', { shame: category.shame }]} style={`--i: ${Math.floor(index / 2)}; ${landing}`}>
+            <li id={category.key} class:list={['dk', { shame: category.shame }]} style={`--i: ${index}`}>
               {category.shame && (
-                <svg class="flag" viewBox="0 0 56 46" aria-hidden="true">
+                <svg class="dk-flag" viewBox="0 0 56 46" aria-hidden="true">
                   <path class="flag-cloth" d="M13 11c9-6 20-3 30-6 4-1 8 0 10 2l-3 26c-8 4-17 1-25 4-5 2-10 3-14 1z" />
                   <path class="flag-fold" d="M30 7c-2 9-1 19 1 29" />
                   <circle class="flag-knot" cx="11" cy="11" r="7" />
                 </svg>
               )}
-              <h3 class="play-title">{category.name}</h3>
-              <div class="play-figure">
-                <span class="play-value">{figure(view, top)}</span>
-                <details class="play-how"><summary class="play-unit">{unit(view, top)}</summary><p>{category.rule}</p></details>
+              <h3 class="dk-title">{category.name}</h3>
+              <div class="dk-figure">
+                <span class="dk-value">{figure(view, top)}</span>
+                <details class="play-how dk-unit"><summary>{unit(view, top)}</summary><p>{category.rule}</p></details>
               </div>
-              {/* The holder: the picture and the name it shows sit together. */}
-              <div class="d-holder">
-                {shot ? (
-                  <span class="d-pic">
-                    <img class="d-shot" src={shot} alt="" loading="lazy" />
-                    {top.manager && <Face art={art} name={top.manager} size={26} class="d-badge" />}
-                  </span>
-                ) : <span class="d-pic"><Face art={art} name={top.manager ?? top.name} size={56} /></span>}
-                <div class="d-says">
-                  <p class="d-name">{category.verb ? <Names names={top.names ?? [top.name]} /> : top.manager ? <Manager name={top.manager} /> : top.name}</p>
-                  <p class="d-sub">
-                    {category.verb && top.manager && <span><Manager name={top.manager} /></span>}
-                    {top.opponent && !category.verb && <span>{top.sides ? 'out-traded' : fared[top.result!]} <Face art={art} name={top.opponent} size={18} class="d-inline" /> <Manager name={top.opponent} /></span>}
-                    <RecordContext class="when" row={top} verb={category.verb} precision={category.displayPrecision} />
-                  </p>
-                </div>
-              </div>
-              <div class="d-chase">
-                {shown.length > 0 && (
-                  <ol>
-                    {shown.map(row => (
-                      <li style={`--bar: ${length(row).toFixed(3)}`}>
-                        <span class="d-rank">{row.rank}</span>
-                        {row.manager ? <Face art={art} name={row.manager} size={24} /> : <span />}
-                        <span class="d-who">
-                          {category.verb
-                            ? <><b>{playerName(view, row)}</b> {row.manager && <Manager name={row.manager} />}</>
-                            : row.manager ? <Manager name={row.manager} /> : row.name}
-                          {row.rank === 1 && <RecordContext class="d-when" row={row} verb={category.verb} precision={category.displayPrecision} />}
+              <div class="dk-body">
+                {sides ? (
+                  /* A trade: a row per side, most points first, each with the players it got. */
+                  <div class="dk-plate dk-ledger">
+                    <ol>
+                      {sides.map(side => (
+                        <li style={`--bar: ${(Math.max(0, side.points) / most).toFixed(3)}`}>
+                          <Face art={art} name={side.manager} size={28} />
+                          <span class="dk-side-who"><Manager name={side.manager} /></span>
+                          <span class="dk-side-points">{fixed(side.points, category.displayPrecision)}</span>
+                          <span class="dk-side-got">
+                            <span class="dk-stack">
+                              {side.received.slice(0, 4).map(player => art.heads[player] && <img src={art.heads[player]} alt="" loading="lazy" />)}
+                            </span>
+                            <span class="dk-got-names">{side.received.length ? side.received.join(', ') : 'nothing'}</span>
+                          </span>
+                        </li>
+                      ))}
+                    </ol>
+                    <p class="dk-secondary">{when(top, verb)}</p>
+                  </div>
+                ) : (() => {
+                  const { picture, primary, manager } = line(top);
+                  return (
+                    <div class="dk-plate">
+                      <span class="dk-pic">
+                        {picture ? <img class="dk-shot" src={picture} alt="" loading="lazy" /> : <Face art={art} name={manager ?? top.name} size={52} />}
+                        {picture && manager && <Face art={art} name={manager} size={24} class="dk-badge" />}
+                      </span>
+                      <span class="dk-lines">
+                        <span class="dk-primary">{primary ? <Names names={primary} /> : manager ? <Manager name={manager} /> : top.name}</span>
+                        <span class="dk-secondary">
+                          {primary && manager && <span><Manager name={manager} /></span>}
+                          {top.opponent && !verb && <span>{fared(top)} <Manager name={top.opponent} /></span>}
+                          {when(top, verb) && <span>{when(top, verb)}</span>}
                         </span>
-                        <span class="d-value">{figure(view, row)}</span>
-                      </li>
-                    ))}
+                      </span>
+                    </div>
+                  );
+                })()}
+                {shown.length > 0 && (
+                  <ol class="dk-chase">
+                    {shown.map(row => {
+                      const { picture, primary, manager } = line(row);
+                      return (
+                        <li style={`--bar: ${reach(row).toFixed(3)}`}>
+                          <span class="dk-rank">{row.rank}</span>
+                          {picture ? <img class="dk-mini" src={picture} alt="" loading="lazy" /> : <Face art={art} name={manager ?? row.name} size={28} />}
+                          <span class="dk-lines">
+                            <span class="dk-primary">{primary ? <Names names={primary} /> : manager ? <Manager name={manager} /> : row.name}</span>
+                            <span class="dk-secondary">
+                              {primary && manager && <span><Manager name={manager} /></span>}
+                              {row.opponent && !verb && <span>{fared(row)} <Manager name={row.opponent} /></span>}
+                              {when(row, verb) && <span>{when(row, verb)}</span>}
+                            </span>
+                          </span>
+                          <span class="dk-chase-value">{figure(view, row)}</span>
+                        </li>
+                      );
+                    })}
                   </ol>
                 )}
                 {[{ more: tied, label: `${tied.length} more tied` }, { more: rest, label: category.rest }].filter(({ more }) => more.length > 0).map(({ more, label }) => (
                   <details class="play-next">
                     <summary>{label}</summary>
-                    <ol>{more.map(row => <li><span class="next-rank">{row.rank}</span><span class="next-value">{figure(view, row)}</span><span class="next-who"><RecordWho row={row} verb={category.verb} /></span><RecordContext class="next-when" row={row} verb={category.verb} precision={category.displayPrecision} /></li>)}</ol>
+                    <ol>{more.map(row => <li><span class="next-rank">{row.rank}</span><span class="next-value">{figure(view, row)}</span><span class="next-who"><RecordWho row={row} verb={verb} /></span><span class="next-when">{when(row, verb)}</span></li>)}</ol>
                   </details>
                 ))}
               </div>
@@ -127,42 +180,66 @@ const fared = { won: 'beat', lost: 'lost to', tied: 'tied' } as const;
   .decal-holders { --cols: minmax(0, 13.5rem) minmax(0, 1fr); }
   .decal-holders li { min-height: 48px; }
 
-  /* Tier two: the holder. */
-  .d-holder { display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: var(--s-3); align-items: center; margin-top: var(--s-3); }
-  .d-pic { position: relative; width: 56px; height: 56px; }
-  .d-pic > :global(.proto-face) { display: block; }
-  /* A headshot's white ground reads as a chalk coin. */
-  .d-shot { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; object-position: 50% 15%; background: #fff; box-shadow: 0 0 0 3px var(--paint), 0 4px 14px rgba(0, 10, 0, .55); }
-  .shame .d-shot { box-shadow: 0 0 0 3px var(--flag), 0 4px 14px rgba(0, 10, 0, .55); }
-  .d-pic :global(.d-badge) { position: absolute; right: -6px; bottom: -4px; }
-  .d-says { min-width: 0; }
-  .d-name { font-size: 20px; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
-  .d-name :global(.names) { font-weight: 800; }
-  .d-sub { margin-top: 2px; font-size: 15px; line-height: 1.35; color: var(--chalk); }
-  .d-sub > :global(span + span)::before { content: ' · '; }
-  .d-sub > :global(span:has(> a[data-person]) ~ span:not(.when)) { display: block; }
-  .d-sub > :global(span:has(> a[data-person]) ~ span:not(.when))::before { content: none; }
-  .d-sub :global(.d-inline) { vertical-align: -4px; margin: 0 1px; }
+  /* Cards keep one width. A short last row leaves turf, never a stretched card. Name and figure line up across a row. */
+  .dk-grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); column-gap: var(--gutter); row-gap: var(--s-6); }
+  .dk {
+    position: relative; min-width: 0; display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0;
+    padding-top: var(--s-4); border-top: 3px dashed var(--chalk-faint);
+    animation: rise 420ms ease-out both; animation-delay: calc(var(--i) * 40ms);
+  }
+  .dk-flag { position: absolute; top: 10px; right: 0; width: 44px; height: 36px; transform: rotate(-10deg); }
 
-  /* Tier three: the chase. Each bar runs the length of the record; its fill is how close the chaser came. */
-  .d-chase { margin-top: var(--s-4); }
-  .d-chase > ol { list-style: none; display: grid; gap: var(--s-3); padding-top: var(--s-3); border-top: 2px solid var(--chalk-faint); }
-  .d-chase > ol > li { display: grid; grid-template-columns: 14px 24px minmax(0, 1fr) auto; column-gap: var(--s-2); align-items: center; }
-  .d-chase > ol > li::after {
-    content: ''; grid-column: 2 / -1; height: 6px; margin-top: 6px; border-radius: 1px;
+  /* 1. The name: a label, so the figure under it leads. */
+  .dk-title { align-self: end; padding-right: 52px; font: 800 15px/1.2 var(--text); text-transform: uppercase; letter-spacing: .06em; color: var(--chalk); }
+
+  /* 2. The figure, its unit always on the line under it. */
+  .dk-figure { margin-top: var(--s-2); }
+  .dk-value { display: block; font-family: var(--stencil); font-weight: 900; font-size: 64px; line-height: .9; }
+  .shame .dk-value { color: var(--flag); }
+  .dk-unit { margin-top: var(--s-1); }
+  .dk-unit summary { display: inline; font: 700 13px/1.3 var(--text); text-transform: uppercase; letter-spacing: .06em; color: var(--chalk); }
+  .dk-unit p { margin-top: var(--s-1); font-size: 14px; color: var(--chalk); text-transform: none; letter-spacing: 0; }
+
+  .dk-body { margin-top: var(--s-4); }
+
+  /* 3. The holder: one plate holding the picture and the name it shows. */
+  .dk-plate { display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: var(--s-3); align-items: center; padding: var(--s-3); border-radius: 8px; background: rgba(0, 20, 5, .32); box-shadow: inset 0 0 0 1px rgba(248, 248, 243, .08); }
+  .dk-pic { position: relative; width: 52px; height: 52px; }
+  .dk-pic > :global(.proto-face) { display: block; }
+  .dk-shot { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; object-position: 50% 15%; background: #fff; box-shadow: 0 0 0 3px var(--paint); }
+  .shame .dk-shot { box-shadow: 0 0 0 3px var(--flag); }
+  .dk-pic :global(.dk-badge) { position: absolute; right: -6px; bottom: -4px; }
+  .dk-lines { display: grid; min-width: 0; }
+  .dk-primary { font-size: 18px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+  .dk-secondary { font-size: 14px; line-height: 1.35; color: var(--chalk); }
+  .dk-secondary > span + span::before { content: ' · '; }
+
+  /* A trade's ledger: a row per side, its bar the share of the best side's points. */
+  .dk-ledger { display: block; }
+  .dk-ledger ol { list-style: none; display: grid; gap: var(--s-3); }
+  .dk-ledger li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; column-gap: var(--s-2); align-items: center; }
+  .dk-ledger li::after { content: ''; grid-column: 2 / -1; height: 6px; margin-top: 4px; border-radius: 1px; background: linear-gradient(90deg, var(--paint) calc(var(--bar) * 100%), var(--chalk-faint) 0); }
+  .dk-ledger li + li::after { background: linear-gradient(90deg, var(--chalk-quiet) calc(var(--bar) * 100%), var(--chalk-faint) 0); }
+  .dk-side-who { font-size: 16px; font-weight: 800; }
+  .dk-side-points { font: 900 22px/1 var(--stencil); }
+  .dk-side-got { grid-column: 2 / -1; display: flex; align-items: center; gap: var(--s-2); margin-top: 4px; min-width: 0; }
+  .dk-stack { display: flex; flex: none; }
+  .dk-stack img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; object-position: 50% 15%; background: #fff; box-shadow: 0 0 0 2px var(--endzone-b); }
+  .dk-stack img + img { margin-left: -8px; }
+  .dk-got-names { min-width: 0; font-size: 13px; line-height: 1.3; color: var(--chalk); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .dk-ledger > .dk-secondary { margin-top: var(--s-3); }
+
+  /* 4. The chase: the same name line, numbered, its bar how close it came to the record. */
+  .dk-chase { list-style: none; display: grid; gap: var(--s-3); margin-top: var(--s-4); }
+  .dk-chase li { display: grid; grid-template-columns: 14px 28px minmax(0, 1fr) auto; column-gap: var(--s-2); align-items: center; }
+  .dk-chase li::after {
+    content: ''; grid-column: 2 / -1; height: 5px; margin-top: 6px; border-radius: 1px;
     background: linear-gradient(90deg, var(--chalk-quiet) calc(var(--bar) * 100%), var(--chalk-faint) 0);
   }
-  .shame .d-chase > ol > li::after { background: linear-gradient(90deg, var(--flag-deep) calc(var(--bar) * 100%), rgba(255, 210, 31, .18) 0); }
-  .d-rank { font: 900 18px/1 var(--stencil); color: var(--chalk-quiet); align-self: center; }
-  .d-who { min-width: 0; font-size: 16px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
-  .d-who b { font-weight: 800; }
-  .d-who b + :global(a) { font-weight: 600; color: var(--chalk); }
-  .d-who :global(.d-when) { display: block; font-size: 13px; font-weight: 400; color: var(--chalk); }
-  .d-value { font-weight: 800; font-size: 16px; white-space: nowrap; }
-
-  /* A lone last card keeps the record and its holder on the left, the chase on the right. */
-  @container lone (min-width: 0) {
-    .play > .d-holder { grid-column: 1; grid-row: 3; align-self: start; }
-    .play > .d-chase { grid-column: 2; grid-row: 1 / span 4; margin-top: 0; }
-  }
+  .shame .dk-chase li::after { background: linear-gradient(90deg, var(--flag-deep) calc(var(--bar) * 100%), rgba(255, 210, 31, .16) 0); }
+  .dk-rank { font: 900 18px/1 var(--stencil); color: var(--chalk-quiet); }
+  .dk-mini { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; object-position: 50% 15%; background: #fff; box-shadow: 0 0 0 2px var(--paint); }
+  .dk-chase .dk-primary { font-size: 15px; }
+  .dk-chase .dk-secondary { font-size: 13px; }
+  .dk-chase-value { font-weight: 800; font-size: 16px; white-space: nowrap; }
 </style>
