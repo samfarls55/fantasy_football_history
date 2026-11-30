@@ -143,4 +143,6 @@ test('published belt has no next defense once the season is over or the holder h
   // In the playoffs, a consolation game is not a defense.
   const bracket = [final(2, 3)];
   assert.equal(await next(first, { live: true, weeks: [[[1, 2, 100, 90]]], playoffs: { start: 2, bracket: bracket.map(game => ({ ...game, w: null, l: null })), lower: [{ r: 1, m: 1, t1: 1, t2: 4, w: null, l: null, p: 1 }] }, next: [[2, 3], [1, 4]] }), null);
+  // A roster nobody owns is no challenger, so a game against one sets up no fight.
+  assert.equal(await next(first, { owners: [1, 2, 3, null], live: true, weeks: [[[1, 2, 100, 90]]], playoffs: { start: 6, bracket: [] }, next: [[1, 4], [2, 3]] }), null);
 });

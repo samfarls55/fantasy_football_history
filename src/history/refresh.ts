@@ -304,7 +304,7 @@ export async function refresh(options: RefreshOptions = {}): Promise<RefreshResu
     }
     // The season in play keeps next week's pairings, so the belt can say who the holder meets next. They look ahead rather than
     // record history, so a week Sleeper won't send counts as unscheduled instead of failing the import. A pairing that isn't two
-    // known rosters, or a playoff pairing no bracket contest matches, is left out.
+    // known rosters that people own, or a playoff pairing no bracket contest matches, is left out: a roster nobody owns is no challenger.
     if (!complete && year === stateSeason) {
       const week = lastComplete + 1;
       const weekPath = `${path}/matchups/${week}`;
@@ -317,10 +317,10 @@ export async function refresh(options: RefreshOptions = {}): Promise<RefreshResu
       }
       const games = [...pairs.values()].flatMap(pair => {
         const sides = pair.map(rosterId => teams.find(team => team.rosterId === rosterId));
-        if (sides.length !== 2 || sides.some(team => !team)) return [];
+        if (sides.length !== 2 || sides.some(team => !team?.personId)) return [];
         const bracket = !playoffs || week < playoffStart ? null : season.bracket.filter(entry => entry.weeks.includes(week) && [entry.rosterA, entry.rosterB].every(rosterId => rosterId !== null && pair.includes(rosterId)));
         if (bracket && bracket.length !== 1) return [];
-        return [{ personIds: sides.map(team => team!.personId) as [string, string], competition: bracket?.[0].competition ?? 'regular' as const }];
+        return [{ personIds: sides.map(team => team!.personId!) as [string, string], competition: bracket?.[0].competition ?? 'regular' as const }];
       });
       if (games.length) season.upcoming = { week, games };
     }
