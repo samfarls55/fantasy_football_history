@@ -167,3 +167,19 @@ test('a roster nobody owned plays as No owner: its games count for its opponents
     assert.ok(JSON.stringify(reads.seasons).includes('No owner'), 'its season and games name it');
   });
 });
+
+test('games between two No owner rosters rank nothing, and a tie with No owner listed first stays its manager’s record', async () => {
+  const source = seasonsSource(
+    titled([[[1, 2, 100, 90], [3, 4, 100, 90]], [[1, 2, 100, 90]]], 1, 2),
+    // Rosters 2 and 4 have no owner. They play each other once; then roster 2, stored first, ties M3.
+    { owners: [1, null, 3, null], weeks: [[[2, 4, 100, 90], [1, 3, 100, 80]], [[2, 3, 100, 100], [4, 1, 70, 60]]] },
+    { owners: [1, 2, 3, 5], live: true, weeks: [[[1, 4, 100, 90], [2, 3, 100, 90]]] },
+  );
+  await withHistory(async storePath => {
+    await publish(storePath, source);
+    await readPlaceRecords(places, { storePath });
+    for (const key of ['points-in-win', 'points-in-loss', 'biggest-blowout']) assert.ok(await readCategory(key, { storePath }), key);
+    const closest = (await readCategory('closest-game', { storePath }))!;
+    assert.deepEqual([closest.leaders[0].manager, closest.leaders[0].value, closest.leaders[0].opponent], ['M3', 0, 'No owner']);
+  });
+});

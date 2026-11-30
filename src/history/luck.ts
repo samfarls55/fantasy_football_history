@@ -55,8 +55,9 @@ const highsFaced: ManagerStat['values'] = archive => {
 /** One side of each decided regular-season game, with that side's official score. */
 export function resultCandidates(result: 'lost' | 'won'): CategoryDefinition['candidates'] {
   return (archive, selection) => completedContests(archive).filter(game => !game.tie && (!selection.season || game.year === selection.season)).map(game => {
-    const side = game.sides.find(side => (side.personId === game.winnerId) === (result === 'won'))!;
-    const opponent = game.sides.find(other => other !== side)!;
+    // The higher score won. Sides are told apart by score, not person: No owner has none, and two No owner rosters can meet.
+    const won = game.sides[0].points > game.sides[1].points ? 0 : 1;
+    const [side, opponent] = result === 'won' ? [game.sides[won], game.sides[1 - won]] : [game.sides[1 - won], game.sides[won]];
     const when = `Week ${game.weeks[0]} · ${game.year}`;
     return { ...identity(archive, side.personId, game.year), id: game.id, metric: Exact.from(side.points), sample: null,
       opponentId: opponent.personId, result, detail: `${side.teamName} vs ${opponent.teamName}`, leaderContext: when,

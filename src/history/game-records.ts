@@ -26,8 +26,9 @@ export const scoreCandidates: CategoryDefinition['candidates'] = (archive, selec
 /** One final contest, with the two people retained; a tied final has a zero margin. */
 export const marginCandidates: CategoryDefinition['candidates'] = (archive, selection) =>
   completedContests(archive, selection).filter(game => !selection.season || game.year === selection.season).map(game => {
-    // The record belongs to the winner, so they lead whichever side the contest stored first; a tie keeps the stored order and says so.
-    const [side, opponent] = !game.tie && game.winnerId === game.sides[1].personId ? [game.sides[1], game.sides[0]] : game.sides;
+    // The record belongs to the winner, the higher score, whichever side the contest stored first. A tie says so and leads with a manager over No owner.
+    const second = game.tie ? game.sides[0].personId === null : game.sides[1].points > game.sides[0].points;
+    const [side, opponent] = second ? [game.sides[1], game.sides[0]] : game.sides;
     const scope = selection.scope ?? 'regular';
     const owner = identity(archive, side.personId, game.year);
     const other = identity(archive, opponent.personId, game.year);
