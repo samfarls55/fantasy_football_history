@@ -67,8 +67,6 @@ export interface CategoryDefinition {
   verb?: string;
   /** What to call the places past third, which wait in a disclosure under the bars. */
   rest?: string;
-  /** The places below first show without opening them. */
-  open?: boolean;
   scope: 'games' | 'none' | 'regular'; order?: 'ascending' | 'descending'; completedSeasons?: boolean;
   candidates: (archive: Archive, selection: RecordSelection) => RecordCandidate[];
 }
@@ -147,9 +145,9 @@ export const recordCategories: CategoryDefinition[] = [
     rule: 'What the player scored in that manager’s regular-season starting lineups, all seasons together.' },
   { key: 'one-man-army', name: 'One-man army', group: 'Players', place: 'players', unit: 'of the team’s score', percent: true, displayPrecision: 1, verb: 'started', scope: 'regular', candidates: armyCandidates,
     rule: 'The largest share of a team’s official score from one starter in a regular-season week. A team score of zero or below doesn’t count.' },
-  { key: 'lucky-charms', name: 'Lucky charms', group: 'Players', place: 'players', unit: 'when he starts', displayPrecision: 1, open: true, scope: 'regular', candidates: charmCandidates('best'),
+  { key: 'lucky-charms', name: 'Lucky charms', group: 'Players', place: 'players', unit: 'when he starts', displayPrecision: 1, scope: 'regular', candidates: charmCandidates('best'),
     rule: 'His teams’ record in the decided regular-season games he started for any manager, ranked by the share won. At least 5 starts for every season of the league.' },
-  { key: 'curses', name: 'Curses', group: 'Players', place: 'players', unit: 'when he starts', displayPrecision: 1, shame: true, open: true, scope: 'regular', order: 'ascending', candidates: charmCandidates('worst'),
+  { key: 'curses', name: 'Curses', group: 'Players', place: 'players', unit: 'when he starts', displayPrecision: 1, shame: true, scope: 'regular', order: 'ascending', candidates: charmCandidates('worst'),
     rule: 'His teams’ record in the decided regular-season games he started for any manager, ranked by the share lost. At least 5 starts for every season of the league.' },
   { key: 'journeyman', name: 'Journeyman', group: 'Players', place: 'players', unit: 'managers', displayPrecision: 0, scope: 'regular', candidates: journeymanCandidates,
     rule: 'The most managers who had him on their roster, starting or on the bench, in a regular-season week. Team defenses don’t count.' },
