@@ -1,23 +1,16 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { test } from 'node:test';
-import { publishControlledHistory as publish } from '../support/history.ts';
+import { publishControlledHistory as publish, withHistory } from '../support/history.ts';
 import { readCategory, readPlaceRecords } from '../../src/history/records.ts';
 import { places } from '../../src/history/places.ts';
 import { dropsSource } from '../fixtures/drops-source.ts';
 import { recordsSource } from '../fixtures/records-source.ts';
 
-async function withHistory(run: (storePath: string, source: any) => Promise<void>) {
-  const directory = await mkdtemp(join(tmpdir(), 'museum-record-book-'));
-  const source = dropsSource(JSON.parse(await readFile(new URL('../fixtures/provider-history.json', import.meta.url), 'utf8')));
-  try { await run(join(directory, 'history.json'), source); } finally { await rm(directory, { recursive: true, force: true }); }
-}
 const card = async (storePath: string, key: string) => (await readPlaceRecords(places, { storePath }))!.find(view => view.category.key === key)!;
 
 test('published record book cards share their records’ leaders and actual historical destinations', async () => {
-  await withHistory(async (storePath, source) => {
+  await withHistory(async (storePath, base) => {
+    const source = dropsSource(base);
     assert.equal(await readPlaceRecords(places, { storePath }), null, 'unpublished history has no fabricated leaders');
     await publish(storePath, source);
     const best = (await card(storePath, 'best-without-title')).leaders[0];
@@ -40,7 +33,8 @@ test('published record book cards share their records’ leaders and actual hist
 });
 
 test('a benched NFL player leads with no team portrait', async () => {
-  await withHistory(async (storePath, source) => {
+  await withHistory(async (storePath, base) => {
+    const source = dropsSource(base);
     await publish(storePath, source);
     const bench = (await card(storePath, 'benched-player')).leaders[0];
     assert.equal(bench.name, 'Synthetic Player 901');

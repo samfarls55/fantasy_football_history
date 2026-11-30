@@ -7,8 +7,8 @@ import { gunzip, gzip } from 'node:zlib';
 // Archives and the player list live on disk, or in a private Vercel Blob store when its credential is present.
 // Blob is loaded only where it is used, so local development and tests never need it.
 const shared = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN);
-// Production and previews use one store; each environment keeps its own copies.
-const pathname = (path: string) => `${process.env.VERCEL_ENV}/${basename(path)}.gz`;
+// Production and previews use one store; each environment keeps its own copies. Outside Vercel, with only the token, they are development's.
+const pathname = (path: string) => `${process.env.VERCEL_ENV ?? 'development'}/${basename(path)}.gz`;
 
 /** A published file's contents, or null when it is missing or was written longer ago than the maximum age. */
 export async function readPublished(path: string, maxAge = Infinity): Promise<string | null> {

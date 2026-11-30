@@ -69,14 +69,12 @@ export function findGroup(key: string | null): Group | undefined {
 export function placeGroup(place: Place): Group | undefined {
   return groups.find(group => (group.places as readonly Place[]).includes(place));
 }
-/** The groups this league has a stat for. */
-export function shownGroups(places: readonly Place[]): Group[] {
-  return groups.filter(group => group.places.some(place => places.includes(place)));
-}
+/** The comparison the Managers index opens on, and the one its link leaves ?compare= off for. */
+export const defaultGroup = groups.find(group => group.key === 'legacy')!;
 
-/** The Managers index compares everyone one group at a time; the first is its default. */
+/** The Managers index compares everyone one group at a time. */
 export function compareHref(page: Page, key: GroupKey, hash = 'compare', query: Record<string, string> = {}): string {
-  return `${pageHref(page, 'managers', key === groups[0].key ? query : { compare: key, ...query })}#${hash}`;
+  return `${pageHref(page, 'managers', key === defaultGroup.key ? query : { compare: key, ...query })}#${hash}`;
 }
 
 /** A manager stat's column in the comparison that has it. */

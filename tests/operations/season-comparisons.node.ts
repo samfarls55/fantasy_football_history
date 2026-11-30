@@ -1,18 +1,10 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { test } from 'node:test';
-import { publishControlledHistory as publish } from '../support/history.ts';
+import { publishControlledHistory as publish, withHistory } from '../support/history.ts';
 import { readSeason } from '../../src/history/read.ts';
 import { readCategory } from '../../src/history/records.ts';
 import { recordsSource } from '../fixtures/records-source.ts';
 
-async function withHistory(run: (storePath: string, source: any) => Promise<void>) {
-  const directory = await mkdtemp(join(tmpdir(), 'museum-season-comparisons-'));
-  const source = JSON.parse(await readFile(new URL('../fixtures/provider-history.json', import.meta.url), 'utf8'));
-  try { await run(join(directory, 'history.json'), source); } finally { await rm(directory, { recursive: true, force: true }); }
-}
 
 test('published current-season standings compare the same completed official scores and exact weekly expectation', async () => {
   await withHistory(async (storePath, source) => {

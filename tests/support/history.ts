@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { refresh } from '../../src/history/refresh.ts';
@@ -18,8 +18,9 @@ export function publishControlledHistory(storePath: string, source: ControlledHi
   } });
 }
 
-/** Runs with a store of its own that nothing has been published to. */
-export async function withHistory(run: (storePath: string) => Promise<void>) {
+/** Runs with a store of its own that nothing has been published to, and a fresh copy of the base provider history to publish or change. */
+export async function withHistory(run: (storePath: string, source: any) => Promise<void>) {
   const directory = await mkdtemp(join(tmpdir(), 'history-'));
-  try { await run(join(directory, 'history.json')); } finally { await rm(directory, { recursive: true, force: true }); }
+  const source = JSON.parse(await readFile(new URL('../fixtures/provider-history.json', import.meta.url), 'utf8'));
+  try { await run(join(directory, 'history.json'), source); } finally { await rm(directory, { recursive: true, force: true }); }
 }

@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { seed, sharedStore, stored, stores } from '../support/stores.ts';
 import { readSeasons } from '../../src/history/read.ts';
 import { withHistorySnapshot } from '../../src/history/store.ts';
+import { publish, readPublished } from '../../src/history/files.ts';
 
 /** A server instance of its own: its own imports in flight and its own disk. */
 async function instance(name: string, storePath: string): Promise<typeof import('../../src/leagues.ts')> {
@@ -13,6 +14,15 @@ async function instance(name: string, storePath: string): Promise<typeof import(
 }
 
 const hour = 60 * 60 * 1000;
+
+test('with Blob credentials but no VERCEL_ENV, archives are kept as development’s, never under undefined', async () => {
+  await sharedStore(async storePath => {
+    delete process.env.VERCEL_ENV;
+    await publish(storePath, 'published');
+    assert.deepEqual(await readdir(process.env.BLOB_STAND_IN!), [encodeURIComponent('development/history.json.gz')]);
+    assert.equal(await readPublished(storePath), 'published');
+  });
+});
 
 test('a visitor waits for at most one import per refresh window, whichever instance answers', async t => {
   await sharedStore(async storePath => {

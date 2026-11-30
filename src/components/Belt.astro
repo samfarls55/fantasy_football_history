@@ -7,14 +7,8 @@ import { isViewer } from '../league-page.ts';
 import { beltRule, reignDefenses, reignStart, type readBelt } from '../history/belt.ts';
 
 interface Props { belt: NonNullable<Awaited<ReturnType<typeof readBelt>>> }
-const { reigns, seasons } = Astro.props.belt;
-const weeks = Math.max(...seasons.map(season => season.weeks));
-// A reign runs up to the week the next one starts, over as many seasons as that takes. One that only passed on starts with its season.
-const rows = seasons.map(({ year, weeks }) => ({ year, spans: reigns.flatMap((reign, index) => {
-  const next = reigns[index + 1]?.from;
-  if (reign.from.year > year || next && (next.year < year || next.year === year && (next.week ?? 1) === 1)) return [];
-  return [{ ...reign, start: reign.from.year === year ? reign.from.week ?? 1 : 1, end: next?.year === year ? next.week! : weeks + 1 }];
-}) }));
+const { reigns, seasons: rows } = Astro.props.belt;
+const weeks = Math.max(...rows.map(season => season.weeks));
 ---
 {reigns.length > 0 && (
   <Section id="belt" title="The belt">
@@ -26,7 +20,7 @@ const rows = seasons.map(({ year, weeks }) => ({ year, spans: reigns.flatMap((re
           <span class="finish-year">{year}</span>
           {spans.map(({ person, from, defenses: count, start, end }, index) => (
             <label class:list={['reign', { vacant: !person, now: row === rows.length - 1 && index === spans.length - 1, mine: person && isViewer(Astro, person.name) }]}
-              style={`--span: ${start + 1} / ${end + 1}; --lead: ${(start - 1) / weeks * 100}%; --fill: ${(end - start) / weeks * 100}%`}>
+              style={`--span: ${start * 2} / ${end * 2}; --lead: ${(start - 1) / weeks * 100}%; --fill: ${(end - start) / weeks * 100}%`}>
               <input type="radio" name="reign" checked={year === rows.at(-1)!.year && index === spans.length - 1} />
               {person && <span class="reign-name" aria-hidden="true"><span>{person.name}</span></span>}
               <span class="reign-says"><strong data-person class:list={[{ me: person && isViewer(Astro, person.name) }]}>{person?.name ?? 'Vacant'}{person && isViewer(Astro, person.name) && <span class="unseen"> (you)</span>}</strong> <span><span>from {reignStart(from)}</span>{person && <span>{reignDefenses(count)}</span>}</span></span>

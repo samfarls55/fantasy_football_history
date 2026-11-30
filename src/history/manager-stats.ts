@@ -7,7 +7,7 @@ import { luckStats } from './luck.ts';
 import { moveHabitStats } from './move-habits.ts';
 import { playerStats } from './player-records.ts';
 import { perArchive } from './per-archive.ts';
-import { recordUnit } from './records.ts';
+import { recordUnit } from './wording.ts';
 import { weeklyStats } from './weekly.ts';
 import type { Place } from './places.ts';
 import type { Archive } from './types.ts';

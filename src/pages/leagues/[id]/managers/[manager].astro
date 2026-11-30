@@ -13,7 +13,8 @@ import { readSeasons } from '../../../../history/read.ts';
 import { readManager } from '../../../../history/managers.ts';
 import { readManagerName } from '../../../../history/manager-names.ts';
 import { readManagerStats } from '../../../../history/manager-stats.ts';
-import { readRecordsHeld, recordCategories, recordUnit } from '../../../../history/records.ts';
+import { readRecordsHeld, recordCategories } from '../../../../history/records.ts';
+import { recordUnit } from '../../../../history/wording.ts';
 import { readManagerRivalries } from '../../../../history/rivalries.ts';
 
 const typed = Astro.params.manager!;
@@ -71,7 +72,7 @@ const split = ranked.length >= 6 ? {
   worst: ranked.filter(stat => !best.includes(stat)).toSorted((a, b) => b.worse - a.worse || Number(a.tied) - Number(b.tied)).slice(0, 3),
 } : null;
 /** The full list waits behind one disclosure when best and worst lead it. */
-const Every = split ? 'details' : 'div';
+const EveryRankWrapper = split ? 'details' : 'div';
 ---
 <League title={page ? `${page.manager.name} · ${view!.league}` : 'Manager not found'} failure={failure} league={view?.league} page="managers" full={!page}>
   <Fragment slot="endzone">
@@ -188,7 +189,7 @@ const Every = split ? 'details' : 'div';
             <ul class="ranks">{ranks.map(stat => <Rank {...stat.props} />)}</ul>
           </>
         ))}
-        <Every class="every-rank">
+        <EveryRankWrapper class="every-rank">
           {split && <summary>Every rank</summary>}
           {groups.map(group => ({ group, ranks: ranked.filter(stat => placeGroup(stat.place) === group) })).filter(({ ranks }) => ranks.length).map(({ group, ranks }) => (
             <>
@@ -196,7 +197,7 @@ const Every = split ? 'details' : 'div';
               <ul class="ranks">{ranks.map(stat => <Rank {...stat.props} />)}</ul>
             </>
           ))}
-        </Every>
+        </EveryRankWrapper>
       </section>
       )}
 

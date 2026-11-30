@@ -11,12 +11,7 @@ const { reigns, seasons } = Astro.props.belt;
 const reign = reigns.at(-1);
 const before = reigns.at(-2);
 const season = seasons.at(-1);
-// This season's reigns, each from the week it began to the week the next one did. One carried in from last season starts at week 1.
-const spans = season ? reigns.flatMap((each, index) => {
-  const next = reigns[index + 1]?.from;
-  if (each.from.year > season.year || next && (next.year < season.year || next.year === season.year && (next.week ?? 1) === 1)) return [];
-  return [{ ...each, start: each.from.year === season.year ? each.from.week ?? 1 : 1, end: next?.year === season.year ? next.week! : season.weeks + 1 }];
-}) : [];
+const spans = season?.spans ?? [];
 const took = reign?.from.week === null ? `Handed it in ${reignStart(reign.from)}` : null;
 ---
 {reign?.person && season && (
@@ -30,9 +25,9 @@ const took = reign?.from.week === null ? `Handed it in ${reignStart(reign.from)}
       <figcaption class="unseen">Belt holders in {season.year}, by week</figcaption>
       <ol>
         {spans.map((span, index) => (
-          <li class:list={{ vacant: !span.person, now: index === spans.length - 1, mine: span.person && isViewer(Astro, span.person.name) }} style={`--from: ${span.start}; --to: ${span.end}`}>
+          <li class:list={{ vacant: !span.person, now: index === spans.length - 1, mine: span.person && isViewer(Astro, span.person.name) }} style={`--from: ${span.start * 2 - 1}; --to: ${span.end * 2 - 1}`}>
             <span class="strip-name"><span>{span.person?.name ?? 'Vacant'}</span></span>
-            <span class="strip-week"><span>Wk {span.start}</span></span>
+            <span class="strip-week"><span>Wk {Math.floor(span.start)}</span></span>
           </li>
         ))}
       </ol>

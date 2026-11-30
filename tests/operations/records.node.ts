@@ -1,15 +1,7 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { test } from 'node:test';
-import { publishControlledHistory as publish } from '../support/history.ts';
+import { publishControlledHistory as publish, withHistory } from '../support/history.ts';
 
-async function withHistory(run: (storePath: string, source: any) => Promise<void>) {
-  const directory = await mkdtemp(join(tmpdir(), 'museum-records-'));
-  const source = JSON.parse(await readFile(new URL('../fixtures/provider-history.json', import.meta.url), 'utf8'));
-  try { await run(join(directory, 'history.json'), source); } finally { await rm(directory, { recursive: true, force: true }); }
-}
 
 test('published career categories preserve tied titles, selected scope, rates and supported historical periods', async () => {
   await withHistory(async (storePath, source) => {

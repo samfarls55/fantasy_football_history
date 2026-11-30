@@ -5,7 +5,8 @@ import RecordContext from './RecordContext.astro';
 import RecordWho from './RecordWho.astro';
 import ShareLink from './ShareLink.astro';
 import { fixed, isViewer } from '../league-page.ts';
-import { recordUnit, type CardView } from '../history/records.ts';
+import type { CardView } from '../history/records.ts';
+import { recordUnit } from '../history/wording.ts';
 
 interface Props {
   view: CardView;
@@ -31,8 +32,8 @@ const named = (name?: string) => name !== undefined && (isViewer(Astro, name) ||
 const mine = (row: Row) => named(row.manager) || (row.shared === true && named(row.opponent));
 const involves = (row: Row) => [row.manager, row.opponent, ...(row.winners ?? []).map(winner => winner.manager)].some(named);
 // How the holder fared against the opponent.
-const met = (row: Row) => row.sides ? 'out-traded' : { won: 'beat', lost: 'lost to', tied: 'tied' }[row.result!];
-const told = leaders.filter(row => bars.includes(row));
+const fared = (row: Row) => row.sides ? 'out-traded' : { won: 'beat', lost: 'lost to', tied: 'tied' }[row.result!];
+const barredLeaders = leaders.filter(row => bars.includes(row));
 // Each thrown flag lands its own way: tilt, mirror and a nudge, fixed per record so reloads match.
 const hash = [...category.key].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) >>> 0, 7);
 const landing =`--tilt: ${hash % 27 - 15}deg; --flip: ${hash >> 4 & 1 ? -1 : 1}; --dx: ${-(hash >> 5) % 10}px; --dy: ${(hash >> 9) % 9 - 3}px`;
@@ -56,10 +57,10 @@ const landing =`--tilt: ${hash % 27 - 15}deg; --flip: ${hash >> 4 & 1 ? -1 : 1};
     ))}
   </ol>
   <div class="play-when">
-    {told.map(row => (
+    {barredLeaders.map(row => (
       <p class="play-context">
-        {told.length > 1 && <strong>{row.manager ?? row.name}: </strong>}
-        {row.opponent && !category.verb && <span>{met(row)} <Manager name={row.opponent} /></span>}
+        {barredLeaders.length > 1 && <strong>{row.manager ?? row.name}: </strong>}
+        {row.opponent && !category.verb && <span>{fared(row)} <Manager name={row.opponent} /></span>}
         <RecordContext class="when" row={row} verb={category.verb} precision={category.displayPrecision} />
       </p>
     ))}
