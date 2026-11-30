@@ -46,7 +46,7 @@ const ranked = holders.filter(total).toSorted((a, b) => total(b) - total(a) || b
           return (
             <li id={category.key} class:list={['tc', { shame: category.shame }]} style={`--i: ${index}; --tilt: ${(index % 3 - 1) * 0.6}deg`}>
               <div class:list={['tc-photo', { logo: !shot }]}>
-                {shot ? <img src={shot} alt={playerName(view, top)!} loading="lazy" />
+                {shot ? <img src={shot} alt={playerName(art, view, top)!} loading="lazy" />
                   : logo ? <img src={logo} alt="" loading="lazy" />
                   : <span class="tc-none">{initials(top.manager ?? top.name)}</span>}
                 {shot && top.manager && <span class="tc-badge"><Face art={art} name={top.manager} size={44} /></span>}
@@ -57,7 +57,7 @@ const ranked = holders.filter(total).toSorted((a, b) => total(b) - total(a) || b
                 <p class="tc-figure"><span>{figure(view, top)}</span> {unit(view, top)}</p>
                 <p class="tc-who">
                   {top.manager ? <Manager name={top.manager} /> : top.name}
-                  {category.verb && <> {category.verb} {playerName(view, top)}</>}
+                  {category.verb && <> {category.verb} {playerName(art, view, top)}</>}
                   {top.opponent && !category.verb && <> {top.result === 'won' ? 'beat' : top.result === 'lost' ? 'lost to' : 'tied'} <Manager name={top.opponent} /></>}
                 </p>
                 <p class="tc-when"><RecordContext class="when" row={top} verb={category.verb} precision={category.displayPrecision} /></p>

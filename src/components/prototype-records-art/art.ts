@@ -17,9 +17,11 @@ export function readArt(archive: Archive): Art {
 
 export const face = (art: Art, name?: string) => name ? art.faces[name.toLowerCase()] ?? null : null;
 type Row = CardView['rows'][number];
+/** Whether a row is about a player: a manager's move with one (Best benched player), or a player's own record with no manager at all (Curses, Journeyman). */
+export const isPlayer = (art: Art, view: CardView, row: Row) => Boolean(view.category.verb) || (!row.manager && row.name in art.heads);
 /** The player a record is about, when it's about one. */
-export const head = (art: Art, view: CardView, row: Row) => view.category.verb ? art.heads[(row.names ?? [row.name])[0]] ?? null : null;
-export const playerName = (view: CardView, row: Row) => view.category.verb ? (row.names ?? [row.name])[0] : null;
+export const head = (art: Art, view: CardView, row: Row) => isPlayer(art, view, row) ? art.heads[(row.names ?? [row.name])[0]] ?? null : null;
+export const playerName = (art: Art, view: CardView, row: Row) => isPlayer(art, view, row) ? (row.names ?? [row.name])[0] : null;
 export const initials = (name: string) => name.replace(/[^a-z0-9]/gi, '').slice(0, 2).toUpperCase();
 
 export function figure(view: CardView, row: Row) {

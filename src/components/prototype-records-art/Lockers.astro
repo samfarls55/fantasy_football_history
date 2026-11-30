@@ -36,10 +36,10 @@ const context = (view: CardView, row: Row) => (row.leaderContext ?? row.sample ?
             const shot = head(art, view, row);
             return (
               <li id={`${view.category.key}-${index}`} class:list={['hook', { shame: view.category.shame }]}>
-                {shot ? <img class="hook-shot" src={shot} alt={playerName(view, row)!} loading="lazy" /> : <span class="hook-pin" aria-hidden="true" />}
+                {shot ? <img class="hook-shot" src={shot} alt={playerName(art, view, row)!} loading="lazy" /> : <span class="hook-pin" aria-hidden="true" />}
                 <span class="hook-text">
                   <span class="hook-name">{view.category.name}{tied && <i> (tied)</i>}</span>
-                  <span class="hook-sub">{playerName(view, row) ?? (row.opponent && !row.shared ? `vs ${row.opponent}` : '')}{(playerName(view, row) || (row.opponent && !row.shared)) && context(view, row) ? ' · ' : ''}{context(view, row)}</span>
+                  <span class="hook-sub">{playerName(art, view, row) ?? (row.opponent && !row.shared ? `vs ${row.opponent}` : '')}{(playerName(art, view, row) || (row.opponent && !row.shared)) && context(view, row) ? ' · ' : ''}{context(view, row)}</span>
                 </span>
                 <span class="hook-figure">{figure(view, row)}<small>{unit(view, row)}</small></span>
                 <span class="hook-group">{group}</span>
