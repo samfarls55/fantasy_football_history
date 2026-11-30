@@ -3,6 +3,7 @@ import { readArchive } from './store.ts';
 import { identity } from './game-records.ts';
 import { completedContests } from './scope.ts';
 import type { CategoryDefinition } from './records.ts';
+import { recordUnit } from './wording.ts';
 import type { Archive, Contest } from './types.ts';
 
 /** `from` is the week they took it by a title or a win, or just the season when the belt passed to them. A reign nobody holds is a vacancy. */
@@ -38,7 +39,7 @@ export const beltRule = 'The first champion starts with it, and beating the hold
 /** When a reign began, said the same way everywhere: the week it was taken, or the season alone when the belt passed on. */
 export function reignStart({ year, week }: Reign['from']): string { return week === null ? year : `Week\u00a0${week}, ${year}`; }
 /** A reign's defenses, said the same way everywhere. */
-export function reignDefenses(count: number): string { return count === 0 ? 'No defenses yet' : count === 1 ? '1 defense' : `${count} defenses`; }
+export function reignDefenses(count: number): string { return count === 0 ? 'No defenses yet' : `${count} ${recordUnit('defenses', count)}`; }
 
 /** Every reign with a defense. */
 export const beltCandidates: CategoryDefinition['candidates'] = (archive, selection) =>

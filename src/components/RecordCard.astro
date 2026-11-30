@@ -5,7 +5,8 @@ import RecordContext from './RecordContext.astro';
 import RecordWho from './RecordWho.astro';
 import ShareLink from './ShareLink.astro';
 import { fixed, isViewer } from '../league-page.ts';
-import { recordUnit, type CardView } from '../history/records.ts';
+import type { CardView } from '../history/records.ts';
+import { recordUnit } from '../history/wording.ts';
 
 interface Props {
   view: CardView;
