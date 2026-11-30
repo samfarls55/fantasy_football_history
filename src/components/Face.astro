@@ -1,0 +1,6 @@
+---
+// A manager's logo in a nickel ring, or their initial when they have none. Where it sits sets its size.
+interface Props { name: string; avatar: string | null }
+const { name, avatar } = Astro.props;
+---
+<span class="face">{avatar ? <img src={avatar} alt="" width="96" height="96" loading="lazy" /> : <span aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>}</span>

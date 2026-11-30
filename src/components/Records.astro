@@ -1,5 +1,5 @@
 ---
-// Record cards in the order given: one across on a phone, two on a tablet, three on a wide screen. A last row of one spans the field.
+// Record cards in the order given, as many across as fit at one width. A short last row leaves turf rather than stretching a card.
 import RecordCard from './RecordCard.astro';
 import type { CardView } from '../history/records.ts';
 
@@ -7,7 +7,7 @@ interface Props { views: CardView[]; heading: 'h2' | 'h3' }
 const { views, heading } = Astro.props;
 ---
 {views.length > 0 && (
-  <ul class="plays">
-    {views.map((view, index) => <RecordCard view={view} heading={heading} index={Math.floor(index / 2)} />)}
+  <ul class="cards">
+    {views.map((view, index) => <RecordCard view={view} heading={heading} index={index} />)}
   </ul>
 )}
