@@ -175,6 +175,18 @@ const when = (row: Row, verb?: string) => row.record ? `${row.record} in ${row.
   );
 })}
 <style>
+  /* Two levels of heading, never alike. A section is an end zone: its name painted big on a pinstriped band, a goal line under it.
+     A record inside one, the draft-slot chart included, is a label like every card's. Scoped to this variant by its grid. */
+  :global(main:has(.dk-grid) > .block) { margin-top: var(--s-7); }
+  :global(main:has(.dk-grid) > .block > h2.painted) {
+    margin: 0 -20px; padding: 22px 20px 16px; font-size: clamp(48px, 7vw, 84px); line-height: .85;
+    background: repeating-linear-gradient(135deg, var(--endzone-a) 0 26px, var(--endzone-b) 26px 52px);
+    border-bottom: 8px solid var(--paint); box-shadow: 0 10px 24px -14px rgba(0, 0, 0, .7);
+  }
+  :global(main:has(.dk-grid) .block .block) { padding-top: var(--s-4); border-top: 3px dashed var(--chalk-faint); }
+  :global(main:has(.dk-grid) .block .block > h3.painted) { font: 800 15px/1.2 var(--text); text-transform: uppercase; letter-spacing: .06em; color: var(--chalk); }
+  :global(main:has(.dk-grid) .block .block > .play-how > summary) { font: 700 13px/1.3 var(--text); text-transform: uppercase; letter-spacing: .06em; color: var(--chalk); }
+
   .decal-holders .holders-who { display: flex; align-items: center; gap: 10px; overflow: visible; }
   .decal-holders { --cols: minmax(0, 13.5rem) minmax(0, 1fr); }
   .decal-holders li { min-height: 48px; }
