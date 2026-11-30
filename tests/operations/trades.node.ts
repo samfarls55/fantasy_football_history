@@ -29,18 +29,19 @@ test('published trade map counts each pair of people, every pair of a three-team
       ['Timh17', 'sebastian12', 2], ['Manager 1', 'Manager 2', 2],
       ['Timh17', 'Manager 1', 1], ['Timh17', 'Manager 2', 1],
     ]);
-    // Whoever has traded most comes first; a three-team trade is one trade for each of its people. Those who never traded follow, A to Z.
-    assert.deepEqual((await readTradeMap({ storePath }))!.managers.map(person => person.name), ['Timh17', 'Manager 1', 'Manager 2', 'sebastian12', 'alecswartout', 'Manager 3', 'Manager 4', 'Woody14']);
+    // Whoever has traded most comes first; a three-team trade is one trade for each of its people. Former managers who never traded are left off.
+    assert.deepEqual((await readTradeMap({ storePath }))!.managers.map(person => person.name), ['Timh17', 'Manager 1', 'Manager 2', 'sebastian12']);
   });
 });
 
-test('published trade map keeps a manager who never traded, with no pair', async () => {
+test('published trade map keeps a current manager who never traded, with no pair, and leaves off a former one', async () => {
   await withHistory(async storePath => {
     const { source } = await fixture();
     await publish(storePath, source);
     const map = (await readTradeMap({ storePath }))!;
-    assert.ok(map.managers.some(person => person.name === 'Manager 3'));
-    assert.ok(!map.pairs.some(pair => pair.a.name === 'Manager 3' || pair.b.name === 'Manager 3'));
+    assert.ok(map.managers.some(person => person.name === 'Manager 1'));
+    assert.ok(!map.pairs.some(pair => pair.a.name === 'Manager 1' || pair.b.name === 'Manager 1'));
+    assert.ok(!map.managers.some(person => person.name === 'Manager 3'));
   });
 });
 
