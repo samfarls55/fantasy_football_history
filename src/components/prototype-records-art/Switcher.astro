@@ -1,0 +1,46 @@
+---
+// PROTOTYPE: flips the Records page between image variants with ?variant=. Dev builds only.
+interface Props { variants: { key: string; name: string }[]; current: string }
+const { variants, current } = Astro.props;
+const at = Math.max(0, variants.findIndex(variant => variant.key === current));
+---
+{import.meta.env.DEV && (
+  <div class="proto-switch" data-variants={JSON.stringify(variants.map(variant => variant.key))} data-at={at}>
+    <button type="button" data-step="-1" aria-label="Previous variant">←</button>
+    <span><b>{variants[at].key}</b> {variants[at].name}</span>
+    <button type="button" data-step="1" aria-label="Next variant">→</button>
+  </div>
+)}
+<style>
+  .proto-switch {
+    position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 100;
+    display: flex; align-items: center; gap: 10px; padding: 6px 8px;
+    background: #fff; color: #111; border-radius: 999px; box-shadow: 0 6px 24px rgba(0, 0, 0, .45), 0 0 0 2px #ff2bd6;
+    font: 600 14px/1 ui-monospace, Consolas, monospace; white-space: nowrap;
+  }
+  .proto-switch span { min-width: 17ch; text-align: center; }
+  .proto-switch b { background: #ff2bd6; color: #fff; padding: 3px 7px; border-radius: 4px; margin-right: 4px; }
+  .proto-switch button { all: unset; cursor: pointer; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: #111; color: #fff; }
+</style>
+<script>
+  const bar = document.querySelector<HTMLElement>('.proto-switch');
+  if (bar) {
+    const keys: string[] = JSON.parse(bar.dataset.variants!);
+    const at = Number(bar.dataset.at);
+    const go = (step: number) => {
+      const url = new URL(location.href);
+      url.searchParams.set('variant', keys[(at + step + keys.length) % keys.length]);
+      url.hash = '';
+      location.replace(url);
+    };
+    bar.addEventListener('click', event => {
+      const step = (event.target as HTMLElement).closest<HTMLElement>('[data-step]')?.dataset.step;
+      if (step) go(Number(step));
+    });
+    addEventListener('keydown', event => {
+      if ((event.target as HTMLElement).closest('input, textarea, [contenteditable]')) return;
+      if (event.key === 'ArrowLeft') go(-1);
+      if (event.key === 'ArrowRight') go(1);
+    });
+  }
+</script>

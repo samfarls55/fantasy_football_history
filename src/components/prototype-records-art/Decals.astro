@@ -1,0 +1,105 @@
+---
+// PROTOTYPE variant A, "Decals": today's book, unchanged in structure. Team logos ride beside every name; a player record's headshot sits on a chalk coin beside its figure.
+import Manager from '../Manager.astro';
+import Names from '../Names.astro';
+import RecordContext from '../RecordContext.astro';
+import RecordWho from '../RecordWho.astro';
+import Section from '../Section.astro';
+import SlotTitles from '../SlotTitles.astro';
+import Face from './Face.astro';
+import { figure, head, playerName, unit, type Art } from './art.ts';
+import type { CardView } from '../../history/records.ts';
+
+interface Props {
+  art: Art;
+  holders: { name: string; current: boolean; fame: number; shame: number }[];
+  sections: { key: string; name: string; records: CardView[] }[];
+  slotRows: any[];
+}
+const { art, holders, sections, slotRows } = Astro.props;
+const total = (row: Props['holders'][number]) => row.fame + row.shame;
+const ranked = holders.toSorted((a, b) => Number(b.current) - Number(a.current) || total(b) - total(a) || b.fame - a.fame);
+const most = Math.max(1, ...ranked.map(total));
+---
+<Section id="record-holders" title="Who owns the record book">
+  <div class="holders decal-holders">
+    <div class="holders-key"><span class="play-unit">records held</span><span class="key-fame" aria-hidden="true">Fame</span><span class="key-shame" aria-hidden="true">Shame</span></div>
+    <ol>
+      {ranked.map((row, index) => (
+        <li class:list={{ former: !row.current }} style={`--i: ${index}`}>
+          <span class="holders-who"><Face art={art} name={row.name} size={30} /><Manager name={row.name} /></span>
+          <span class="holders-track">
+            {row.fame > 0 && <i class="fame" style={`--share: ${(row.fame / most).toFixed(3)}`} />}
+            {row.shame > 0 && <i class="shame" style={`--share: ${(row.shame / most).toFixed(3)}`} />}
+            <span class="holders-count">{total(row)}</span>
+          </span>
+        </li>
+      ))}
+    </ol>
+  </div>
+</Section>
+{sections.map(({ key, name, records }) => {
+  const slots = records.find(record => record.category.key === 'titles-by-slot');
+  return (
+    <Section id={key} title={name}>
+      {slots && <SlotTitles category={slots.category} rows={slotRows} heading="h3" />}
+      <ul class="plays">
+        {records.filter(record => record !== slots).map((view, index) => {
+          const { category, rows, leaders } = view;
+          const placed = leaders.length > 3 ? leaders : [...leaders, ...rows.filter(row => row.rank > 1 && row.rank <= 3)];
+          const bars = placed.slice(0, 3);
+          const largest = Math.max(...bars.map(row => Math.abs(row.value)));
+          const length = (row: typeof rows[number]) => largest ? Math.max(0.04, 1 - Math.abs(leaders[0].value - row.value) / largest) : 1;
+          const shot = head(art, view, leaders[0]);
+          const rest = category.rest ? rows.filter(row => row.rank > 3) : [];
+          return (
+            <li id={category.key} class:list={['play', 'decal', { shame: category.shame }]} style={`--i: ${Math.floor(index / 2)}`}>
+              <h3 class="play-title">{category.name}</h3>
+              <div class="play-figure decal-figure">
+                {shot && <img class="decal-shot" src={shot} alt={playerName(view, leaders[0])!} loading="lazy" />}
+                <span class="play-value">{figure(view, leaders[0])}</span>
+                <details class="play-how"><summary class="play-unit">{unit(view, leaders[0])}</summary><p>{category.rule}</p></details>
+              </div>
+              <ol class="ladder">
+                {bars.map(row => (
+                  <li style={`--bar: ${length(row).toFixed(3)}`}>
+                    <span class="ladder-who decal-who">{row.manager && <Face art={art} name={row.manager} size={24} />}<span>{row.manager ? <Manager name={row.manager} /> : row.name}{category.verb && <> {category.verb} <Names names={row.names ?? [row.name]} /></>}</span></span>
+                    <span class="ladder-value">{figure(view, row)}</span>
+                  </li>
+                ))}
+              </ol>
+              <div class="play-when">
+                {leaders.filter(row => bars.includes(row)).slice(0, 1).map(row => (
+                  <p class="play-context">
+                    {row.opponent && !category.verb && <span>{row.result === 'won' ? 'beat' : row.result === 'lost' ? 'lost to' : 'tied'} <Face art={art} name={row.opponent} size={18} /> <Manager name={row.opponent} /></span>}
+                    <RecordContext class="when" row={row} verb={category.verb} precision={category.displayPrecision} />
+                  </p>
+                ))}
+                {rest.length > 0 && (
+                  <details class="play-next">
+                    <summary>{category.rest}</summary>
+                    <ol>{rest.map(row => <li><span class="next-rank">{row.rank}</span><span class="next-value">{figure(view, row)}</span><span class="next-who"><RecordWho row={row} verb={category.verb} /></span></li>)}</ol>
+                  </details>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </Section>
+  );
+})}
+<style>
+  .decal-holders .holders-who { display: flex; align-items: center; gap: 10px; overflow: visible; }
+  .decal-holders { --cols: minmax(0, 13.5rem) minmax(0, 1fr); }
+  .decal-holders li { min-height: 48px; }
+  .decal-figure { position: relative; align-items: center; }
+  /* The player's headshot on a chalk coin: the headshot's white ground reads as the coin. */
+  .decal-shot {
+    width: 64px; height: 64px; border-radius: 50%; object-fit: cover; object-position: 50% 15%; background: #fff;
+    box-shadow: 0 0 0 3px var(--paint), 0 4px 14px rgba(0, 10, 0, .55);
+  }
+  .shame .decal-shot { box-shadow: 0 0 0 3px var(--flag), 0 4px 14px rgba(0, 10, 0, .55); }
+  .decal-who { display: flex; align-items: center; gap: 8px; }
+  .play-context :global(.proto-face) { margin: 0 2px; vertical-align: -3px; }
+</style>

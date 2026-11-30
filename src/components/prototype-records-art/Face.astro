@@ -1,0 +1,17 @@
+---
+// PROTOTYPE: a manager's team logo as a round coin, or their initials on chalk when they never set one.
+import { face, initials, type Art } from './art.ts';
+interface Props { art: Art; name?: string; size?: number; class?: string }
+const { art, name, size = 28, class: style } = Astro.props;
+const src = face(art, name);
+---
+{name && (src
+  ? <img class:list={['proto-face', style]} src={src} alt="" width={size} height={size} loading="lazy" style={`--size: ${size}px`} />
+  : <span class:list={['proto-face', 'proto-face-none', style]} aria-hidden="true" style={`--size: ${size}px`}>{initials(name)}</span>)}
+<style>
+  .proto-face {
+    flex: none; width: var(--size); height: var(--size); border-radius: 50%; object-fit: cover; vertical-align: middle;
+    box-shadow: 0 0 0 2px var(--paint), 0 2px 6px rgba(0, 10, 0, .5); background: var(--endzone-a);
+  }
+  .proto-face-none { display: inline-grid; place-items: center; font: 900 calc(var(--size) * .42)/1 var(--stencil); color: var(--ink-on-paint); background: var(--chalk); }
+</style>

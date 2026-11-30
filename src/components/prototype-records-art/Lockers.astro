@@ -1,0 +1,95 @@
+---
+// PROTOTYPE variant C, "Locker room": the book turned inside out. Each manager gets a stall under their team logo, holding every record they lead; a player record hangs his headshot beside it.
+// The groups survive as a tag on each record. Most records first; a tie hangs in every stall that shares it.
+import Manager from '../Manager.astro';
+import Section from '../Section.astro';
+import Face from './Face.astro';
+import { figure, head, playerName, unit, type Art } from './art.ts';
+import type { CardView } from '../../history/records.ts';
+
+interface Props {
+  art: Art;
+  holders: { name: string; current: boolean; fame: number; shame: number }[];
+  sections: { key: string; name: string; records: CardView[] }[];
+}
+const { art, holders, sections } = Astro.props;
+type Row = CardView['rows'][number];
+const held = (name: string) => sections.flatMap(section => section.records.flatMap(view => {
+  const row = view.leaders.find(row => row.manager?.toLowerCase() === name.toLowerCase() || (row.shared && row.opponent?.toLowerCase() === name.toLowerCase()));
+  return row ? [{ view, row, group: section.name, tied: view.leaders.length > 1 }] : [];
+})).sort((a, b) => Number(a.view.category.shame ?? false) - Number(b.view.category.shame ?? false));
+const stalls = holders.map(holder => ({ ...holder, records: held(holder.name) })).filter(stall => stall.records.length)
+  .sort((a, b) => b.records.length - a.records.length || b.fame - a.fame);
+const context = (view: CardView, row: Row) => (row.leaderContext ?? row.sample ?? '').split(' · ').slice(view.category.verb ? 1 : 0).join(', ');
+---
+<Section id="locker-room" title="Locker room">
+  <ol class="lockers">
+    {stalls.map((stall, index) => (
+      <li class:list={['stall', { former: !stall.current }]} style={`--i: ${index}`}>
+        <div class="stall-top">
+          <Face art={art} name={stall.name} size={112} class="stall-logo" />
+          <p class="stall-plate"><Manager name={stall.name} /></p>
+          <p class="stall-count"><span>{stall.fame}</span> fame <span class="flagged">{stall.shame}</span> shame</p>
+        </div>
+        <ul class="hooks">
+          {stall.records.map(({ view, row, group, tied }) => {
+            const shot = head(art, view, row);
+            return (
+              <li id={`${view.category.key}-${index}`} class:list={['hook', { shame: view.category.shame }]}>
+                {shot ? <img class="hook-shot" src={shot} alt={playerName(view, row)!} loading="lazy" /> : <span class="hook-pin" aria-hidden="true" />}
+                <span class="hook-text">
+                  <span class="hook-name">{view.category.name}{tied && <i> (tied)</i>}</span>
+                  <span class="hook-sub">{playerName(view, row) ?? (row.opponent && !row.shared ? `vs ${row.opponent}` : '')}{(playerName(view, row) || (row.opponent && !row.shared)) && context(view, row) ? ' · ' : ''}{context(view, row)}</span>
+                </span>
+                <span class="hook-figure">{figure(view, row)}<small>{unit(view, row)}</small></span>
+                <span class="hook-group">{group}</span>
+              </li>
+            );
+          })}
+        </ul>
+      </li>
+    ))}
+  </ol>
+</Section>
+<style>
+  .lockers { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--s-5); align-items: start; }
+  .stall {
+    position: relative; border-radius: 6px 6px 2px 2px; overflow: hidden;
+    background:
+      linear-gradient(180deg, rgba(0, 0, 0, .25), transparent 140px),
+      repeating-linear-gradient(90deg, rgba(248, 248, 243, .05) 0 2px, transparent 2px 14px),
+      var(--endzone-b);
+    box-shadow: inset 0 0 0 3px rgba(248, 248, 243, .14), 0 18px 40px -16px rgba(0, 0, 0, .8);
+    animation: rise 480ms ease-out both; animation-delay: calc(var(--i) * 60ms);
+  }
+  .stall.former { opacity: .82; }
+  .stall-top { display: grid; justify-items: center; padding: var(--s-5) var(--s-4) var(--s-3); text-align: center; }
+  .stall-top :global(.stall-logo) { box-shadow: 0 0 0 4px var(--paint), 0 10px 24px rgba(0, 0, 0, .6); }
+  /* A strip of white tape with the name markered on it. */
+  .stall-plate {
+    margin-top: var(--s-3); padding: 4px 14px 2px; background: var(--paint); color: var(--ink-on-paint); transform: rotate(-1.2deg);
+    font: 900 26px/1 var(--stencil); text-transform: uppercase; letter-spacing: .03em; box-shadow: 0 2px 0 rgba(0, 0, 0, .3);
+  }
+  .stall-plate :global(a) { color: inherit; text-decoration: none; }
+  .stall-count { margin-top: var(--s-2); font: 700 14px/1 var(--text); color: var(--chalk); }
+  .stall-count span { font: 900 20px/1 var(--stencil); color: var(--paint); }
+  .stall-count .flagged { color: var(--flag); margin-left: 6px; }
+  .hooks { list-style: none; padding: 0 var(--s-3) var(--s-3); }
+  .hook {
+    display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 10px; align-items: center;
+    padding: 9px 4px; border-top: 2px dashed var(--chalk-faint);
+  }
+  .hook-shot, .hook-pin { grid-row: 1 / span 2; width: 44px; height: 44px; border-radius: 50%; }
+  .hook-shot { object-fit: cover; object-position: 50% 15%; background: #fff; box-shadow: 0 0 0 2px var(--paint); }
+  .shame .hook-shot { box-shadow: 0 0 0 2px var(--flag); }
+  .hook-pin { justify-self: center; width: 12px; height: 12px; background: var(--chalk-quiet); }
+  .shame .hook-pin { background: var(--flag); clip-path: polygon(0 0, 100% 20%, 80% 100%, 10% 85%); border-radius: 0; width: 16px; height: 14px; }
+  .hook-text { display: grid; min-width: 0; grid-row: 1 / span 2; }
+  .hook-name { font-weight: 800; font-size: 16px; line-height: 1.2; }
+  .hook-name i { font-style: normal; font-weight: 600; color: var(--chalk); }
+  .hook-sub { font-size: 13px; color: var(--chalk); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hook-figure { grid-column: 3; display: grid; justify-items: end; font: 900 28px/0.9 var(--stencil); }
+  .shame .hook-figure { color: var(--flag); }
+  .hook-figure small { font: 600 11px/1.2 var(--text); color: var(--chalk); max-width: 11ch; text-align: right; }
+  .hook-group { grid-column: 3; justify-self: end; font: 800 10px/1 var(--text); text-transform: uppercase; letter-spacing: .08em; color: var(--chalk-quiet); margin-top: 3px; }
+</style>

@@ -8,16 +8,34 @@ import Section from '../../../components/Section.astro';
 import SlotTitles from '../../../components/SlotTitles.astro';
 import { groups, openPage, retiredGroups } from '../../../league-page.ts';
 import { readCategory, readPlaceRecords, readRecordCounts } from '../../../history/records.ts';
+// PROTOTYPE (prototype/records-art): image variants of this page, switched with ?variant=.
+import { readArchive } from '../../../history/store.ts';
+import { readArt } from '../../../components/prototype-records-art/art.ts';
+import Decals from '../../../components/prototype-records-art/Decals.astro';
+import Cards from '../../../components/prototype-records-art/Cards.astro';
+import Lockers from '../../../components/prototype-records-art/Lockers.astro';
+import Switcher from '../../../components/prototype-records-art/Switcher.astro';
+const variants = [{ key: 'O', name: 'Today' }, { key: 'A', name: 'Decals' }, { key: 'B', name: 'Trading cards' }, { key: 'C', name: 'Locker room' }];
+const variant = variants.find(row => row.key === Astro.url.searchParams.get('variant'))?.key ?? 'A';
 
 const { frame, view } = await openPage(Astro, 'records', async storePath => ({
   sections: (await Promise.all(groups.map(async group => ({ ...group,
     records: (await readPlaceRecords(group.places, { storePath }))! })))).filter(group => group.records.length),
   slotRows: (await readCategory('titles-by-slot', { storePath, limit: 1000 }))?.rows ?? [],
   holders: (await readRecordCounts(groups.flatMap(group => group.places), { storePath }))!,
+  art: readArt((await readArchive(storePath))!),
 }));
 ---
 <League title={`Records · ${view?.league}`} failure={frame.failure} league={frame.league} page="records">
-  {view && (
+  {view && variant !== 'O' && (
+    <>
+      {variant !== 'C' && <nav class="book-index" aria-label="Record book"><ol>{view.sections.map(({ key, name }) => <li><a href={`#${key}`}>{name}</a></li>)}</ol></nav>}
+      {variant === 'A' && <Decals art={view.art} holders={view.holders} sections={view.sections} slotRows={view.slotRows} />}
+      {variant === 'B' && <Cards art={view.art} holders={view.holders} sections={view.sections} slotRows={view.slotRows} />}
+      {variant === 'C' && <Lockers art={view.art} holders={view.holders} sections={view.sections} />}
+    </>
+  )}
+  {view && variant === 'O' && (
     <>
       <nav class="book-index" aria-label="Record book">
         <ol>{view.sections.map(({ key, name }) => <li><a href={`#${key}`}>{name}</a></li>)}</ol>
@@ -35,6 +53,7 @@ const { frame, view } = await openPage(Astro, 'records', async storePath => ({
       })}
     </>
   )}
+  <Switcher variants={variants} current={variant} />
 </League>
 
 <script is:inline define:vars={{ retiredGroups }}>

@@ -1,0 +1,126 @@
+---
+// PROTOTYPE variant B, "Trading cards": every record is a card dealt onto the turf. The photo is the player the record is about, or the holder's team logo when it's about a team.
+// Who owns the book becomes a row of team-logo medallions, ringed fame and shame.
+import Manager from '../Manager.astro';
+import RecordContext from '../RecordContext.astro';
+import Section from '../Section.astro';
+import SlotTitles from '../SlotTitles.astro';
+import Face from './Face.astro';
+import { face, figure, head, initials, playerName, unit, type Art } from './art.ts';
+import type { CardView } from '../../history/records.ts';
+
+interface Props {
+  art: Art;
+  holders: { name: string; current: boolean; fame: number; shame: number }[];
+  sections: { key: string; name: string; records: CardView[] }[];
+  slotRows: any[];
+}
+const { art, holders, sections, slotRows } = Astro.props;
+const total = (row: Props['holders'][number]) => row.fame + row.shame;
+const ranked = holders.filter(total).toSorted((a, b) => total(b) - total(a) || b.fame - a.fame);
+---
+<Section id="record-holders" title="Who owns the record book">
+  <ol class="medals">
+    {ranked.map((row, index) => (
+      <li style={`--i: ${index}; --fame: ${(row.fame / total(row) * 360).toFixed(1)}deg`}>
+        <span class="medal-ring"><Face art={art} name={row.name} size={index < 3 ? 96 : 72} /></span>
+        <span class="medal-count">{total(row)}</span>
+        <span class="medal-who"><Manager name={row.name} /></span>
+        <span class="medal-split">{row.fame} · <em>{row.shame}</em></span>
+      </li>
+    ))}
+  </ol>
+</Section>
+{sections.map(({ key, name, records }) => {
+  const slots = records.find(record => record.category.key === 'titles-by-slot');
+  return (
+    <Section id={key} title={name}>
+      {slots && <SlotTitles category={slots.category} rows={slotRows} heading="h3" />}
+      <ul class="deck">
+        {records.filter(record => record !== slots).map((view, index) => {
+          const { category, leaders, rows } = view;
+          const top = leaders[0];
+          const shot = head(art, view, top);
+          const logo = face(art, top.manager);
+          const runners = rows.filter(row => !leaders.includes(row)).slice(0, 3);
+          return (
+            <li id={category.key} class:list={['tc', { shame: category.shame }]} style={`--i: ${index}; --tilt: ${(index % 3 - 1) * 0.6}deg`}>
+              <div class:list={['tc-photo', { logo: !shot }]}>
+                {shot ? <img src={shot} alt={playerName(view, top)!} loading="lazy" />
+                  : logo ? <img src={logo} alt="" loading="lazy" />
+                  : <span class="tc-none">{initials(top.manager ?? top.name)}</span>}
+                {shot && top.manager && <span class="tc-badge"><Face art={art} name={top.manager} size={44} /></span>}
+                {leaders.length > 1 && <span class="tc-tied">{leaders.length}-way tie</span>}
+              </div>
+              <h3 class="tc-name">{category.name}</h3>
+              <div class="tc-body">
+                <p class="tc-figure"><span>{figure(view, top)}</span> {unit(view, top)}</p>
+                <p class="tc-who">
+                  {top.manager ? <Manager name={top.manager} /> : top.name}
+                  {category.verb && <> {category.verb} {playerName(view, top)}</>}
+                  {top.opponent && !category.verb && <> {top.result === 'won' ? 'beat' : top.result === 'lost' ? 'lost to' : 'tied'} <Manager name={top.opponent} /></>}
+                </p>
+                <p class="tc-when"><RecordContext class="when" row={top} verb={category.verb} precision={category.displayPrecision} /></p>
+              </div>
+              {runners.length > 0 && (
+                <ol class="tc-runners">
+                  {runners.map(row => (
+                    <li title={row.manager ?? row.name}>
+                      {row.manager ? <Face art={art} name={row.manager} size={26} /> : <span class="tc-slot">{row.name}</span>}
+                      <span>{figure(view, row)}</span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </Section>
+  );
+})}
+<style>
+  .medals { list-style: none; display: flex; flex-wrap: wrap; gap: var(--s-5) var(--s-4); align-items: end; }
+  .medals > li { display: grid; justify-items: center; gap: 2px; width: 108px; text-align: center; animation: rise 420ms ease-out both; animation-delay: calc(var(--i) * 40ms); }
+  .medal-ring { padding: 5px; border-radius: 50%; background: conic-gradient(var(--paint) 0 var(--fame), var(--flag) var(--fame) 360deg); }
+  .medal-ring :global(.proto-face) { box-shadow: none; display: block; }
+  .medal-count { margin-top: -18px; position: relative; min-width: 34px; padding: 3px 6px 1px; background: var(--endzone-b); border: 2px solid var(--paint); border-radius: 4px; font: 900 22px/1 var(--stencil); }
+  .medal-who { font-weight: 800; font-size: 15px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .medal-split { font-size: 13px; color: var(--chalk); }
+  .medal-split em { font-style: normal; color: var(--flag); }
+
+  .deck { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: var(--s-5); }
+  .tc {
+    --edge: var(--paint);
+    position: relative; display: flex; flex-direction: column; padding: 8px; border-radius: 10px; color: var(--ink-on-paint);
+    background: var(--edge); box-shadow: 0 2px 0 rgba(0, 0, 0, .25), 0 14px 30px -10px rgba(0, 12, 2, .7);
+    transform: rotate(var(--tilt)); transition: transform 220ms cubic-bezier(.3, .7, .2, 1);
+    animation: deal 520ms cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i) * 50ms + 100ms);
+  }
+  .tc:hover { transform: rotate(0deg) translateY(-6px); }
+  .tc.shame { --edge: var(--flag); }
+  @keyframes deal { from { opacity: 0; transform: translateY(24px) rotate(calc(var(--tilt) * 6)); } }
+  .tc-photo { position: relative; aspect-ratio: 4 / 3; border-radius: 5px 5px 0 0; overflow: hidden; background: #fff; }
+  .tc-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; display: block; }
+  .tc-photo.logo { background: var(--endzone-a); }
+  .tc-photo.logo img { filter: saturate(1.1); }
+  .tc-none { display: grid; place-items: center; height: 100%; font: 900 64px/1 var(--stencil); color: var(--chalk-quiet); background: var(--endzone-a); }
+  .tc-badge { position: absolute; left: 8px; bottom: 8px; }
+  .tc-badge :global(.proto-face) { box-shadow: 0 0 0 3px var(--edge), 0 2px 8px rgba(0, 0, 0, .4); }
+  .tc-tied { position: absolute; top: 8px; right: 8px; padding: 2px 8px; background: var(--ink-on-paint); color: var(--paint); font: 800 12px/1.4 var(--text); text-transform: uppercase; border-radius: 3px; }
+  .tc-name {
+    margin: 0 -8px; padding: 7px 12px 5px; background: var(--endzone-b); color: var(--paint);
+    font: 900 21px/1 var(--stencil); text-transform: uppercase; letter-spacing: .02em;
+  }
+  .shame .tc-name { background: var(--ink-on-flag); color: var(--flag); }
+  .tc-body { padding: 10px 6px 6px; flex: 1; }
+  .tc-figure { font: 700 14px/1.1 var(--text); }
+  .tc-figure span { font: 900 46px/0.9 var(--stencil); margin-right: 2px; }
+  .tc-who { margin-top: 6px; font-weight: 800; font-size: 16px; line-height: 1.25; }
+  .tc-who :global(a) { color: var(--ink-on-paint); }
+  .tc-when { font-size: 14px; color: color-mix(in srgb, var(--ink-on-paint) 75%, transparent); }
+  .tc-runners { list-style: none; display: flex; gap: 12px; padding: 8px 6px 2px; border-top: 2px dashed color-mix(in srgb, var(--ink-on-paint) 30%, transparent); font: 800 13px/1 var(--text); }
+  .tc-runners li { display: flex; align-items: center; gap: 5px; }
+  .tc-runners :global(.proto-face) { box-shadow: 0 0 0 1.5px var(--ink-on-paint); }
+  .tc-slot { font-size: 12px; }
+</style>
