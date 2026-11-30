@@ -50,13 +50,31 @@ export const beltCandidates: CategoryDefinition['candidates'] = (archive, select
       href: `/managers/${personId}/`, historyLabel: 'Open career' };
   });
 
-/** Every reign, oldest first, and how many weeks of each season they run over. */
+/**
+ * Every reign, oldest first, and each season's weeks with the reigns that run over them.
+ * A span runs from the week its reign was taken, or week 1 of a season it was carried into, up to the week the next one was taken.
+ * A reign passed on as its season opened and lost in week 1 held the belt into that week only: it gets the first half of week 1, and the reign that took it the rest.
+ */
 export async function readBelt(options: { storePath?: string } = {}) {
   const archive = await readArchive(options.storePath);
   if (!archive) return null;
   const reigns = beltReigns(archive).map(({ personId, from, defenses }) => ({ person: archive.people.find(person => person.id === personId) ?? null, from, defenses: defenses.length }));
-  const seasons = archive.seasons.toReversed().filter(season => reigns.length && season.year >= reigns[0].from.year)
-    .map(season => ({ year: season.year, weeks: season.completedWeeks.at(-1) ?? 1 }));
+  const lostAtOnce = (index: number) => {
+    const from = reigns[index]?.from;
+    const next = reigns[index + 1]?.from;
+    return from?.week === null && next?.year === from.year && next.week === 1;
+  };
+  const seasons = archive.seasons.toReversed().filter(season => reigns.length && season.year >= reigns[0].from.year).map(season => {
+    const weeks = season.completedWeeks.at(-1) ?? 1;
+    const spans = reigns.flatMap((reign, index) => {
+      const next = reigns[index + 1]?.from;
+      if (reign.from.year > season.year || next && (next.year < season.year || next.year === season.year && (next.week ?? 1) === 1 && !lostAtOnce(index))) return [];
+      const start = reign.from.year === season.year ? (reign.from.week ?? 1) + (lostAtOnce(index - 1) ? 0.5 : 0) : 1;
+      const end = next?.year === season.year ? next.week! + (lostAtOnce(index) ? 0.5 : 0) : weeks + 1;
+      return [{ ...reign, start, end }];
+    });
+    return { year: season.year, weeks, spans };
+  });
   return { reigns, seasons };
 }
 

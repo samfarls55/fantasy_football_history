@@ -42,6 +42,21 @@ test('published belt passes from a holder who left to the latest champion still 
   assert.deepEqual(await reigns(...played, { owners, live: true, weeks: [] }), [['M1', '2021', 2, 1], ['M2', '2023', null, 0]]);
 });
 
+test('published belt draws every reign, giving one passed on as its season opened and lost in week 1 the first half of that week', async () => {
+  const played = [
+    titled([[[1, 2, 90, 100]], [[1, 2, 100, 90]]], 1, 2),
+    titled([[[1, 3, 100, 90]], [[2, 4, 100, 90]]], 2, 4),
+  ];
+  // Manager 1 leaves, so the belt passes to manager 2, who loses it to manager 4 in week 1.
+  const spans = await published([...played, { owners: [5, 2, 3, 4], live: true, weeks: [[[2, 4, 90, 100]], [[4, 3, 100, 90]]] }], async storePath =>
+    (await readBelt({ storePath }))!.seasons.map(({ year, spans }) => [year, spans.map(({ person, start, end }) => [person!.name, start, end])]));
+  assert.deepEqual(spans, [
+    ['2021', [['M1', 2, 3]]],
+    ['2022', [['M1', 1, 3]]],
+    ['2023', [['M2', 1, 1.5], ['M4', 1.5, 3]]],
+  ]);
+});
+
 test('published belt is vacant when no champion is left, until the next title', async () => {
   // No champion plays in 2022 and its final isn't played, so 2023 opens vacant too, and wins take nothing.
   const played: Year[] = [titled([[], [[1, 2, 100, 90]]], 1, 2), { owners: [5, 2, 3, 4], weeks: [[[1, 2, 100, 90]]] }];
