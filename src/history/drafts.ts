@@ -1,7 +1,7 @@
 import { playerContributionHref, recordedStarts } from './contributions.ts';
 import { Exact, exactSum } from './decimal.ts';
 import { plural } from './wording.ts';
-import { rosterPerson } from './rosters.ts';
+import { owned, rosterPerson } from './rosters.ts';
 import type { ManagerStat } from './manager-stats.ts';
 import type { Archive, Season } from './types.ts';
 import type { CategoryDefinition, RecordCandidate, RecordSelection } from './records.ts';
@@ -39,7 +39,7 @@ export function pickCandidates(key: 'best-steal' | 'worst-bust'): CategoryDefini
 export function slotCandidates(archive: Archive, selection: RecordSelection): RecordCandidate[] {
   const titles = archive.seasons.filter(season => season.complete && (!selection.season || season.year === selection.season)).flatMap(season => {
     const draft = resultsDraft(archive, season);
-    const champion = season.teams.find(team => team.personId === season.championId);
+    const champion = season.teams.filter(owned).find(team => team.personId === season.championId);
     if (!draft || !champion) return [];
     const slots = draft.picks.filter(pick => pick.rosterId === champion.rosterId).map(pick => pick.source.draft_slot!);
     const picks = (slot: number) => slots.filter(other => other === slot).length;

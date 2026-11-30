@@ -2,13 +2,14 @@ import { Exact } from './decimal.ts';
 import { legResult, opponentOf } from './performances.ts';
 import { completedContests, inScope } from './scope.ts';
 import { readArchive } from './store.ts';
+import { personName } from './rosters.ts';
 import type { Archive, Contest } from './types.ts';
 import type { CategoryDefinition, RecordCandidate, RecordSelection } from './records.ts';
 
-export function identity(archive: Archive, personId: string, year: string) {
-  const person = archive.people.find(person => person.id === personId)!;
+/** Who holds a record, as its card names them. No owner can't hold one: ranking leaves it out. */
+export function identity(archive: Archive, personId: string | null, year: string) {
   const team = archive.seasons.find(season => season.year === year)!.teams.find(team => team.personId === personId)!;
-  return { personId, name: person.name, avatar: team.avatar };
+  return { personId, name: personName(archive, personId), avatar: team.avatar };
 }
 
 /** Performances are completed weekly legs, including legs of an unresolved contest. */
@@ -26,7 +27,7 @@ export const scoreCandidates: CategoryDefinition['candidates'] = (archive, selec
 export const marginCandidates: CategoryDefinition['candidates'] = (archive, selection) =>
   completedContests(archive, selection).filter(game => !selection.season || game.year === selection.season).map(game => {
     // The record belongs to the winner, so they lead whichever side the contest stored first; a tie keeps the stored order and says so.
-    const [side, opponent] = game.winnerId === game.sides[1].personId ? [game.sides[1], game.sides[0]] : game.sides;
+    const [side, opponent] = !game.tie && game.winnerId === game.sides[1].personId ? [game.sides[1], game.sides[0]] : game.sides;
     const scope = selection.scope ?? 'regular';
     const owner = identity(archive, side.personId, game.year);
     const other = identity(archive, opponent.personId, game.year);
@@ -36,7 +37,7 @@ export const marginCandidates: CategoryDefinition['candidates'] = (archive, sele
       leaderContext: `Week ${Math.max(...game.weeks)} · ${game.year}`,
       href: `/seasons/${game.year}/matchups/${game.id}/?scope=${scope}&week=${Math.max(...game.weeks)}`,
       detail: `${side.teamName} vs ${opponent.teamName}`, historyLabel: 'Open matchup',
-      secondary: [{ name: other.name, href: `/managers/${opponent.personId}/seasons/${game.year}/?scope=${scope}` }],
+      secondary: opponent.personId ? [{ name: other.name, href: `/managers/${opponent.personId}/seasons/${game.year}/?scope=${scope}` }] : undefined,
     } satisfies RecordCandidate;
   });
 
@@ -99,7 +100,7 @@ export async function readStreakHistory(personId: string, selection: RecordSelec
     const side = game.sides.find(side => side.personId === personId)!;
     const opponent = game.sides.find(side => side.personId !== personId)!;
     return { id: game.id, year: game.year, weeks: game.weeks, points: side.points, opponentPoints: opponent.points,
-      opponentName: archive.people.find(person => person.id === opponent.personId)!.name,
+      opponentName: personName(archive, opponent.personId),
       result: selection.streak === 'winning' ? 'W' : 'L',
       href: `/seasons/${game.year}/matchups/${game.id}/?scope=${selection.scope ?? 'regular'}&week=${Math.max(...game.weeks)}&team=${side.rosterId}`,
     };

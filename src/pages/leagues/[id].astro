@@ -12,6 +12,7 @@ import { readManagers } from '../../history/managers.ts';
 import { readManagerName } from '../../history/manager-names.ts';
 import { managerStats } from '../../history/manager-stats.ts';
 import { recordCategories } from '../../history/records.ts';
+import { owned } from '../../history/rosters.ts';
 
 // Links shared while a manager was a highlight on this page name them in ?manager=, with any open head-to-head in ?vs=.
 const markParam = Astro.url.searchParams.get('manager');
@@ -24,7 +25,8 @@ const { frame, view } = await openPage(Astro, 'rafters', async storePath => {
   const named = markParam ? (await readManagerName(markParam, { storePath }))! : null;
   const plates = seasons.toReversed().map(season => ({
     year: season.year, complete: season.complete,
-    champions: season.teams.filter(team => team.finish === 1).map(team => nameOf.get(team.personId) ?? team.name),
+    // A title No owner won hangs no name: it is nobody's.
+    champions: season.teams.filter(owned).filter(team => team.finish === 1).map(team => nameOf.get(team.personId) ?? team.name),
   }));
   const standings = managers.map(({ name, current, facts }) => ({ name, current, titles: facts.championships, ...facts }));
   return { plates, standings, belt: (await readBelt({ storePath }))!,

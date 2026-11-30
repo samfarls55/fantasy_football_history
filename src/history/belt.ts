@@ -23,7 +23,8 @@ function beltReigns(archive: Archive): Reign[] {
       if (held && !plays(held)) take(champions.findLast(plays) ?? null);
       for (const game of completedContests(archive, { scope: 'combined', seasonId: season.id }).sort((a, b) => lastWeek(a) - lastWeek(b) || a.id.localeCompare(b.id))) {
         const { personId, defenses } = reigns.at(-1)!;
-        if (!game.sides.some(side => side.personId === personId)) continue;
+        // A vacant belt waits for a title: no game takes it, No owner's included.
+        if (!personId || !game.sides.some(side => side.personId === personId)) continue;
         if (game.tie || game.winnerId === personId) defenses.push(game);
         else take(game.winnerId, game);
       }

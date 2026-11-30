@@ -1,3 +1,4 @@
+import { owned } from './rosters.ts';
 import type { Archive } from './types.ts';
 
 export interface OwnershipEvent {
@@ -12,7 +13,7 @@ export interface OwnershipSpell {
   addWeek: number; departureWeek: number | null; pickupCandidate: boolean;
 }
 
-/** Recorded event order resolves ownership changes; it makes no claim about NFL kickoff/lineup-lock times. */
+/** Recorded event order resolves ownership changes; it makes no claim about NFL kickoff/lineup-lock times. A roster nobody owned makes no spell or move: they would be nobody's. */
 export function resolveOwnership(archive: Archive): { events: OwnershipEvent[]; spells: OwnershipSpell[]; departures: OwnershipDeparture[] } {
   const events: OwnershipEvent[] = [], spells: OwnershipSpell[] = [], departures: OwnershipDeparture[] = [];
   for (const season of archive.seasons) {
@@ -20,6 +21,7 @@ export function resolveOwnership(archive: Archive): { events: OwnershipEvent[]; 
     const teamFor = (rosterId: string) => season.teams.find(team => team.rosterId === rosterId)!;
     const open = (playerId: string, rosterId: string, origin: OwnershipSpell['origin'], arrival: OwnershipEvent | null) => {
       const team = teamFor(rosterId);
+      if (!owned(team)) return;
       const spell = { id: arrival?.id ?? `${season.id}:${origin}:${playerId}:${rosterId}`, seasonId: season.id, year: season.year, playerId, rosterId, personId: team.personId, franchiseId: team.franchiseId,
         origin, arrival, departure: null, addWeek: arrival?.week ?? 0, departureWeek: null, pickupCandidate: arrival ? ['waiver', 'free_agent'].includes(arrival.kind) : false };
       spells.push(spell); active.set(playerId, spell);
@@ -33,12 +35,15 @@ export function resolveOwnership(archive: Archive): { events: OwnershipEvent[]; 
       if (!active.has(row.playerId) && performance.week < (firstMoves.get(row.playerId) ?? Infinity)) open(row.playerId, performance.rosterId, 'observed', null);
     }
     for (const transaction of transactions) {
-      const event = (playerId: string, rosterId: string, direction: OwnershipEvent['direction']): OwnershipEvent => {
+      const event = (playerId: string, rosterId: string, direction: OwnershipEvent['direction']): OwnershipEvent | null => {
         const team = teamFor(rosterId);
+        if (!owned(team)) return null;
         return { id: `${season.id}:${transaction.id}:${playerId}:${rosterId}`, transactionId: transaction.id, seasonId: season.id, year: season.year, week: transaction.week, playerId, rosterId, personId: team.personId, franchiseId: team.franchiseId, direction, kind: transaction.type, recordedAt: transaction.completedAt! };
       };
       const close = (playerId: string, rosterId: string) => {
-        const departure: OwnershipDeparture = { ...event(playerId, rosterId, 'departure'), direction: 'departure', dropCandidate: transaction.type !== 'trade' && transaction.drops[playerId] === rosterId };
+        const base = event(playerId, rosterId, 'departure');
+        if (!base) return;
+        const departure: OwnershipDeparture = { ...base, direction: 'departure', dropCandidate: transaction.type !== 'trade' && transaction.drops[playerId] === rosterId };
         events.push(departure); departures.push(departure);
         const spell = active.get(playerId);
         if (spell?.rosterId === rosterId) { spell.departure = departure; spell.departureWeek = transaction.week; active.delete(playerId); }
@@ -47,7 +52,8 @@ export function resolveOwnership(archive: Archive): { events: OwnershipEvent[]; 
       for (const [playerId, rosterId] of Object.entries(transaction.adds)) {
         const existing = active.get(playerId);
         if (existing) close(playerId, existing.rosterId);
-        const arrival = event(playerId, rosterId, 'arrival'); events.push(arrival); open(playerId, rosterId, 'transaction', arrival);
+        const arrival = event(playerId, rosterId, 'arrival');
+        if (arrival) { events.push(arrival); open(playerId, rosterId, 'transaction', arrival); }
       }
     }
   }

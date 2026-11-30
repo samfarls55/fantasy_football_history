@@ -3,8 +3,9 @@ export type Scope = 'regular' | 'playoffs' | 'combined' | 'consolation' | 'place
 export type Competition = Exclude<Scope, 'combined'>;
 export interface Person { id: string; accountId: string; name: string; avatar: string | null; current: boolean }
 export interface Franchise { id: string; name: string; rosterId: string }
+/** A null person ID is a roster nobody owned that season, named No owner. Its games count for its opponents; it is no manager. */
 export interface SeasonTeam {
-  id: string; rosterId: string; franchiseId: string; personId: string; name: string;
+  id: string; rosterId: string; franchiseId: string; personId: string | null; name: string;
   nameSource: 'historical-roster' | 'account-fallback'; avatar: string | null;
   standing: number | null; finish: number | null; playoffSeed: number | null;
 }
@@ -20,17 +21,18 @@ export interface Player { id: string; name: string; position: string | null; col
 export interface LineupPlayer { playerId: string; slot: string | null; points: number | null }
 export interface Performance {
   id: string; contestId: string; seasonId: string; year: string; week: number;
-  personId: string; franchiseId: string; rosterId: string; teamName: string;
+  personId: string | null; franchiseId: string; rosterId: string; teamName: string;
   competition: Competition; points: number; sourcePoints: number; overridePoints: number | null;
   starters: LineupPlayer[]; bench: LineupPlayer[];
   weeklyMatchupId: string;
   /** Only provider-supported historical precision. Year/week labels are not fabricated dates. */
   playedAt: string | null;
 }
-export interface ContestSide { personId: string; franchiseId: string; rosterId: string; teamName: string; points: number }
+export interface ContestSide { personId: string | null; franchiseId: string; rosterId: string; teamName: string; points: number }
 export interface Contest {
   id: string; seasonId: string; year: string; competition: Competition;
   weeks: number[]; sides: [ContestSide, ContestSide]; performanceIds: string[];
+  /** Null for a tie, an unfinished contest, or a win by No owner. */
   winnerId: string | null; tie: boolean; championship: boolean; round: number | null;
   /** Only finalized contests enter W-L-T; completed legs may exist before this is true. */
   complete: boolean; bracketId: string | null;

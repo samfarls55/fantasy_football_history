@@ -1,6 +1,7 @@
 import { readArchive } from './store.ts';
 import { inScope } from './scope.ts';
 import { careerFacts } from './metrics.ts';
+import { personName } from './rosters.ts';
 export { careerFacts } from './metrics.ts';
 export type { CareerFacts } from './metrics.ts';
 import type { Archive, Person, Scope, Season, SeasonTeam } from './types.ts';
@@ -81,9 +82,9 @@ export async function readManagerSeason(personId: string, year: string, options:
   const games = archive.contests.filter(game => game.seasonId === season.id && inScope(game.competition, options.scope ?? 'regular') && game.sides.some(side => side.personId === personId) && game.performanceIds.length).map(game => {
     const side = game.sides.find(side => side.personId === personId)!;
     const opponent = game.sides.find(side => side.personId !== personId)!;
-    const opponentTeam = season.teams.find(team => team.personId === opponent.personId)!;
+    const opponentTeam = season.teams.find(team => team.rosterId === opponent.rosterId)!;
     const completedWeek = Math.max(...archive.performances.filter(row => row.contestId === game.id).map(row => row.week));
-    return { ...game, side, opponent: { ...opponent, name: archive.people.find(person => person.id === opponent.personId)!.name, avatar: opponentTeam.avatar }, completedWeek,
+    return { ...game, side, opponent: { ...opponent, name: personName(archive, opponent.personId), avatar: opponentTeam.avatar }, completedWeek,
       result: !game.complete ? '—' : game.tie ? 'T' : game.winnerId === personId ? 'W' : 'L',
       href: `/seasons/${year}/matchups/${game.id}/?scope=${options.scope ?? 'regular'}&week=${completedWeek}` };
   });

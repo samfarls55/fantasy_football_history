@@ -1,5 +1,6 @@
 import { readArchive } from './store.ts';
 import { careerFacts, extendTenure, readManagerSeason, recordedRange, type HistorySelection, type TimelineEvent, type Tenure, type ManagerGameSort } from './managers.ts';
+import { owned } from './rosters.ts';
 import type { Archive, Franchise, Person, Season, SeasonTeam } from './types.ts';
 
 type TeamSeason = { season: Season; team: SeasonTeam };
@@ -27,9 +28,11 @@ function ownershipTenures(archive: Archive, entries: TeamSeason[]): OwnershipTen
   return tenures;
 }
 
+/** A franchise's seasons that a manager owned; one nobody ever owned has no profile. */
 function profile(archive: Archive, franchise: Franchise, options: HistorySelection) {
-  const entries = archive.seasons.flatMap(season => season.teams.filter(team => team.franchiseId === franchise.id).map(team => ({ season, team }))).sort((a, b) => a.season.year.localeCompare(b.season.year));
-  const latest = entries.at(-1)!;
+  const entries = archive.seasons.flatMap(season => season.teams.filter(team => team.franchiseId === franchise.id).filter(owned).map(team => ({ season, team }))).sort((a, b) => a.season.year.localeCompare(b.season.year));
+  const latest = entries.at(-1);
+  if (!latest) return null;
   const owner = archive.people.find(person => person.id === latest.team.personId)!;
   const tenures = ownershipTenures(archive, entries);
   const seasons = entries.filter(({ season }) => !options.season || season.year === options.season).reverse().map(({ season, team }) => ({ ...team, year: season.year, complete: season.complete, owner: archive.people.find(person => person.id === team.personId)!, facts: careerFacts(archive, { franchiseId: franchise.id }, { ...options, season: season.year }), championship: season.championId === team.personId, runnerUp: season.runnerUpId === team.personId, playoffAppearance: season.playoffPersonIds.includes(team.personId) }));
@@ -48,7 +51,7 @@ export type FranchiseSort = typeof franchiseSorts[number];
 export async function readFranchises(options: HistorySelection & { sort?: FranchiseSort } = {}) {
   const archive = await readArchive(options.storePath);
   if (!archive) return null;
-  const rows = archive.franchises.map(franchise => profile(archive, franchise, options));
+  const rows = archive.franchises.flatMap(franchise => profile(archive, franchise, options) ?? []);
   return rows.sort((a, b) => (options.sort === 'owner' ? a.owner.name.localeCompare(b.owner.name) : options.sort === 'seasons' ? b.years.length - a.years.length : options.sort === 'record' ? b.facts.wins - a.facts.wins : options.sort === 'titles' ? b.facts.championships - a.facts.championships : 0) || a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
 }
 
@@ -62,8 +65,8 @@ export async function readFranchiseSeason(franchiseId: string, year: string, opt
   const archive = await readArchive(options.storePath);
   const franchise = archive?.franchises.find(franchise => franchise.id === franchiseId);
   const team = archive?.seasons.find(season => season.year === year)?.teams.find(team => team.franchiseId === franchiseId);
-  if (!archive || !franchise || !team) return null;
+  if (!archive || !franchise || !team || !owned(team)) return null;
   const ownerSeason = await readManagerSeason(team.personId, year, options);
   if (!ownerSeason) return null;
-  return { ...profile(archive, franchise, { ...options, season: year }), year, team, seasonOwner: archive.people.find(person => person.id === team.personId)!, games: ownerSeason.games, sort: ownerSeason.sort };
+  return { ...profile(archive, franchise, { ...options, season: year })!, year, team, seasonOwner: archive.people.find(person => person.id === team.personId)!, games: ownerSeason.games, sort: ownerSeason.sort };
 }

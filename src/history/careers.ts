@@ -33,8 +33,9 @@ export const bridesmaidCandidates: CategoryDefinition['candidates'] = (archive, 
 
 /** Elo, a week at a time, so every game of a week is judged by the ratings from before it. */
 const powerRatings: ManagerStat['values'] = archive => {
-  const ratings = new Map<string, number>();
-  const rating = (personId: string) => ratings.get(personId) ?? 1500;
+  // No owner is rated too, as the opponent its games give everyone else; it isn't ranked.
+  const ratings = new Map<string | null, number>();
+  const rating = (personId: string | null) => ratings.get(personId) ?? 1500;
   const games = completedContests(archive).sort((a, b) => a.year.localeCompare(b.year) || a.weeks[0] - b.weeks[0]);
   for (const week of Map.groupBy(games, game => `${game.year}/${game.weeks[0]}`).values()) {
     const changes = week.flatMap(({ sides: [a, b], winnerId, tie }) => {

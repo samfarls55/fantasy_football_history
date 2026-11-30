@@ -7,9 +7,12 @@ import type { ManagerStat } from './manager-stats.ts';
 import type { RecordCandidate, RecordSelection } from './records.ts';
 import type { Archive, Transaction } from './types.ts';
 
-/** Each move with the people who held the rosters it adds a player to that season. */
+/** Each move with the people who held the rosters it adds a player to that season. No owner's moves are nobody's. */
 function adds(archive: Archive, moves: Transaction[]) {
-  return moves.flatMap(move => [...new Set(Object.values(move.adds))].map(rosterId => ({ move, personId: rosterPerson(archive, move.seasonId, rosterId)! })));
+  return moves.flatMap(move => [...new Set(Object.values(move.adds))].flatMap(rosterId => {
+    const personId = rosterPerson(archive, move.seasonId, rosterId)!;
+    return personId ? [{ move, personId }] : [];
+  }));
 }
 const pickups = (archive: Archive) => adds(archive, archive.transactions.filter(move => move.status === 'complete' && (move.type === 'waiver' || move.type === 'free_agent')));
 

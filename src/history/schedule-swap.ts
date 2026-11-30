@@ -2,6 +2,7 @@ import { readSeason } from './read.ts';
 import { completedContests } from './scope.ts';
 import { readArchive } from './store.ts';
 import { winLoss } from './wording.ts';
+import { owned } from './rosters.ts';
 import type { Archive } from './types.ts';
 
 /** The completed seasons with regular-season games to swap, the newest first. */
@@ -17,7 +18,8 @@ export async function readScheduleSwap(options: { storePath?: string; season?: s
   if (!archive || !season) return null;
   const games = completedContests(archive, { seasonId: season.id });
   const scores = new Map(games.flatMap(game => game.sides.map(side => [`${game.weeks[0]}/${side.rosterId}`, side.points] as const)));
-  const teams = (await readSeason(season.year, options))!.rows;
+  // No owner is no manager to swap with, but its games stay on everyone's schedule.
+  const teams = (await readSeason(season.year, options))!.rows.filter(owned);
   /** Weeks either manager had a bye hold no game. */
   const swap = (rosterId: string, schedule: string) => {
     let wins = 0, losses = 0, ties = 0;

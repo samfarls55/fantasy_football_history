@@ -4,7 +4,7 @@ import { sumPoints } from './decimal.ts';
 import { importOwnershipInputs } from './ownership-import.ts';
 import { ownerArtwork } from './artwork.ts';
 import { playerBackground } from './players.ts';
-import { startingSlots } from './rosters.ts';
+import { noOwner, startingSlots } from './rosters.ts';
 
 type ObjectValue = Record<string, unknown>;
 function object(value: unknown, path: string): ObjectValue {
@@ -148,17 +148,19 @@ export async function refresh(options: RefreshOptions = {}): Promise<RefreshResu
     const teams: SeasonTeam[] = rosters.map((value, index) => {
       const roster = object(value, `${path}/rosters ${index}`);
       const rosterId = sourceId(roster.roster_id, `${path}/rosters roster_id`);
-      const accountId = string(roster.owner_id, `${path}/rosters owner_id`);
-      const user = users.find(user => user.accountId === accountId);
-      if (!user) throw new Error(`${path}/rosters: no identity for account ${accountId}`);
-      const personId = `person-${accountId}`;
+      // A roster nobody owned that season still played its games. It is no person: its person ID is null.
+      const accountId = roster.owner_id == null ? null : string(roster.owner_id, `${path}/rosters owner_id`);
+      const user = accountId === null ? null : users.find(user => user.accountId === accountId);
+      if (user === undefined) throw new Error(`${path}/rosters: no identity for account ${accountId}`);
+      const personId = user ? `person-${user.accountId}` : null;
       const franchiseId = `franchise-${rosterId}`;
-      const avatar = user.avatar;
-      if (!archive.people.some(person => person.id === personId)) archive.people.push({ id: personId, ...user, avatar, current: archive.seasons.length === 0 });
+      const avatar = user?.avatar ?? null;
+      if (user && !archive.people.some(person => person.id === personId)) archive.people.push({ id: `person-${user.accountId}`, ...user, avatar, current: archive.seasons.length === 0 });
       const metadata = roster.metadata == null ? null : object(roster.metadata, `${path}/rosters metadata`);
       const historicalName = typeof metadata?.team_name === 'string' && metadata.team_name.trim() ? metadata.team_name : null;
-      if (!archive.franchises.some(franchise => franchise.id === franchiseId)) archive.franchises.push({ id: franchiseId, rosterId, name: historicalName ?? user.name });
-      return { id: `${id}-${rosterId}`, rosterId, personId, franchiseId, name: historicalName ?? user.name, nameSource: historicalName ? 'historical-roster' : 'account-fallback', avatar, standing: null, finish: null, playoffSeed: null };
+      const name = historicalName ?? user?.name ?? noOwner;
+      if (!archive.franchises.some(franchise => franchise.id === franchiseId)) archive.franchises.push({ id: franchiseId, rosterId, name });
+      return { id: `${id}-${rosterId}`, rosterId, personId, franchiseId, name, nameSource: historicalName ? 'historical-roster' : 'account-fallback', avatar, standing: null, finish: null, playoffSeed: null };
     });
     if (new Set(teams.map(team => team.rosterId)).size !== teams.length) throw new Error(`${path}/rosters: duplicate roster ID`);
     const season: Season = { id, year, name: string(league.name, `${path} name`), previousLeagueId, complete, completedWeeks, regularWeeks: completedWeeks.filter(week => week < playoffStart), teams, scoring, settings, rosterPositions, championId: null, runnerUpId: null, playoffPersonIds: [], bracket: [] };
@@ -249,10 +251,10 @@ export async function refresh(options: RefreshOptions = {}): Promise<RefreshResu
         entry.fromA ? null : entry.rosterA,
         entry.fromB ? null : entry.rosterB,
       ]).filter((rosterId): rosterId is string => rosterId !== null);
-      season.playoffPersonIds = [...new Set(qualifiers.map(rosterId => {
+      season.playoffPersonIds = [...new Set(qualifiers.flatMap(rosterId => {
         const team = teams.find(team => team.rosterId === rosterId);
         if (!team) throw new Error(`${path}: unknown qualifying roster ${rosterId}`);
-        return team.personId;
+        return team.personId ?? [];
       }))];
     }
     const title = season.bracket.find(entry => entry.championship);

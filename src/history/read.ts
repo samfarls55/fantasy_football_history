@@ -3,6 +3,7 @@ import type { Archive, Season, SeasonTeam, Scope } from './types.ts';
 import { careerMetrics } from './metrics.ts';
 import { inScope } from './scope.ts';
 import { seasonComparisons } from './season-comparisons.ts';
+import { personName } from './rosters.ts';
 export { completedContests, inScope, gameScopes, competitionLabels } from './scope.ts';
 
 export const standingSorts = ['standing', 'name', 'record', 'points', 'scoring', 'wins-expected'] as const;
@@ -27,7 +28,7 @@ function standings(archive: Archive, season: Season, scope: Scope) {
     const metrics = careerMetrics(archive, { franchiseId: team.franchiseId }, { season: season.year, scope });
     const { wins, losses, ties, points, record } = metrics.facts;
     const comparison = comparisons.find(row => row.teamId === team.id)!;
-    return { ...team, personName: archive.people.find(person => person.id === team.personId)!.name, wins, losses, ties, points, record, metrics, comparison,
+    return { ...team, personName: personName(archive, team.personId), wins, losses, ties, points, record, metrics, comparison,
       scoringVsLeague: comparison.dominance?.toNumber() ?? null, expectedWins: comparison.expectedWins?.toNumber() ?? null,
       expectedWinsExactKey: comparison.expectedWins?.key ?? null, winsVsExpected: comparison.winsVsExpected?.toNumber() ?? null };
   });
@@ -79,7 +80,7 @@ export async function readSeasonBracket(year: string, options: { storePath?: str
       const parent = edge && season.bracket.find(parent => parent.family === entry.family && parent.match === edge.match);
       const parentResolved = parent && archive.contests.some(contest => contest.id === parent.contestId && contest.complete);
       if (!started || !team || edge && !parentResolved) return null;
-      return { ...team, personName: archive.people.find(person => person.id === team.personId)!.name, points: complete ? contest!.sides.find(side => side.rosterId === team.rosterId)!.points : null };
+      return { ...team, personName: personName(archive, team.personId), points: complete ? contest!.sides.find(side => side.rosterId === team.rosterId)!.points : null };
     });
     const lastLeg = archive.performances.filter(performance => performance.contestId === contest?.id).map(performance => performance.week).sort((a, b) => a - b).at(-1);
     return { ...entry, sides, complete, winnerId: contest?.winnerId ?? null, tie: contest?.tie ?? false, advancingRosterId: complete ? entry.winnerRosterId : null, href: lastLeg ? `/seasons/${year}/matchups/${contest!.id}/?scope=${scope}&week=${lastLeg}` : null };
@@ -116,7 +117,7 @@ export async function readMatchup(year: string, contestId: string, options: { st
     const performance = performances.find(performance => performance.week === week && performance.rosterId === side.rosterId)!;
     const team = season.teams.find(team => team.rosterId === side.rosterId)!;
     const named = (players: typeof performance.starters) => players.map(player => ({ ...player, name: archive.players.find(item => item.id === player.playerId)?.name ?? `Player ${player.playerId}` }));
-    return { ...performance, avatar: team.avatar, personName: archive.people.find(person => person.id === team.personId)!.name, starters: named(performance.starters), bench: named(performance.bench) };
+    return { ...performance, avatar: team.avatar, personName: personName(archive, team.personId), starters: named(performance.starters), bench: named(performance.bench) };
   });
   return { ...contest, week, completedWeeks: weeks, lineups };
 }
