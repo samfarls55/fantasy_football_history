@@ -66,7 +66,7 @@ test('a reseeded bracket imports its first round as championship playoffs and it
     await publish(storePath, source);
     const [season] = (await readSeasons(storePath))!;
     assert.deepEqual([season.champion?.name, season.runnerUp?.name], ['M1', 'M2']);
-    assert.deepEqual(season.playoffPersonIds.toSorted(), [1, 2, 3, 4, 5, 6].map(person));
+    assert.deepEqual(season.playoffPersonIds.toSorted((a, b) => a.localeCompare(b)), [1, 2, 3, 4, 5, 6].map(person));
     const bracket = (await readSeasonBracket('2021', { storePath }))!;
     assert.deepEqual(bracket.rounds.map(({ round, games }) => [round, games.map(game => game.match)]), [[1, [1, 2]], [2, [3, 4]], [3, [6]]]);
     assert.deepEqual(bracket.byes.map(team => team.personName), ['M1', 'M2'], 'a reseeded round-1 winner is no bye');
