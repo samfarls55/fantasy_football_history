@@ -1015,9 +1015,10 @@ tr.former th { font-weight: 600; }
 .dumbbell-figure { text-align: right; font-size: 16px; color: var(--chalk); }
 .dumbbell-figure strong { font-size: 18px; color: var(--paint); }
 
-/* The trade map's list waits behind its count. */
+/* The trade map's list: pairs who traded more than once, then the single trades waiting behind their count on the same yard lines. */
 .trade-list { align-self: start; }
-.trade-list > summary { margin-bottom: var(--s-2); }
+.trade-list summary { margin-block: var(--s-2); }
+.trade-list details .trade-pairs { border-top: 0; }
 
 /* A manager's page: titles and record lead the career line; the rest follow small. */
 .career { grid-template-columns: repeat(auto-fit, minmax(max(118px, 13%), 1fr)); row-gap: var(--s-4); }

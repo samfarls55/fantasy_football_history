@@ -1,6 +1,7 @@
 ---
 // Who trades with whom: managers stand around a ring, the busiest at the top, and a line joins each pair that has traded, thicker the more they have.
-// A manager's dot grows with their trades. The drawing is for the eye alone, and for up to 16 managers; the list beside it holds every pair and links the names.
+// A manager's dot grows with their trades, and one who never traded stands alone. The drawing is for the eye alone, and for up to 16 managers;
+// the list beside it holds every pair and links the names: pairs who traded more than once in the open, single trades behind their count.
 import Manager from './Manager.astro';
 import Section from './Section.astro';
 import { recordUnit } from '../history/wording.ts';
@@ -27,6 +28,7 @@ const spots = managers.map((person, index) => {
   return { person, x: 50 + 50 * x, y: 50 + 50 * y, side: x > 0.2 ? 'right' : x < -0.2 ? 'left' : y < 0 ? 'top' : 'bottom', size: 10 + Math.sqrt(trades) * 5 };
 });
 const spot = (person: typeof managers[number]) => spots[managers.indexOf(person)];
+const [repeat, single] = [pairs.filter(pair => pair.count > 1), pairs.filter(pair => pair.count === 1)];
 // Drawn with the fewest trades first and the visitor's own last, so nothing covers those.
 const lines = pairs.map(({ a, b, count }) => ({ from: spot(a), to: spot(b), count, mine: marked(a, b) })).sort((a, b) => Number(a.mine) - Number(b.mine) || a.count - b.count);
 ---
@@ -40,12 +42,17 @@ const lines = pairs.map(({ a, b, count }) => ({ from: spot(a), to: spot(b), coun
         </svg>
         {spots.map(({ person, x, y, side, size }) => <span class:list={['trade-node', `trade-node-${side}`, { mine: marked(person) }]} style={`left: ${x.toFixed(2)}%; top: ${y.toFixed(2)}%; --size: ${size.toFixed(1)}px`}><span data-person class:list={{ me: marked(person) }}>{person.name}</span></span>)}
       </div>}
-      <details class="play-next trade-list">
-        <summary>Every pair</summary>
-        <ul class="trade-pairs" aria-labelledby="trade-map-name">
-          {pairs.map(({ a, b, count }) => <li><strong class="trade-total">{count}<span class="unseen"> {recordUnit('trades', count)}</span></strong><span class="trade-who"><Manager name={a.name} /> and <Manager name={b.name} /></span></li>)}
-        </ul>
-      </details>
+      <div class="trade-list">
+        {repeat.length > 0 && <ul class="trade-pairs" aria-labelledby="trade-map-name">
+          {repeat.map(({ a, b, count }) => <li><strong class="trade-total">{count}<span class="unseen"> {recordUnit('trades', count)}</span></strong><span class="trade-who"><Manager name={a.name} /> and <Manager name={b.name} /></span></li>)}
+        </ul>}
+        {single.length > 0 && <details class="play-next">
+          <summary>{single.length} single {single.length > 1 ? 'trades' : 'trade'}</summary>
+          <ul class="trade-pairs">
+            {single.map(({ a, b }) => <li><strong class="trade-total">1<span class="unseen"> trade</span></strong><span class="trade-who"><Manager name={a.name} /> and <Manager name={b.name} /></span></li>)}
+          </ul>
+        </details>}
+      </div>
     </div>
   </Section>
 )}
