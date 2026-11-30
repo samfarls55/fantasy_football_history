@@ -375,6 +375,9 @@ thead th { font: 800 15px/1.2 var(--text); color: var(--paint); border-bottom: 6
 .stats thead th[id] .stat-label { text-decoration: underline dotted var(--chalk-line) 1px; text-underline-offset: 4px; }
 .stats thead .stat-how summary { cursor: pointer; list-style: none; }
 .stats thead .stat-how summary::-webkit-details-marker { display: none; }
+/* A unit the label already says leaves its line empty, so every label of a table still ends on one line. */
+.stats thead .stat-unit:empty::before { content: '\00a0'; }
+.stats thead .key-flag { display: inline-block; width: 20px; height: 17px; margin-right: 5px; vertical-align: -2px; }
 .stats thead .stat-unit { display: block; max-width: 11rem; margin-left: auto; padding-top: var(--s-1); white-space: normal; font-size: 14px; font-weight: 600; line-height: 1.2; color: var(--chalk); }
 .stats thead .named .stat-label { text-align: left; }
 .stats thead .named .stat-unit { margin-left: 0; }
@@ -444,9 +447,12 @@ tr.former th { font-weight: 600; }
 .grid-axis { display: inline-block; position: sticky; left: 142px; }
 .grid-axis::first-letter { text-transform: uppercase; }
 .grid-top { display: inline-block; position: relative; left: 50%; translate: -50% 0; white-space: nowrap; }
-/* A raised name stands a step up, on a chalk tick down to the goal line so it still reads as its column's. */
-.grid thead th.raised { padding-bottom: 36px; }
-.grid thead th.raised .grid-top::after { content: ''; position: absolute; left: calc(50% - 1px); top: calc(100% + 4px); width: 2px; height: 26px; background: var(--chalk-faint); }
+/* A raised name stands a step up. */
+.grid thead th { padding-bottom: 14px; }
+.grid thead th.raised { padding-bottom: 42px; }
+/* Every name points down to its column's middle, the raised ones further. */
+.grid-top::after { content: ''; position: absolute; left: calc(50% - 1px); top: calc(100% + 3px); width: 2px; height: 10px; background: var(--chalk-line); }
+.grid thead th.raised .grid-top::after { height: 38px; }
 .grid :is(tbody th, .grid-top) { font-family: var(--text); font-weight: 800; font-size: 17px; line-height: 1.2; letter-spacing: 0; text-transform: none; color: var(--paint); }
 /* A better record is a patch of darker, bolder ground and the actual one is chalked around, so neither needs color, white paint or yellow. */
 .grid .better { background: rgba(0, 20, 5, 0.34); font-weight: 800; color: var(--paint); }
