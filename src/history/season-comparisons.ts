@@ -1,5 +1,6 @@
 import { Exact, exactSum } from './decimal.ts';
 import { plural, winLoss } from './wording.ts';
+import { owned } from './rosters.ts';
 import type { Archive, Season } from './types.ts';
 import type { CategoryDefinition } from './records.ts';
 
@@ -7,7 +8,9 @@ import type { CategoryDefinition } from './records.ts';
 export function seasonComparisons(archive: Archive, season: Season) {
   const weeks = season.regularWeeks.map(week => ({ week, scores: archive.performances.filter(row => row.seasonId === season.id && row.competition === 'regular' && row.week === week) }));
   const requiredCoverage = !archive.coverage.some(issue => issue.seasonId === season.id && issue.blocks.some(key => ['season-comparisons', 'dominant-season', 'luckiest-season', 'unluckiest-season', 'best-without-title'].includes(key)));
-  const fullSeasonCoverage = requiredCoverage && season.complete && weeks.length === Number(season.settings.playoff_week_start) - Number(season.settings.start_week) && weeks.every(row => row.scores.length >= 2);
+  // A season with no playoffs (a playoff start of 0) is regular season to its last week.
+  const regularLength = Number(season.settings.playoff_week_start) ? Number(season.settings.playoff_week_start) - Number(season.settings.start_week) : season.completedWeeks.length;
+  const fullSeasonCoverage = requiredCoverage && season.complete && weeks.length === regularLength && weeks.every(row => row.scores.length >= 2);
   const leaguePoints = exactSum(weeks.flatMap(week => week.scores.map(score => score.points)));
   const leagueWeeks = weeks.reduce((count, week) => count + week.scores.length, 0);
   return season.teams.map(team => {
@@ -25,10 +28,11 @@ export function seasonComparisons(archive: Archive, season: Season) {
       return Exact.from(outscored).add(Exact.from(tied).divide(2)).divide(opponents.length);
     })) : null;
     const games = archive.contests.filter(game => game.seasonId === season.id && game.competition === 'regular' && game.complete && game.sides.some(side => side.rosterId === team.rosterId) && game.weeks.every(week => played.some(row => row.week === week)));
-    const actualWins = Exact.from(games.filter(game => game.winnerId === team.personId).length).add(Exact.from(games.filter(game => game.tie).length).divide(2));
+    const actualWins = Exact.from(games.filter(game => !game.tie && game.winnerId === team.personId).length).add(Exact.from(games.filter(game => game.tie).length).divide(2));
     const winsVsExpected = expectedWins ? actualWins.subtract(expectedWins) : null;
     const ties = games.filter(game => game.tie).length;
-    const record = winLoss(games.filter(game => game.winnerId === team.personId).length, games.filter(game => game.winnerId && game.winnerId !== team.personId).length, ties);
+    // No owner's person is null like a tie's winner, so a result is read from a game that isn't tied.
+    const record = winLoss(games.filter(game => !game.tie && game.winnerId === team.personId).length, games.filter(game => !game.tie && game.winnerId !== team.personId).length, ties);
     const pointsPerGame = played.length ? points.divide(played.length).toNumber() : null;
     return { teamId: team.id, dominance, record, pointsPerGame, expectedWins, actualWins, winsVsExpected, fullSeasonCoverage, playedWeeks: played.length, lastWeek: played.at(-1)?.week ?? null };
   });
@@ -38,6 +42,7 @@ export function seasonCandidates(key: 'dominant-season' | 'luckiest-season' | 'u
   return (archive, selection) => archive.seasons.filter(season => season.complete && (!selection.season || season.year === selection.season)).flatMap(season =>
     seasonComparisons(archive, season).flatMap(comparison => {
       const team = season.teams.find(team => team.id === comparison.teamId)!;
+      if (!owned(team)) return [];
       const person = archive.people.find(person => person.id === team.personId)!;
       if (!comparison.fullSeasonCoverage || key === 'best-without-title' && (!season.championId || season.championId === team.personId)) return [];
       const metric = key === 'unluckiest-season' ? comparison.winsVsExpected?.multiply(-1) : key === 'luckiest-season' ? comparison.winsVsExpected : comparison.dominance;

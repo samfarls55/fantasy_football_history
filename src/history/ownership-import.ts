@@ -49,7 +49,7 @@ export async function importOwnershipInputs(archive: Archive, season: Season, ge
   }
   const seen = new Map<string, string>();
   const chronology = new Map<string, string>();
-  for (let round = 0; round <= Math.max(18, Number(season.settings.last_scored_leg)); round++) {
+  for (let round = 0; round <= Math.max(18, Number(season.settings.last_scored_leg ?? 0)); round++) {
     const endpoint = `${path}/transactions/${round}`;
     for (const value of list(await get(endpoint), endpoint)) {
       const source = object(value, endpoint);

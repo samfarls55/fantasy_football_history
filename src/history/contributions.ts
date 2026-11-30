@@ -7,6 +7,7 @@ import { opponentOf } from './performances.ts';
 import { perArchive } from './per-archive.ts';
 import { inScope } from './scope.ts';
 import { plural } from './wording.ts';
+import { owned, personName } from './rosters.ts';
 import type { Archive, Performance, Scope } from './types.ts';
 import type { RecordCandidate, RecordSelection } from './records.ts';
 
@@ -14,18 +15,19 @@ export interface ContributionIdentity { personId?: string; franchiseId?: string 
 export const contributionViews = ['all', 'pickups', 'drops'] as const;
 export type ContributionView = typeof contributionViews[number];
 export interface ContributionSelection { storePath?: string; season?: string; scope?: Scope; pickup?: string; view?: ContributionView; event?: string }
-export interface RecordedStart { performance: Performance; playerId: string; points: number }
+/** A start a manager made. No owner's lineups are nobody's, so they make none. */
+export interface RecordedStart { performance: Performance & { personId: string }; playerId: string; points: number }
 
-const startsIn = (performance: Performance): RecordedStart[] => performance.starters.filter(player => player.playerId !== '0' && player.points !== null)
+const startsIn = (performance: RecordedStart['performance']): RecordedStart[] => performance.starters.filter(player => player.playerId !== '0' && player.points !== null)
   .map(player => ({ performance, playerId: player.playerId, points: player.points! }));
 /** Completed paired weekly legs are the shared actual-start boundary, including unresolved multiweek contests. */
 export function recordedStarts(archive: Archive, identity: ContributionIdentity = {}, selection: ContributionSelection = {}): RecordedStart[] {
-  return archive.performances.filter(row => (!identity.personId || row.personId === identity.personId)
+  return archive.performances.filter(owned).filter(row => (!identity.personId || row.personId === identity.personId)
     && (!identity.franchiseId || row.franchiseId === identity.franchiseId)
     && (!selection.season || row.year === selection.season)
     && inScope(row.competition, selection.scope ?? 'regular')).flatMap(startsIn);
 }
-const startsByPlayer = perArchive(archive => Map.groupBy(archive.performances.flatMap(startsIn), start => `${start.performance.seasonId}/${start.playerId}`));
+const startsByPlayer = perArchive(archive => Map.groupBy(archive.performances.filter(owned).flatMap(startsIn), start => `${start.performance.seasonId}/${start.playerId}`));
 /** One player's starts in a season, for anyone. */
 export function playerStarts(archive: Archive, seasonId: string, playerId: string, scope: Scope = 'regular'): RecordedStart[] {
   return (startsByPlayer(archive).get(`${seasonId}/${playerId}`) ?? []).filter(({ performance }) => inScope(performance.competition, scope));
@@ -51,11 +53,11 @@ export function startGame(archive: Archive, start: RecordedStart, scope: Scope) 
   const contest = archive.contests.find(contest => contest.id === performance.contestId)!;
   const opponentPerformance = opponentOf(archive, performance);
   const owner = archive.people.find(person => person.id === performance.personId)!;
-  const opponent = archive.people.find(person => person.id === opponentPerformance.personId)!;
+  const opponent = { id: opponentPerformance.personId, name: personName(archive, opponentPerformance.personId) };
   return { year: performance.year, week: performance.week, points: start.points, owner, opponent, teamPoints: performance.points, opponentPoints: opponentPerformance.points,
     result: contest.complete ? contest.tie ? 'T' : contest.winnerId === owner.id ? 'W' : 'L' : '—',
     href: `/seasons/${performance.year}/matchups/${contest.id}/?scope=${scope}&week=${performance.week}&player=${start.playerId}&team=${performance.rosterId}#player-${performance.rosterId}-${start.playerId}`,
-    opponentHref: `/managers/${opponent.id}/seasons/${performance.year}/?scope=${scope}`,
+    opponentHref: opponent.id && `/managers/${opponent.id}/seasons/${performance.year}/?scope=${scope}`,
     ownerHref: playerContributionHref({ personId: owner.id }, start.playerId, { scope, season: performance.year }) };
 }
 function summarize(archive: Archive, starts: RecordedStart[]) {

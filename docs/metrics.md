@@ -8,6 +8,8 @@ A person, provider account, franchise, season roster, contest and player are dif
 
 Woody14 to Timh17 at roster 7 in 2020 and alecswartout to sebastian12 at roster 10 in 2021 are confirmed changes between different people. Preserve both careers. Today's display name or avatar is not proof of a past team name. Timeline events use supported names and dates, with year precision when that is all the source establishes.
 
+A roster nobody owned that season (no `owner_id`) is **No owner**, with a null person ID ([ADR 0005](adr/0005-leagues-the-import-refused.md)). Its games are real: every win, loss, tie, score and margin against it stays in its opponent's results, and a record a manager holds against it names No owner as the opponent. It is no person. It has no manager page, career, comparison row, head-to-head row or column, schedule-swap row, badge, title, qualification, move or start, and it never holds or places in a record or manager stat. Record ranking and manager-stat ranking leave out what it would hold, and ownership spells skip its rosters. A title it wins leaves the season with no champion, and beating the belt holder leaves the belt vacant.
+
 Keep provider identifiers as strings. Validate untrusted source responses once at the importing boundary, then pass typed data inward. Preserve source values and provenance sufficient to reproduce a result. Do not revalidate internally guaranteed shapes at every call.
 
 The authoritative team score is the official source result, including a commissioner override when present. Retain the source total and override separately. Player points remain their recorded points; do not allocate a team override to players.

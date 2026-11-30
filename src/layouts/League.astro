@@ -4,8 +4,9 @@
 import Base from './Base.astro';
 import Lookup from '../components/Lookup.astro';
 import { pageHref, pages, viewer, type PageKey } from '../league-page.ts';
+import type { LeagueFailure } from '../leagues.ts';
 
-interface Props { title: string; failure: 'missing' | 'failed' | null; league?: string; page?: PageKey; full?: boolean }
+interface Props { title: string; failure: LeagueFailure | null; league?: string; page?: PageKey; full?: boolean }
 const { title, failure, league, page: current, full = false } = Astro.props;
 const username = viewer(Astro);
 // The mark leads back to the username's leagues, or to the lookup.
@@ -28,7 +29,7 @@ const leagues = username ? `/?${new URLSearchParams({ u: username, list: '' })}`
     {failure ? (
       <>
         {/* A league that can't be shown says why, with the username lookup right there to pick it again. */}
-        <h1 class="painted failure">{failure === 'missing' ? `Sleeper has no league with ID ${Astro.params.id}.` : 'Sleeper didn’t send this league’s history.'}</h1>
+        <h1 class="painted failure">{failure === 'missing' ? `Sleeper has no league with ID ${Astro.params.id}.` : failure === 'guillotine' ? 'Rafters doesn’t cover guillotine leagues.' : 'Sleeper didn’t send this league’s history.'}</h1>
         {failure === 'failed' && <a class="retry" href={Astro.url.pathname + Astro.url.search}>Try again</a>}
         <Lookup username={username} heading={false} />
       </>

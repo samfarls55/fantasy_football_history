@@ -2,7 +2,8 @@ import { recordsSource } from './records-source.ts';
 
 /** Two rosters and their scores. */
 export type Game = [a: number, b: number, scoreA: number, scoreB: number];
-export interface Year { owners?: number[]; weeks: Game[][]; playoffs?: { start: number; type?: number; bracket: object[]; lower?: object[] }; live?: boolean }
+/** A roster per owner; a null owner is a roster nobody owns that season. */
+export interface Year { owners?: (number | null)[]; weeks: Game[][]; playoffs?: { start: number; type?: number; bracket: object[]; lower?: object[] }; live?: boolean }
 const id = (year: number) => `90000000000000${year}`;
 
 /** Linked seasons from 2021 on, four rosters each, owned in order unless a season says otherwise. */
@@ -10,7 +11,8 @@ export function seasonsSource(...years: Year[]) {
   const responses: Record<string, unknown> = {};
   years.forEach(({ owners = [1, 2, 3, 4], weeks, playoffs, live }, index) => {
     const year = 2021 + index;
-    const source = recordsSource(weeks.length ? weeks.map(() => [0, 0, 0, 0]) : [[0, 0, 0, 0]]);
+    const empty = owners.map(() => 0);
+    const source = recordsSource(weeks.length ? weeks.map(() => empty) : [empty]);
     for (const [path, value] of Object.entries(source.responses)) responses[path.replace(source.seedLeagueId, id(year))] = value;
     const season = responses[`league/${id(year)}`] as any;
     Object.assign(season, { league_id: id(year), season: String(year), previous_league_id: index ? id(year - 1) : null, status: live ? 'in_season' : 'complete' });
@@ -18,9 +20,10 @@ export function seasonsSource(...years: Year[]) {
     responses[`league/${id(year)}/winners_bracket`] = playoffs?.bracket ?? [];
     responses[`league/${id(year)}/losers_bracket`] = playoffs?.lower ?? [];
     owners.forEach((owner, roster) => {
-      (responses[`league/${id(year)}/rosters`] as any[])[roster].owner_id = `96000000000000000${owner}`;
+      (responses[`league/${id(year)}/rosters`] as any[])[roster].owner_id = owner === null ? null : `96000000000000000${owner}`;
       Object.assign((responses[`league/${id(year)}/users`] as any[])[roster], { user_id: `96000000000000000${owner}`, display_name: `M${owner}` });
     });
+    responses[`league/${id(year)}/users`] = (responses[`league/${id(year)}/users`] as any[]).filter((_, roster) => owners[roster] !== null);
     weeks.forEach((games, week) => {
       const rows = responses[`league/${id(year)}/matchups/${week + 1}`] as any[];
       for (const row of rows) row.matchup_id = null;

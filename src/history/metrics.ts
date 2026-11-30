@@ -10,11 +10,12 @@ export interface CareerFacts {
 }
 /** One calculation for rankings, careers and season standings, at source precision. */
 export function careerMetrics(archive: Archive, identity: MetricIdentity, options: MetricSelection = {}) {
-  const includes = (row: { personId: string; franchiseId: string }) => identity.personId ? row.personId === identity.personId : row.franchiseId === identity.franchiseId;
+  const includes = (row: { personId: string | null; franchiseId: string }) => identity.personId ? row.personId === identity.personId : row.franchiseId === identity.franchiseId;
   const seasons = archive.seasons.filter(season => !options.season || season.year === options.season);
   const seasonIds = new Set(seasons.map(season => season.id));
   const games = completedContests(archive, options).filter(game => seasonIds.has(game.seasonId) && game.sides.some(includes));
-  const wins = games.filter(game => game.sides.some(side => includes(side) && side.personId === game.winnerId)).length;
+  // No owner's side has a null person, like a tie's winner: only a game that isn't tied can be its win.
+  const wins = games.filter(game => !game.tie && game.sides.some(side => includes(side) && side.personId === game.winnerId)).length;
   const ties = games.filter(game => game.tie).length;
   const losses = games.length - wins - ties;
   const performances = archive.performances.filter(row => includes(row) && seasonIds.has(row.seasonId) && inScope(row.competition, options.scope ?? 'regular'));
@@ -24,7 +25,7 @@ export function careerMetrics(archive: Archive, identity: MetricIdentity, option
   const pointsAgainst = exactSum(archive.performances.filter(row => !includes(row) && faced.has(`${row.contestId}/${row.week}`)).map(row => row.points));
   const actualWins = Exact.from(wins).add(Exact.from(ties).divide(2));
   const winPercentage = games.length ? actualWins.multiply(100).divide(games.length) : null;
-  const owned = (season: typeof seasons[number]) => season.teams.filter(includes).map(team => team.personId);
+  const owned = (season: typeof seasons[number]) => season.teams.filter(includes).flatMap(team => team.personId ?? []);
   const titleSeasons = seasons.filter(season => season.championId && owned(season).includes(season.championId));
   const facts: CareerFacts = { wins, losses, ties, games: games.length, record: winLoss(wins, losses, ties), winPercentage: winPercentage?.toNumber() ?? null,
     points: points.toNumber(), pointsAgainst: pointsAgainst.toNumber(), championships: titleSeasons.length, playoffAppearances: seasons.filter(season => season.playoffPersonIds.some(id => owned(season).includes(id))).length };

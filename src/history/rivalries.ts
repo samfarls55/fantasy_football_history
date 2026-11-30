@@ -4,6 +4,7 @@ import { completedContests } from './scope.ts';
 import { comparePeriods } from './records.ts';
 import { plural, winLoss } from './wording.ts';
 import type { HistorySelection } from './managers.ts';
+import { owned } from './rosters.ts';
 import type { Archive, Person } from './types.ts';
 
 export function rivalryHref(a: string, b: string, options: HistorySelection & { limit?: 'all' } = {}) {
@@ -89,7 +90,7 @@ export async function readFranchiseRivalries(franchiseId: string, options: Histo
   if (!archive || !franchise) return null;
   const rows = archive.seasons.filter(season => !options.season || season.year === options.season).flatMap(season => {
     const team = season.teams.find(team => team.franchiseId === franchiseId);
-    if (!team) return [];
+    if (!team || !owned(team)) return [];
     const owner = archive.people.find(person => person.id === team.personId)!;
     return opponents(archive, owner, { ...options, season: season.year }).map(row => ({ ...row, year: season.year }));
   }).sort((a, b) => b.year.localeCompare(a.year) || a.a.name.localeCompare(b.a.name) || a.b.name.localeCompare(b.b.name));
@@ -109,8 +110,10 @@ export async function readRivalriesPage(options: HistorySelection & { a?: string
   const games = options.limit === 'all' ? comparison?.games ?? [] : comparison?.games.slice(0, 10) ?? [];
   const pairs = new Map<string, { a: Person; b: Person; meetings: number }>();
   if (!comparison) for (const game of completedContests(archive, options)) {
-    if (options.season && game.year !== options.season) continue;
-    const [first, second] = game.sides.map(side => side.personId).sort((a, b) => a.localeCompare(b));
+    // A game against No owner pairs nobody.
+    const ids = game.sides.flatMap(side => side.personId ?? []);
+    if (options.season && game.year !== options.season || ids.length < 2) continue;
+    const [first, second] = ids.sort((a, b) => a.localeCompare(b));
     const key = `${first}/${second}`;
     const pair = pairs.get(key);
     if (pair) pair.meetings++;

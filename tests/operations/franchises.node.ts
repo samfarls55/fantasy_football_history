@@ -71,8 +71,9 @@ test('a missing display field retains known identity while unknown ownership pre
     assert.equal(retained?.owner.current, true);
     assert.equal(retained?.name, 'Timh17');
     assert.deepEqual(retained?.tenures.map(tenure => tenure.owner.name), ['Woody14', 'Timh17']);
-    source.responses['league/900000000000002021/rosters'][2].owner_id = null;
-    await assert.rejects(publish(storePath, source), /owner_id/);
+    // A null owner is a roster nobody owns (No owner); an owner the league has no user for is unknown.
+    source.responses['league/900000000000002021/rosters'][2].owner_id = '999999999999999999';
+    await assert.rejects(publish(storePath, source), /no identity for account 999999999999999999/);
     assert.deepEqual(await readFranchise('franchise-7', { storePath }), retained);
   });
 });

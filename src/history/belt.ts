@@ -23,7 +23,8 @@ function beltReigns(archive: Archive): Reign[] {
       if (held && !plays(held)) take(champions.findLast(plays) ?? null);
       for (const game of completedContests(archive, { scope: 'combined', seasonId: season.id }).sort((a, b) => lastWeek(a) - lastWeek(b) || a.id.localeCompare(b.id))) {
         const { personId, defenses } = reigns.at(-1)!;
-        if (!game.sides.some(side => side.personId === personId)) continue;
+        // A vacant belt waits for a title: no game takes it, No owner's included.
+        if (!personId || !game.sides.some(side => side.personId === personId)) continue;
         if (game.tie || game.winnerId === personId) defenses.push(game);
         else take(game.winnerId, game);
       }
@@ -51,7 +52,7 @@ export const beltCandidates: CategoryDefinition['candidates'] = (archive, select
   });
 
 /**
- * Every reign, oldest first, and each season's weeks with the reigns that run over them.
+ * Every reign, oldest first, and each season with games, its weeks with the reigns that run over them.
  * A span runs from the week its reign was taken, or week 1 of a season it was carried into, up to the week the next one was taken.
  * A reign passed on as its season opened and lost in week 1 held the belt into that week only: it gets the first half of week 1, and the reign that took it the rest.
  */
@@ -64,8 +65,8 @@ export async function readBelt(options: { storePath?: string } = {}) {
     const next = reigns[index + 1]?.from;
     return from?.week === null && next?.year === from.year && next.week === 1;
   };
-  const seasons = archive.seasons.toReversed().filter(season => reigns.length && season.year >= reigns[0].from.year).map(season => {
-    const weeks = season.completedWeeks.at(-1) ?? 1;
+  const seasons = archive.seasons.toReversed().filter(season => reigns.length && season.year >= reigns[0].from.year && season.completedWeeks.length).map(season => {
+    const weeks = season.completedWeeks.at(-1)!;
     const spans = reigns.flatMap((reign, index) => {
       const next = reigns[index + 1]?.from;
       if (reign.from.year > season.year || next && (next.year < season.year || next.year === season.year && (next.week ?? 1) === 1 && !lostAtOnce(index))) return [];

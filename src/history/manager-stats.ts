@@ -39,8 +39,8 @@ export interface ManagerStat {
   better: 'higher' | 'lower';
   /** Ranking first is bad, as on a shame record: the most finals lost. */
   shame?: true;
-  /** By person ID. A manager whose value is unknown has none. */
-  values: (archive: Archive) => Map<string, StatValue>;
+  /** By person ID. A manager whose value is unknown has none. No owner's (a null person) is no manager's, and ranks nowhere. */
+  values: (archive: Archive) => Map<string | null, StatValue>;
 }
 /** Register per-manager stats here, by place. A place's stats are its table's columns in this order, and the first one orders its rows. */
 export const managerStats: ManagerStat[] = [
@@ -67,7 +67,7 @@ export function standing(rank: number, tied: boolean, end: 'highest' | 'lowest')
 }
 function rank(archive: Archive, { values, ...stat }: ManagerStat) {
   const blocked = archive.coverage.some(issue => issue.blocks.includes(stat.key));
-  const valued = blocked ? [] : [...values(archive)].map(([personId, { value, ...rest }]) => {
+  const valued = blocked ? [] : [...values(archive)].filter((entry): entry is [string, StatValue] => entry[0] !== null).map(([personId, { value, ...rest }]) => {
     const { name, current } = archive.people.find(person => person.id === personId)!;
     return { personId, name, current, metric: typeof value === 'number' ? Exact.from(value.toFixed(stat.displayPrecision)) : value, ...rest };
   });

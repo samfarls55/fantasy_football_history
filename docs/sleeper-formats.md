@@ -48,6 +48,20 @@ The bracket read view uses the same completion gate. Completed contests expose o
 
 Official `custom_points` overrides the source team `points`, including a real zero override. Keep both source fields. Player map/ordered starter points remain recorded player points. A team adjustment is never redistributed. Unknown optional bench points display an em dash and create an internal coverage issue blocking `benched-player` claims for that input. Missing required starter points reject the candidate with the precise season/week/roster/player diagnostic, preserving the previous successful snapshot. Current player position metadata is not historical lineup eligibility; starters display season lineup slots, and unsupported bench slots stay unknown.
 
+## League shapes from issue #59
+
+Checked against live Sleeper on November 29, 2026. [ADR 0005](adr/0005-leagues-the-import-refused.md) records the decisions.
+
+| Shape | Source evidence | Import |
+| --- | --- | --- |
+| Reseeded playoffs | [1391140880865329152](https://api.sleeper.app/v1/league/1391140880865329152/winners_bracket) has `playoff_seed_type` 1. Matches 1 and 2 have no edges. Round-2 matches 3 and 4 hold a bye in `t1` and a null `t2` with no `t2_from`. Only 6 (`p` 1) and 7 (`p` 3) have edges. | Every unplaced main contest no loser feeds is a championship playoff. Matches 5 and 7 stay placement. |
+| Renewed league not drafted | [1389346785599700992](https://api.sleeper.app/v1/league/1389346785599700992) is `pre_draft`, with no `last_scored_leg` and a provisional bracket. Rosters 6, 8 and 11 have no `owner_id`. Its chain ends in 2023 at [913957547235762176](https://api.sleeper.app/v1/league/913957547235762176), whose `previous_league_id` is `"0"`. | No completed weeks; the earlier seasons import in full. `"0"` ends the chain like null. |
+| No playoffs | `playoff_week_start` 0. | Every completed week is regular season; no bracket is requested. |
+| Guillotine | [1262207133378695168](https://api.sleeper.app/v1/league/1262207133378695168) has `settings.type` 3, `playoff_week_start` 0, `last_chopped_leg`, a null winners bracket, and a distinct weekly `matchup_id` for each of its 16 rosters. Pinned independent consumers read type 3 the same way: [declan-fantasy-football](https://github.com/edgecdec/declan-fantasy-football/blob/ddc0d3197f0039df6751aa58f93c7dba5dbd62bc/src/services/week/leagueFormat.ts) and [nuclearff](https://github.com/nolmacdonald/nuclearff/blob/ac42c5f31ccebeba703f6070703bc9108b4bb410/src/nuclearff/sleeper/leagues.py). | Refused as a guillotine league before anything else is read. |
+| Ownerless roster | `owner_id` null, and no user for that roster. | A No owner season team, with a null person ID. |
+
+`tests/operations/league-shapes.node.ts` replays each shape as provider-shaped input through the real import and every visitor read.
+
 ## Reproducible evidence
 
 `tests/fixtures/provider-history.json` covers bracket/weekly ID mismatch, native byes, main placement, official override and completed zero. `playoff-type-1.json` and `playoff-type-2.json` are synthetic provider-shaped histories, with literal pairings based on the independent contemporary format evidence above. They are not live league data or release-coverage claims. Import-to-public tests cover final and partial boundaries for both formats, lower advancement, empty slots, repeat/correction refresh and failures retaining history.

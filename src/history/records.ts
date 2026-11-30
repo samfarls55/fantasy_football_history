@@ -19,6 +19,7 @@ import { perArchive } from './per-archive.ts';
 import { gameScopes } from './scope.ts';
 import { seasonCandidates } from './season-comparisons.ts';
 import { plural } from './wording.ts';
+import { personName } from './rosters.ts';
 import type { Place } from './places.ts';
 import type { Archive, Scope } from './types.ts';
 
@@ -32,14 +33,14 @@ export function comparePeriods(a: HistoricalPeriod | null, b: HistoricalPeriod |
 export function periodLabel(period: HistoricalPeriod | null): string { return period ? `Week ${period.week} · ${period.year}` : '—'; }
 export function latestPeriod(rows: HistoricalPeriod[]): HistoricalPeriod | null { return rows.reduce<HistoricalPeriod | null>((latest, row) => comparePeriods(row, latest) > 0 ? { year: row.year, week: row.week, playedAt: row.playedAt } : latest, null); }
 export interface RecordCandidate {
-  /** A record a draft slot holds has no person. */
-  id: string; personId?: string; name: string; avatar: string | null; metric: Exact;
+  /** A record a draft slot holds has no person. No owner (a null person) holds none, so ranking leaves its candidates out. */
+  id: string; personId?: string | null; name: string; avatar: string | null; metric: Exact;
   /** Shown in place of the figure: a record that ranks by its rate. */
   shown?: string;
   sample: string | null; period: HistoricalPeriod | null; href: string;
   detail?: string; matchupLabel?: string;
   /** The person they met. Matchup records: how they fared, and whether a tie makes it the opponent's record too. */
-  opponentId?: string; result?: 'won' | 'lost' | 'tied'; shared?: boolean;
+  opponentId?: string | null; result?: 'won' | 'lost' | 'tied'; shared?: boolean;
   /** The ex: the managers who started him. */
   startedForIds?: string[];
   /** Trades: what each side received, and what it scored for them. */
@@ -181,13 +182,13 @@ function rankCategory(archive: Archive, category: CategoryDefinition, options: R
   const selection = { season, scope, sort, limit };
   const seasonId = archive.seasons.find(row => row.year === season)?.id;
   const blocked = archive.coverage.some(issue => issue.blocks.includes(category.key) && (!seasonId || !issue.seasonId || issue.seasonId === seasonId));
-  const candidates = (blocked ? [] : category.candidates(archive, selection)).sort((a, b) => (category.order === 'ascending' ? a.metric.compare(b.metric) : b.metric.compare(a.metric)) || byName(a.name, b.name) || a.id.localeCompare(b.id));
+  const candidates = (blocked ? [] : category.candidates(archive, selection).filter(row => row.personId !== null)).sort((a, b) => (category.order === 'ascending' ? a.metric.compare(b.metric) : b.metric.compare(a.metric)) || byName(a.name, b.name) || a.id.localeCompare(b.id));
   const nameOf = new Map(archive.people.map(person => [person.id, person.name]));
   let rank = 1;
   const ranked = candidates.map((row, index) => {
     if (index && row.metric.compare(candidates[index - 1].metric)) rank = index + 1;
     const { metric, startedForIds, ...rest } = row;
-    return { ...rest, manager: nameOf.get(row.personId!), opponent: nameOf.get(row.opponentId!), startedFor: startedForIds?.map(id => nameOf.get(id)!), winners: row.winners?.map(winner => ({ manager: nameOf.get(winner.personId)!, year: winner.year })), rank, value: metric.toNumber(), exactKey: metric.key };
+    return { ...rest, manager: nameOf.get(row.personId!), opponent: row.opponentId === undefined ? undefined : personName(archive, row.opponentId), startedFor: startedForIds?.map(id => nameOf.get(id)!), winners: row.winners?.map(winner => ({ manager: nameOf.get(winner.personId)!, year: winner.year })), rank, value: metric.toNumber(), exactKey: metric.key };
   });
   const selectedResult = ranked.find(row => row.id === options.result);
   limit = Math.max(limit, selectedResult?.rank ?? 10);

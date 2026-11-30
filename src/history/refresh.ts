@@ -4,7 +4,7 @@ import { sumPoints } from './decimal.ts';
 import { importOwnershipInputs } from './ownership-import.ts';
 import { ownerArtwork } from './artwork.ts';
 import { playerBackground } from './players.ts';
-import { startingSlots } from './rosters.ts';
+import { noOwner, startingSlots } from './rosters.ts';
 
 type ObjectValue = Record<string, unknown>;
 function object(value: unknown, path: string): ObjectValue {
@@ -76,9 +76,19 @@ function bracketEntries(value: unknown, path: string, season: Season, family: Br
     };
     finals[0].championship = true;
     visit(finals[0], new Set());
-    for (const entry of entries) if (entry.competition !== 'playoffs' && entry.placement === null && ![entry.fromA, entry.fromB].some(edge => edge?.outcome === 'l')) throw new Error(`${path}: unclassified main-bracket contest ${entry.match}; missing championship ancestry`);
+    // A reseeded bracket fills later rounds by seed, so its earlier rounds have no edge to the title. Any unplaced contest no loser feeds is still on the way to it.
+    const reseeded = season.settings.playoff_seed_type === 1;
+    for (const entry of entries) if (entry.competition !== 'playoffs' && entry.placement === null && ![entry.fromA, entry.fromB].some(edge => edge?.outcome === 'l')) {
+      if (!reseeded) throw new Error(`${path}: unclassified main-bracket contest ${entry.match}; missing championship ancestry`);
+      entry.competition = 'playoffs';
+    }
   }
   return entries;
+}
+
+/** A guillotine league cuts its lowest team each week, so it has no head-to-head games to keep. Sleeper marks one with `settings.type` 3. */
+export class GuillotineLeague extends Error {
+  constructor(path: string) { super(`${path}: guillotine leagues have no head-to-head games to import`); }
 }
 
 export const sleeperProvider: Provider = {
@@ -119,20 +129,26 @@ export async function refresh(options: RefreshOptions = {}): Promise<RefreshResu
     const year = string(league.season, `${path} season`);
     if (!/^\d{4}$/.test(year) || archive.seasons.some(season => season.year === year)) throw new Error(`${path}: invalid or repeated season year`);
     const settings = object(league.settings, `${path} settings`);
+    if (settings.type === 3) throw new GuillotineLeague(path);
     const scoring = Object.fromEntries(Object.entries(object(league.scoring_settings, `${path} scoring`)).map(([key, value]) => [key, number(value, `${path} scoring ${key}`)]));
     const rosterPositions = list(league.roster_positions, `${path} roster_positions`).map((value, index) => string(value, `${path} slot ${index}`));
     const complete = league.status === 'complete';
     const start = integer(settings.start_week, `${path} start_week`);
+    // A playoff start of 0 is a season with no playoffs: every week is regular season.
     const playoffStart = integer(settings.playoff_week_start, `${path} playoff_week_start`);
-    const lastScored = integer(settings.last_scored_leg, `${path} last_scored_leg`);
-    if (start < 1 || playoffStart <= start || lastScored > 22) throw new Error(`${path}: unsupported week coverage`);
+    const playoffs = playoffStart > 0;
+    // A season not drafted yet has scored nothing and says so by leaving this out.
+    const lastScored = settings.last_scored_leg == null ? 0 : integer(settings.last_scored_leg, `${path} last_scored_leg`);
+    if (start < 1 || playoffs && playoffStart <= start || lastScored > 22) throw new Error(`${path}: unsupported week coverage`);
     if (complete && lastScored < playoffStart - 1) throw new Error(`${path}: completed season has incomplete regular-season week coverage`);
     // A numeric score/leg alone is not completion evidence. Current weeks require
     // both league scoring progress and an NFL week that has already ended.
-    if (!complete && year > stateSeason) throw new Error(`${path}: season lies after available NFL state`);
+    // A league renewed in the offseason is a season ahead of the NFL state; with nothing scored, it claims no week.
+    if (!complete && year > stateSeason && lastScored) throw new Error(`${path}: season lies after available NFL state`);
     const lastComplete = complete || year < stateSeason ? lastScored : Math.min(lastScored, Math.max(0, stateWeek - 1));
     const completedWeeks = Array.from({ length: Math.max(0, lastComplete - start + 1) }, (_, index) => start + index);
-    const previousLeagueId: string | null = league.previous_league_id == null ? null : string(league.previous_league_id, `${path} previous_league_id`);
+    // Sleeper ends a chain with null or, for some leagues, "0".
+    const previousLeagueId: string | null = league.previous_league_id == null || league.previous_league_id === '0' ? null : string(league.previous_league_id, `${path} previous_league_id`);
     const users = list(await get(`${path}/users`), `${path}/users`).map((value, index) => {
       const user = object(value, `${path}/users ${index}`);
       const accountId = string(user.user_id, `${path}/users user_id`);
@@ -148,25 +164,27 @@ export async function refresh(options: RefreshOptions = {}): Promise<RefreshResu
     const teams: SeasonTeam[] = rosters.map((value, index) => {
       const roster = object(value, `${path}/rosters ${index}`);
       const rosterId = sourceId(roster.roster_id, `${path}/rosters roster_id`);
-      const accountId = string(roster.owner_id, `${path}/rosters owner_id`);
-      const user = users.find(user => user.accountId === accountId);
-      if (!user) throw new Error(`${path}/rosters: no identity for account ${accountId}`);
-      const personId = `person-${accountId}`;
+      // A roster nobody owned that season still played its games. It is no person: its person ID is null.
+      const accountId = roster.owner_id == null ? null : string(roster.owner_id, `${path}/rosters owner_id`);
+      const user = accountId === null ? null : users.find(user => user.accountId === accountId);
+      if (user === undefined) throw new Error(`${path}/rosters: no identity for account ${accountId}`);
+      const personId = user ? `person-${user.accountId}` : null;
       const franchiseId = `franchise-${rosterId}`;
-      const avatar = user.avatar;
-      if (!archive.people.some(person => person.id === personId)) archive.people.push({ id: personId, ...user, avatar, current: archive.seasons.length === 0 });
+      const avatar = user?.avatar ?? null;
+      if (user && !archive.people.some(person => person.id === personId)) archive.people.push({ id: `person-${user.accountId}`, ...user, avatar, current: archive.seasons.length === 0 });
       const metadata = roster.metadata == null ? null : object(roster.metadata, `${path}/rosters metadata`);
       const historicalName = typeof metadata?.team_name === 'string' && metadata.team_name.trim() ? metadata.team_name : null;
-      if (!archive.franchises.some(franchise => franchise.id === franchiseId)) archive.franchises.push({ id: franchiseId, rosterId, name: historicalName ?? user.name });
-      return { id: `${id}-${rosterId}`, rosterId, personId, franchiseId, name: historicalName ?? user.name, nameSource: historicalName ? 'historical-roster' : 'account-fallback', avatar, standing: null, finish: null, playoffSeed: null };
+      const name = historicalName ?? user?.name ?? noOwner;
+      if (!archive.franchises.some(franchise => franchise.id === franchiseId)) archive.franchises.push({ id: franchiseId, rosterId, name });
+      return { id: `${id}-${rosterId}`, rosterId, personId, franchiseId, name, nameSource: historicalName ? 'historical-roster' : 'account-fallback', avatar, standing: null, finish: null, playoffSeed: null };
     });
     if (new Set(teams.map(team => team.rosterId)).size !== teams.length) throw new Error(`${path}/rosters: duplicate roster ID`);
-    const season: Season = { id, year, name: string(league.name, `${path} name`), previousLeagueId, complete, completedWeeks, regularWeeks: completedWeeks.filter(week => week < playoffStart), teams, scoring, settings, rosterPositions, championId: null, runnerUpId: null, playoffPersonIds: [], bracket: [] };
+    const season: Season = { id, year, name: string(league.name, `${path} name`), previousLeagueId, complete, completedWeeks, regularWeeks: completedWeeks.filter(week => !playoffs || week < playoffStart), teams, scoring, settings, rosterPositions, championId: null, runnerUpId: null, playoffPersonIds: [], bracket: [] };
     archive.seasons.push(season);
-    season.bracket = [
+    season.bracket = playoffs ? [
       ...bracketEntries(await get(`${path}/winners_bracket`), `${path}/winners_bracket`, season, 'winners'),
       ...bracketEntries(await get(`${path}/losers_bracket`), `${path}/losers_bracket`, season, 'losers'),
-    ];
+    ] : [];
     for (const week of completedWeeks) {
       const weekPath = `${path}/matchups/${week}`;
       const rows = list(await get(weekPath), weekPath).map((value, index) => {
@@ -212,7 +230,7 @@ export async function refresh(options: RefreshOptions = {}): Promise<RefreshResu
       }
       for (const [matchupId, pair] of pairs) {
         if (pair.length !== 2) throw new Error(`${weekPath}: matchup ${matchupId} does not have two sides`);
-        const bracket = week < playoffStart ? null : season.bracket.filter(entry => entry.weeks.includes(week) && [entry.rosterA, entry.rosterB].every(rosterId => pair.some(row => row.team.rosterId === rosterId)));
+        const bracket = !playoffs || week < playoffStart ? null : season.bracket.filter(entry => entry.weeks.includes(week) && [entry.rosterA, entry.rosterB].every(rosterId => pair.some(row => row.team.rosterId === rosterId)));
         if (bracket && bracket.length !== 1) throw new Error(`${weekPath}: cannot unambiguously match roster pair to supported bracket contest`);
         const entry = bracket?.[0];
         const competition = entry?.competition ?? 'regular';
@@ -249,10 +267,10 @@ export async function refresh(options: RefreshOptions = {}): Promise<RefreshResu
         entry.fromA ? null : entry.rosterA,
         entry.fromB ? null : entry.rosterB,
       ]).filter((rosterId): rosterId is string => rosterId !== null);
-      season.playoffPersonIds = [...new Set(qualifiers.map(rosterId => {
+      season.playoffPersonIds = [...new Set(qualifiers.flatMap(rosterId => {
         const team = teams.find(team => team.rosterId === rosterId);
         if (!team) throw new Error(`${path}: unknown qualifying roster ${rosterId}`);
-        return team.personId;
+        return team.personId ?? [];
       }))];
     }
     const title = season.bracket.find(entry => entry.championship);
