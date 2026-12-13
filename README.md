@@ -22,7 +22,8 @@ Production runs on Vercel at https://rafters-ff.vercel.app, deployed with `verce
 - [PRODUCT.md](PRODUCT.md): what this is and what's in scope.
 - [GLOSSARY.md](GLOSSARY.md): domain vocabulary.
 - [docs/metrics.md](docs/metrics.md): record eligibility, ranking and attribution rules.
-- [docs/coverage.md](docs/coverage.md) and [docs/sleeper-formats.md](docs/sleeper-formats.md): what Sleeper provides.
+- [docs/sleeper-formats.md](docs/sleeper-formats.md): what Sleeper provides and how the import reads it.
+- [docs/research/2026-11-03-sleeper-coverage.md](docs/research/2026-11-03-sleeper-coverage.md): the November 2026 audit of one league's Sleeper data.
 - [ADR 0002](docs/adr/0002-on-demand-league-imports.md): on-demand imports and the per-league archive.
 - [ADR 0004](docs/adr/0004-shared-archives-on-vercel-blob.md): archives on Vercel Blob in production.
 
