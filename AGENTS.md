@@ -1,3 +1,7 @@
+# Rafters
+
+Fantasy football league history for any Sleeper league: enter a username, pick a league, and see its champions, records, rivalries and managers.
+
 ## Agent skills
 
 ### Issue tracker
@@ -15,9 +19,9 @@ Before triage or labeling, read docs/agents/triage-labels.md.
 Use a single-context layout.
 Before domain exploration or changes, read docs/agents/domain.md.
 
-## Status
+## Start here
 
-Enter a Sleeper username, pick a league, see its history. Read PRODUCT.md first, and DESIGN.md before changing anything a visitor sees, then ADR 0002 for how imports work and ADR 0004 for where archives live. `src/history/` is the engine; `src/pages/` is the site. Tag `v0-archive` keeps the first single-league museum UI and its planning documents.
+Read PRODUCT.md first, and DESIGN.md before changing anything a visitor sees, then ADR 0002 for how imports work and ADR 0004 for where archives live. `src/history/` is the engine; `src/pages/` is the site.
 
 ## Commands
 

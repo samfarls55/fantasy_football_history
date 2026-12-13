@@ -257,7 +257,7 @@ Rank observed contributions, with no invented significance cutoff. Keep zero-sta
 
 Order completed ownership events by source week and recorded `status_updated` chronology within that week. Validate missing or tied same-player/week recorded timestamps at import rather than inventing a tie-break. This order resolves recorded ownership changes only. Weekly snapshots establish initial observed ownership; they never create a synthetic pickup. Draft picks identify the receiving roster using `roster_id`, independently of `picked_by` or original draft-pick ownership. Completed events of unfamiliar types preserve their ownership assets. Failed, pending and unknown-status events never change a spell.
 
-The original exact-timing audit remains historical evidence in [coverage.md](coverage.md). Timestamp-shaped transaction fields do not prove event-before-NFL-start order. The revised full-week policy does not need that unsupported precision and credits no excluded move week.
+The original exact-timing audit remains historical evidence in [the coverage audit](research/2026-11-03-sleeper-coverage.md). Timestamp-shaped transaction fields do not prove event-before-NFL-start order. The revised full-week policy does not need that unsupported precision and credits no excluded move week.
 
 Keeper flags remain nullable where unknown. Preserve source picks and transaction assets internally so ownership can be reproduced. Unsuccessful or unknown-status events never become completed moves.
 
@@ -314,7 +314,7 @@ Use dates at supported precision and stable ordering for equal dates. Do not inv
 
 ## Coverage and publication
 
-The complete bounded source audit and its historical exact-timing limitation are recorded in [coverage.md](coverage.md); validate required fields on every refresh.
+The complete bounded source audit and its historical exact-timing limitation are recorded in [the coverage audit](research/2026-11-03-sleeper-coverage.md); validate required fields on every refresh.
 
 Initial implementation must establish linked-season, completed-game, lineup, player-point and completed-event coverage for the claims it publishes. Keep missing, empty, zero and incomplete distinct. Preserve the last complete successful snapshot on later failures. Do not mix a new partial import into previously correct public totals.
 

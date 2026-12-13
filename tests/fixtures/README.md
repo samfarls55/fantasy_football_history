@@ -44,7 +44,7 @@ Historical exact-timing alternative only (not the revised v1 measure): under `su
 
 Player `60` starts for Sebastian in week 1 (4), moves by completed trade to Tim before week 2 (6), and trades back before week 3 (8). Sebastian has 12 starting points and Tim has 6 from that player; none is a waiver/free-agent pickup. The first trade also retains a future pick and a five-unit waiver-budget transfer: those assets create no player points and do not credit the pick's original owner. Drafted/traded players and noncomplete attempts must not inherit player `50`'s pickup credit.
 
-This fixture establishes cases for later vertical implementation slices. It does not replace the [real-league coverage audit](../../docs/coverage.md), supply historical legal eligibility, or establish actual NFL kickoff dates. Extend the fixture only when a public/operator behavior requires another case; do not snapshot the entire production corpus.
+This fixture establishes cases for later vertical implementation slices. It does not replace the [real-league coverage audit](../../docs/research/2026-11-03-sleeper-coverage.md), supply historical legal eligibility, or establish actual NFL kickoff dates. Extend the fixture only when a public/operator behavior requires another case; do not snapshot the entire production corpus.
 
 ## Native playoff format boundaries
 
