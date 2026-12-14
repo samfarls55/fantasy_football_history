@@ -15,7 +15,6 @@ import { readManager } from '../../../../history/managers.ts';
 import { readManagerName } from '../../../../history/manager-names.ts';
 import { readManagerStats } from '../../../../history/manager-stats.ts';
 import { readRecordsHeld, recordCategories } from '../../../../history/records.ts';
-import { recordUnit } from '../../../../history/wording.ts';
 import { readManagerRivalries } from '../../../../history/rivalries.ts';
 
 const typed = Astro.params.manager!;
@@ -55,11 +54,16 @@ const depth = (season: { finish: number | null; teams: number }) => season.finis
 /** The widest margin among the open meetings, so each one's bar is a share of it. */
 const widest = Math.max(1, ...(page?.facing?.games ?? []).map(game => Math.abs(Number(game.side.points) - Number(game.opponent.points))));
 const run = recordCategories.find(category => category.key === 'belt-run')!;
-/** The career line: what Legacy's table says of them, then their belt. */
-const career: { key?: string; label: string; rule: string; figure: string | number; unit: string; sample?: string }[] = page ? [
-  ...['titles', 'record', 'win-rate', 'playoffs', 'points', 'points-against'].flatMap(key => page.ranks.filter(stat => stat.key === key)).map(({ key, label, rule, row }) => ({ key, label, rule, ...row })),
-  ...page.belt ? [{ label: 'The belt', rule: beltRule, figure: page.belt.reigns, unit: recordUnit('reigns', page.belt.reigns) }] : [],
-  ...page.belt && page.belt.bestRun !== null ? [{ label: run.name, rule: run.rule, figure: page.belt.bestRun, unit: recordUnit(run.unit, page.belt.bestRun) }] : [],
+// Each label includes the unit, so the figure needs no second caption.
+const career = page ? [
+  ...['titles', 'record', 'win-rate', 'playoffs', 'points', 'points-against'].flatMap(key => {
+    const stat = page.ranks.find(entry => entry.key === key);
+    if (!stat) return [];
+    const label = key === 'record' ? stat.unit : key === 'playoffs' ? 'Playoff trips' : stat.label;
+    return [{ label, rule: stat.rule, figure: stat.row.figure, lead: key === 'titles' || key === 'record' }];
+  }),
+  ...page.belt ? [{ label: 'Belt reigns', rule: beltRule, figure: page.belt.reigns, lead: false }] : [],
+  ...page.belt && page.belt.bestRun !== null ? [{ label: 'Most defenses', rule: run.rule, figure: page.belt.bestRun, lead: false }] : [],
 ] : [];
 /** Every rank but seasons played, drawn as a ball on a line. How far from good the rank sits, 0 at best and 1 at worst: first place is best unless leading the stat is a shame. */
 const ranked = (page?.ranks ?? []).filter(stat => stat.key !== 'seasons').map(({ key, place, label, rule, better, shame, row, of, last }) => {
@@ -105,7 +109,12 @@ const EveryRankWrapper = split ? 'details' : 'div';
       <section class="block" id="careers" aria-label="Career">
         <ul class="career">
           {career.map(stat => (
-            <li class:list={{ lead: stat.key === 'titles' || stat.key === 'record' }}><span class="career-label">{stat.label}</span><span class="career-figure">{stat.figure}</span><details class="play-how"><summary class="play-unit">{stat.unit}</summary><p>{stat.rule}</p></details></li>
+            <li class:list={{ lead: stat.lead }}>
+              <details class="play-how">
+                <summary><span class="career-label">{stat.label}</span><span class="career-figure">{stat.figure}</span></summary>
+                <p>{stat.rule}</p>
+              </details>
+            </li>
           ))}
         </ul>
       </section>
@@ -185,7 +194,7 @@ const EveryRankWrapper = split ? 'details' : 'div';
       {page.ranks.length > 0 && (
       <section class="block" id="ranks">
         <h2 class="painted">Ranks</h2>
-        {split && ([['Best at', split.best], ['Worst at', split.worst]] as const).map(([heading, ranks]) => (
+        {split && ([['Strengths', split.best], ['Weaknesses', split.worst]] as const).map(([heading, ranks]) => (
           <>
             <h3>{heading}</h3>
             <ul class="ranks">{ranks.map(stat => <Rank {...stat.props} />)}</ul>

@@ -73,7 +73,7 @@ Use these plain names in the four approved Records groups. Legacy exhibit names 
 | lowest-starter | Players: Lowest starter score | Recorded player/team/week starting score, ascending | Season/all; game scope | Matchup with selected starter row |
 | productive-pickup | Players: Best pickup | One completed waiver/free-agent acquisition spell's subsequent starting points, descending | Season/all; game scope | Scoped player contributions with spell/year retained |
 | productive-drop | Players: Worst drop | One completed drop's later starting points for other people in that season, descending | Season/all; game scope | Dropping person's season Players view, selected drop event and receiving-person history |
-| cant-quit-you | Players: Can't quit you | One person's completed pickups of one player, at least two, descending | Season/all; no game-scope selector | Person-scoped player history |
+| cant-quit-you | Players: Most pickups of one player | One person's completed pickups of one player, at least two, descending | Season/all; no game-scope selector | Person-scoped player history |
 | player-contributions | Players: Top scorer for one manager | Player/person starting points, descending | Season/all; game scope | Person-scoped player history |
 
 Championship totals are title outcomes, not regular-season game statistics. Completed-season filters omit unfinished years from those award candidates. Underlying season pages can still show partial comparisons from completed eligible weeks.
@@ -133,7 +133,7 @@ These use completed regular-season games and official scores, overrides included
 
 These use completed regular-season games and official scores, overrides included, and follow the person who held the roster. The strongest claim to luck, good or bad, ranks first.
 
-- **Robbed:** a loss with the week's competition rank 2 from the top. **Got away with it:** a win with competition rank 2 from the bottom. Teams tied for the place all count. A tied contest is neither. A week with fewer than four scored teams doesn't count. The sample is the person's counted weeks.
+- **Losses with 2nd-best score.** A loss with the week's competition rank 2 from the top. **Wins with 2nd-worst score.** A win with competition rank 2 from the bottom. Teams tied for the place all count. A tied contest is neither. A week with fewer than four scored teams doesn't count. The sample is the person's counted weeks.
 - **Close games:** the win–loss record in contests with an exact margin above 0 and under 5 points. Sam authorized this threshold in spec 37. Ranked by the share won; no such game leaves it unknown.
 - **Opponents’ season highs:** completed seasons, counting each contest where the opponent had their highest score of that regular season. A tied high counts each time.
 - **Most points in a loss, fewest points in a win:** the loser's and winner's official score in a decided contest. A tie is neither.
@@ -202,11 +202,11 @@ The record book opens on how many of its records each person holds, fame and sha
 
 ## Badges
 
-Each current manager has at most one badge, shown on their Managers card and their page with the stat behind it. `src/history/badges.ts` lists the badges in order, each one manager stat and the end of it that earns the badge: Juggernaut (`top-scores`), Tinkerer (`pickups`), Bridesmaid (`finals-lost`), Night Owl (`late-night`), Wild Card (`boom-or-bust`, highest), Metronome (`boom-or-bust`, lowest), Own Worst Enemy (`losses-better-lineup`), Heartbroken (close-game losses), Cellar Dweller (`bottom-scores`), Rollercoaster (`one-year-change`), Ride or Die (`most-started`), Denied (`failed-claims`), Dealmaker (`trades`), Robbed (`robbed`), Bandit (`got-away`) and Closer (`late-wins`). All but Metronome go to the highest.
+Each current manager has at most one badge. The roster shows the badge beside their name. Their page shows the stat that earned it. `src/history/badges.ts` lists the badges in order, each one manager stat and the end of it that earns the badge: Juggernaut (`top-scores`), Tinkerer (`pickups`), Bridesmaid (`finals-lost`), Night Owl (`late-night`), Wild Card (`boom-or-bust`, highest), Metronome (`boom-or-bust`, lowest), Own Worst Enemy (`losses-better-lineup`), Heartbroken (close-game losses), Cellar Dweller (`bottom-scores`), Rollercoaster (`one-year-change`), Ride or Die (`most-started`), Denied (`failed-claims`), Dealmaker (`trades`), Robbed (`robbed`), Bandit (`got-away`) and Closer (`late-wins`). All but Metronome go to the highest.
 
 A pair is a badge and a current manager whose value is above zero. Its rank is that manager's competition rank among current managers from the badge's end, so a zero still holds its place in the ranking and former managers hold none. Pairs go out lowest rank first, then in list order, then by person ID, each one only if its badge and manager are both free. A stat that is left out, or a manager without a value, makes no pair. Managers left over have no badge.
 
-Close-game losses (Close losses) are the losses in the `close-games` records, from the same contests, with the person's close games as the sample. That column ranks by the share won, so `closeLosses` in `src/history/luck.ts` ranks the count for the badge alone. It shares the column's key, coverage blocks and link, and is neither a column nor a rank of its own. A badge shows its stat's label, or the stat's unit with a capital when the label is the badge's own name: Robbed shows "Losses with 2nd-best score". Wild Card and Metronome, the two ends of Boom or bust, both show "Weekly swing".
+Close-game losses (Close losses) are the losses in the `close-games` records, from the same contests, with the person's close games as the sample. That column ranks by the share won, so `closeLosses` in `src/history/luck.ts` ranks the count for the badge alone. It shares the column's key, coverage blocks and link, and is neither a column nor a rank of its own. The Robbed badge shows "Losses with 2nd-best score". Wild Card and Metronome, the two ends of Boom or bust, both show "Weekly swing".
 
 ## The belt
 
@@ -234,9 +234,9 @@ Current position metadata is not proof of historical lineup eligibility; Lineups
 
 These use completed regular-season weeks and recorded starts. An actual zero is a start; an empty slot isn't. `src/history/player-records.ts` calculates them all.
 
-- **Lucky charms, curses** (`lucky-charms`, `curses`): the win percentage of the decided contests in which the player started, for any manager. A tied contest is neither a result nor a start here. Sam authorized a minimum in spec 37: 5 such starts times the number of seasons in the archive, 40 in the reference league. Among the players who reach it, a charm has fewer than three players with a better rate and more with a worse one; a curse is the reverse. So the three best and three worst show, or fewer when fewer qualify. Ties stand together, a player level with the middle is neither, and nobody is both.
-- **One-man army** (`one-man-army`): one start's points as a share of the official team score, overrides included. A team score of zero or below has no shares.
-- **Journeyman** (`journeyman`): distinct people who had the player, starting or benched, in a completed week. Team defenses are excluded, and so is a player only one person has had.
+- **Best and worst record as a starter** (`lucky-charms`, `curses`): the win percentage of the decided contests in which the player started, for any manager. A tied contest is neither a result nor a start here. Sam authorized a minimum in spec 37: 5 such starts times the number of seasons in the archive, 40 in the reference league. Among the players who reach it, a charm has fewer than three players with a better rate and more with a worse one; a curse is the reverse. So the three best and three worst show, or fewer when fewer qualify. Ties stand together, a player level with the middle is neither, and nobody is both.
+- **Biggest scoring share** (`one-man-army`): one start's points as a share of the official team score, overrides included. A team score of zero or below has no shares.
+- **Most managers for one player** (`journeyman`): distinct people who had the player, starting or benched, in a completed week. Team defenses are excluded, and so is a player only one person has had.
 - **Most-started player, Top scorer against** (`most-started`, `scored-most-against`): for each person, the player they started most, and the player whose starts against them add up to the most points. Every tied answer shows. The sample is the person's own weeks.
 
 A player holds a charm, curse or journeyman record rather than a person, so it has no holder on a manager page and no place in Recent top-ten results.
@@ -263,7 +263,7 @@ Keeper flags remain nullable where unknown. Preserve source picks and transactio
 
 ## Draft results
 
-Best steal, Worst bust and Titles by draft slot read one draft per completed season: its largest finished snake or linear draft, by picks, whose rounds cover every lineup and bench spot in that draft's own `slots_*` settings. The season's later roster positions don't decide this, because a league can add spots after drafting. An auction has no comparable rounds. A rookie draft (`player_type` 1, or fewer rounds than spots) covers part of a roster. A season without such a draft supplies no result, and a league without one shows no card.
+Best late-round pick, Worst first-round pick and Titles by draft slot read one draft per completed season: its largest finished snake or linear draft, by picks, whose rounds cover every lineup and bench spot in that draft's own `slots_*` settings. The season's later roster positions don't decide this, because a league can add spots after drafting. An auction has no comparable rounds. A rookie draft (`player_type` 1, or fewer rounds than spots) covers part of a roster. A season without such a draft supplies no result, and a league without one shows no card.
 
 A steal is a pick from the second half of the rounds (round × 2 > rounds, so the middle of an odd number of rounds counts), ranked by most points. A bust is a pick from round 1, ranked by fewest. Both sum the player's actual regular-season starting points that season for the drafter, the person whose roster made the pick (`roster_id`), whoever's slot it came from. Starts for another manager after a trade or drop don't count, and no starts is a real zero. A pick flagged as a keeper is excluded. An unknown flag excludes nothing. These rank recorded starting points and never a draft value formula.
 
@@ -286,7 +286,7 @@ Most-drafted player, Most-drafted team, Most-drafted college and Average player 
 
 Spec 37 authorizes both measures. Both use recorded starting points in weeks strictly after the move week, within its season and the selected game scope, and exact same-week attribution stays forbidden.
 
-The ex (`the-ex`, `src/history/ex.ts`) ranks each completed drop or trade departure by the player's later starts against the person who made it, with `departureWeek < startWeek < nextArrivalWeek`, where the arrival is that person's next one for the player. Starts for every other person count when the opponent is that person. Each departure is a separate candidate held by the person who let the player go, and one with no such start is not a candidate. An implicit closure outside a trade is not a departure here.
+Most points against an old team (`the-ex`, `src/history/ex.ts`) ranks each completed drop or trade departure by the player's later starts against the person who made it, with `departureWeek < startWeek < nextArrivalWeek`, where the arrival is that person's next one for the player. Starts for every other person count when the opponent is that person. Each departure is a separate candidate held by the person who let the player go, and one with no such start is not a candidate. An implicit closure outside a trade is not a departure here.
 
 Most lopsided trade (`lopsided-trade`, `src/history/lopsided-trades.ts`) ranks the gap between what the two sides received. Each received player counts starting points for the receiver with `tradeWeek < startWeek < departureWeek`, the productive-pickup window. Only a completed trade between exactly two people qualifies. One with any draft pick or waiver budget is left out, because no rule may value either. A side that received no player scores zero, and an equal trade is never a candidate. The row names both people, the players each received and each side's total.
 
@@ -304,7 +304,7 @@ These count recorded events in any week of any season, for whoever held the rost
 - **Failed claims:** failed waiver events, whatever the cause. The sample is the count of their waiver claims, completed and failed; a pending one is neither.
 - **Midnight–5am, Sunday 11am–1pm:** completed free-agent events that add a player, by recorded completion time in America/New_York (Eastern time), daylight saving included. Each window holds its first instant and not its last. A waiver claim completes when Sleeper runs it, so it's neither. Both say nothing about kickoffs or lineup locks, and exact same-week attribution stays forbidden. A completed event without a completion time rejects the candidate at import. The sample is the count of the person's free-agent pickups.
 - **Trades:** the Trades rule above, once for each person in the trade. The sample is the person's seasons.
-- **Can't quit you** (`cant-quit-you`): repeated completed pickups of one player by one person. A player picked up once is not a candidate. The row gives how many seasons it happened in.
+- **Most pickups of one player** (`cant-quit-you`): repeated completed pickups of one player by one person. A player picked up once is not a candidate. The row gives how many seasons it happened in.
 
 ## Result dates
 

@@ -34,7 +34,7 @@ const lines = pairs.map(({ a, b, count }) => ({ from: spot(a), to: spot(b), coun
 ---
 {pairs.length > 0 && (
   <Section id="trade-map" title="Trade map">
-    <details class="play-how"><summary class="play-unit">trades between each pair</summary><p>Every completed trade, whether for players, picks or waiver budget. A three-team trade counts once for each pair.</p></details>
+    <details class="play-how"><summary class="play-unit">trades per pair</summary><p>Every completed trade, whether for players, picks or waiver budget. A three-team trade counts once for each pair.</p></details>
     <div class="trade">
       {managers.length <= 16 && <div class="trade-ring" aria-hidden="true">
         <svg viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -44,12 +44,12 @@ const lines = pairs.map(({ a, b, count }) => ({ from: spot(a), to: spot(b), coun
       </div>}
       <div class="trade-list">
         {repeat.length > 0 && <ul class="trade-pairs" aria-labelledby="trade-map-name">
-          {repeat.map(({ a, b, count }) => <li><strong class="trade-total">{count}<span class="unseen"> {recordUnit('trades', count)}</span></strong><span class="trade-who"><Manager name={a.name} face /> and <Manager name={b.name} face /></span></li>)}
+          {repeat.map(({ a, b, count }) => <li><strong class="trade-total">{count}<span class="unseen"> {recordUnit('trades', count)}</span></strong><span class="pair-name"><Manager name={a.name} face /></span><span class="pair-name"><Manager name={b.name} face /></span></li>)}
         </ul>}
         {single.length > 0 && <details class="play-next">
           <summary>{single.length} single {single.length > 1 ? 'trades' : 'trade'}</summary>
           <ul class="trade-pairs">
-            {single.map(({ a, b }) => <li><strong class="trade-total">1<span class="unseen"> trade</span></strong><span class="trade-who"><Manager name={a.name} face /> and <Manager name={b.name} face /></span></li>)}
+            {single.map(({ a, b }) => <li><strong class="trade-total">1<span class="unseen"> trade</span></strong><span class="pair-name"><Manager name={a.name} face /></span><span class="pair-name"><Manager name={b.name} face /></span></li>)}
           </ul>
         </details>}
       </div>

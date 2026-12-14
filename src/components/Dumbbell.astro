@@ -11,15 +11,19 @@ const start = new Map(from.rows.map(row => [row.personId, row]));
 const rows = to.rows.flatMap(row => start.has(row.personId) ? [{ name: row.name, current: row.current, a: start.get(row.personId)!.value, b: row.value }] : [])
   .sort((x, y) => Number(y.current) - Number(x.current) || (y.b - y.a) - (x.b - x.a));
 ---
-<Section id={id} title={title} heading="h3">
+<Section id={id} title={title} heading="h2">
   <div class="dumbbell">
-    <p class="dumbbell-head" aria-hidden="true"><span class="from">{from.label} <small>{from.unit}</small></span><span class="to">{to.label} <small>{to.unit}</small></span></p>
+    <details class="play-how">
+      <summary class="dumbbell-head"><span>{from.unit}</span><span>{to.unit}</span></summary>
+      <p>Regular-season wins divided by games in each period. Ties count as half a win.</p>
+    </details>
     <ol>
       {rows.map(row => (
         <li class:list={{ former: !row.current }}>
           <span class="dumbbell-who"><Manager name={row.name} face /></span>
           <span class="dumbbell-line" style={`--a: ${(row.a / 100).toFixed(3)}; --b: ${(row.b / 100).toFixed(3)}; --lo: ${(Math.min(row.a, row.b) / 100).toFixed(3)}; --hi: ${(Math.max(row.a, row.b) / 100).toFixed(3)}`} aria-hidden="true"><i class="span" /><i class="a" /><i class="b" /></span>
-          <span class="dumbbell-figure"><span class="unseen">{from.label} </span>{fixed(row.a, 0)}%<span aria-hidden="true"> → </span><span class="unseen">{to.label} </span><strong>{fixed(row.b, 0)}%</strong></span>
+          <span class="dumbbell-figure"><span class="unseen">{from.unit} </span>{fixed(row.a, 0)}%</span>
+          <strong class="dumbbell-figure"><span class="unseen">{to.unit} </span>{fixed(row.b, 0)}%</strong>
         </li>
       ))}
     </ol>

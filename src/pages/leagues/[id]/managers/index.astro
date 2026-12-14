@@ -1,6 +1,6 @@
 ---
-// Managers: every manager as a card that opens their page, then one comparison of everyone at a time,
-// switched by ?compare=. Legacy, Games and Excuses open with a chart; every group keeps a sortable table of the stats its chart doesn't draw.
+// Managers opens on the selected comparison. The roster below it includes people without stats in that group.
+// ?compare= selects the group. Legacy, Games and Excuses start with a chart.
 import League from '../../../../layouts/League.astro';
 import Diverging from '../../../../components/Diverging.astro';
 import Dumbbell from '../../../../components/Dumbbell.astro';
@@ -9,7 +9,7 @@ import Manager from '../../../../components/Manager.astro';
 import ScheduleSwap from '../../../../components/ScheduleSwap.astro';
 import ShareLink from '../../../../components/ShareLink.astro';
 import Stats from '../../../../components/Stats.astro';
-import { compareHref, defaultGroup, findGroup, fixed, groups, openPage, saysUnit, statHref } from '../../../../league-page.ts';
+import { compareHref, defaultGroup, findGroup, fixed, groups, openPage } from '../../../../league-page.ts';
 import { readBadges } from '../../../../history/badges.ts';
 import { readManagers } from '../../../../history/managers.ts';
 import { readManagerStats } from '../../../../history/manager-stats.ts';
@@ -34,7 +34,7 @@ const finals = (manager: typeof current[number]) => manager.seasons.filter(seaso
 
 // Legacy: power rating against the 1,500 everyone starts from, with titles and finals lost beside each name.
 const rating = stat('power-rating');
-const greatest = rating?.rows.map(row => {
+const ratings = rating?.rows.map(row => {
   const manager = view!.managers.find(manager => manager.id === row.personId)!;
   return { name: row.name, current: row.current, value: row.value - 1500, figure: row.figure, titles: manager.facts.championships, finals: finals(manager) };
 });
@@ -43,49 +43,31 @@ const [top, bottom, early, late] = ['top-scores', 'bottom-scores', 'early-wins',
 // A stat a chart draws is left out of the table under it.
 const drawn = group.key === 'legacy' && rating ? [rating] : group.key === 'games' && top && bottom ? [top, bottom] : [];
 const columns = view?.stats.filter(entry => !drawn.includes(entry)) ?? [];
-const luckRule = 'Each completed regular-season week counts as the share of the league they outscored. Added up, those are their expected wins. The bar is how many more or fewer they actually won.';
+const luckRule = 'Actual wins minus expected wins in completed regular seasons. Each week adds the share of opponents outscored, with half credit for ties.';
 ---
 <League title={`Managers · ${view?.league}`} failure={frame.failure} league={frame.league} page="managers">
   {view && (
     <>
-      <section class="block" id="managers" aria-label="Managers">
-        <h1 class="painted">Managers</h1>
-        <ul class="roster">
-          {current.map(manager => {
-            const badge = view.badges.find(badge => badge.personId === manager.id);
-            return (
-              <li>
-                <p class="roster-name"><Manager name={manager.name} face /></p>
-                <p class="roster-line">
-                  {manager.facts.championships > 0 && <span class="pennants" aria-label={`${manager.facts.championships} ${manager.facts.championships > 1 ? 'titles' : 'title'}`}>{Array.from({ length: manager.facts.championships }, () => <i aria-hidden="true" />)}</span>}
-                  <span class="roster-record">{manager.facts.record}</span>
-                  <span class="roster-years">{manager.range}</span>
-                </p>
-                {badge && <p class="roster-badge"><strong class="badge">{badge.badge}</strong><a class="badge-stat" href={statHref(Astro, badge)}>{badge.label}</a> <span class="badge-figure">{badge.names && `${badge.names.join(', ')}, `}{badge.figure}{!saysUnit(badge.label, badge.unit) && ` ${badge.unit}`}</span></p>}
-              </li>
-            );
-          })}
-        </ul>
-        {former.length > 0 && <p class="roster-former"><span class="painted">Former</span>{former.map(manager => <span><Manager name={manager.name} face /> <span class="roster-years">{manager.range}</span></span>)}</p>}
-      </section>
-
       <section class="block" id="compare">
-        <h2 class="painted"><span><span id="compare-name">Compare {group.name.toLowerCase()}</span><ShareLink label={`Share ${group.name}`} hash="#compare" /></span></h2>
+        <h1 class="painted" id="managers">
+          <span><span id="compare-name">Managers<span class="unseen">, {group.name}</span></span><ShareLink label={`Share ${group.name}`} hash="#compare" /></span>
+          <a class="roster-link" href="#roster">Roster</a>
+        </h1>
         <nav class="compare-switch" aria-label="Compare">
           {shown.map(entry => <a href={compareHref(Astro, entry.key)} aria-current={entry === group ? 'page' : undefined}>{entry.name}</a>)}
         </nav>
 
-        {group.key === 'legacy' && rating && greatest && (
-          <Diverging id="power-rating" title="Who’s the greatest" heading="h3" unit={rating.unit} rule={`${rating.rule} Solid pennants are titles, hollow ones finals lost.`} left="Below 1,500" right="Above 1,500" rows={greatest} />
+        {group.key === 'legacy' && rating && ratings && (
+          <Diverging id="power-rating" title={rating.label} heading="h2" unit={rating.unit} rule={`${rating.rule} Solid pennants are titles, hollow ones finals lost.`} left="Below 1,500" right="Above 1,500" rows={ratings} />
         )}
         {group.key === 'games' && (
           <>
-            {top && bottom && <Extremes top={top} bottom={bottom} heading="h3" />}
-            {early && late && <Dumbbell id="early-late" title="Fast starters, closers" from={early} to={late} />}
+            {top && bottom && <Extremes top={top} bottom={bottom} heading="h2" />}
+            {early && late && <Dumbbell id="early-late" title="Early vs late win rate" from={early} to={late} />}
           </>
         )}
         {group.key === 'excuses' && view.luck && (
-          <Diverging id="luck" title="Wins vs expected" heading="h3" unit="wins above or below expected" rule={luckRule} left="Unlucky" right="Lucky"
+          <Diverging id="luck" title="Schedule luck" heading="h2" unit="wins above or below expected" rule={luckRule} left="Unlucky" right="Lucky"
             rows={view.luck.map(row => ({ name: row.name, current: row.current, value: row.aboveExpected, figure: `${row.aboveExpected > 0 ? '+' : ''}${fixed(row.aboveExpected, 1)}`, note: `${fixed(row.actual, 1)} won, ${fixed(row.expected, 1)} expected` }))} />
         )}
 
@@ -93,6 +75,29 @@ const luckRule = 'Each completed regular-season week counts as the share of the 
           <Stats labelledby="compare-name" stats={columns} by={group.key === 'legacy' ? ['titles', 'win-rate'] : undefined} />
         </div>
         {group.key === 'excuses' && <ScheduleSwap swap={view.swap} />}
+      </section>
+
+      <section class="block" id="roster">
+        <h2 class="painted">Roster</h2>
+        <ul class="roster">
+          {current.map(manager => {
+            const badge = view.badges.find(badge => badge.personId === manager.id);
+            return (
+              <li>
+                <Manager name={manager.name} face />
+                {badge && <span class="badge">{badge.badge}</span>}
+              </li>
+            );
+          })}
+        </ul>
+        {former.length > 0 && (
+          <>
+            <h3 class="label">Former managers</h3>
+            <ul class="roster">
+              {former.map(manager => <li><Manager name={manager.name} face /><span>{manager.range}</span></li>)}
+            </ul>
+          </>
+        )}
       </section>
     </>
   )}

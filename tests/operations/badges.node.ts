@@ -148,7 +148,7 @@ test('published badges run out in a league with more managers than badges, in li
         ['12', 'Denied', 'Failed claims'],
         ['13', 'Dealmaker', 'Trades'],
         ['14', 'Robbed', 'Losses with 2nd-best score'],
-        ['15', 'Bandit', 'Got away with it'],
+        ['15', 'Bandit', 'Wins with 2nd-worst score'],
         ['16', 'Closer', 'Late win %'],
       ]);
     });

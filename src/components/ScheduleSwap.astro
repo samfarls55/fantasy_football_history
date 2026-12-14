@@ -9,7 +9,7 @@ interface Props { swap: Awaited<ReturnType<typeof readScheduleSwap>> }
 const { swap } = Astro.props;
 ---
 {swap && (
-  <Section id="schedule-swap" title="Schedule swap" heading="h3" query={{ season: swap.year }}>
+  <Section id="schedule-swap" title="Schedule swap" heading="h2" query={{ season: swap.year }}>
     <nav class="seasons" aria-label="Schedule swap season">
       {swap.years.map(year => <a href={compareHref(Astro, 'excuses', 'schedule-swap', { season: year })} aria-current={year === swap.year ? 'true' : undefined}>{year}</a>)}
     </nav>

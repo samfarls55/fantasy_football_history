@@ -34,7 +34,7 @@ const reach = (row: Row) => largest ? Math.max(0.04, 1 - Math.abs(top.value - ro
 // One fixed precision per record so a figure and its runners-up line up; a percentage keeps the precision its category chose (docs/metrics.md).
 const value = (row: Row) => row.shown ?? `${category.signed && row.value > 0 ? '+' : ''}${fixed(row.value, category.displayPrecision)}${category.percent ? '%' : ''}`;
 const unit = category.displayPrecision === 0 && !top.shown ? recordUnit(category.unit, top.value) : category.unit;
-// A row is about a player when a manager did something with him (benched, drafted), or when it ranks players with no manager at all (Curses, Journeyman).
+// A row is about a player when a manager did something with him (benched, drafted), or when it ranks players with no manager at all.
 const player = (row: Row) => verb || (!row.manager && headOf(Astro, row.name)) ? (row.names ?? [row.name]) : null;
 const fared = (row: Row) => row.sides ? 'out-traded' : { won: 'beat', lost: 'lost to', tied: 'tied' }[row.result!];
 // The visitor's own row, and on a manager's page theirs, is marked; a tied game is the opponent's record too.
@@ -97,13 +97,11 @@ const best = Math.max(1, ...(sides ?? []).map(side => side.points));
             {player(row) && headOf(Astro, player(row)![0])
               ? <img class="head" src={headOf(Astro, player(row)![0])} alt="" loading="lazy" />
               : <Face name={row.manager ?? row.name} avatar={row.manager ? faceOf(Astro, row.manager) : null} />}
-            <span class="card-lines">
-              <span class="card-primary">{player(row) ? <Names names={player(row)!} /> : row.manager ? <Manager name={row.manager} /> : row.name}</span>
-              <span class="card-secondary">
-                {player(row) && row.manager && <span><Manager name={row.manager} /></span>}
-                {row.opponent && !verb && <span>{fared(row)} <Manager name={row.opponent} /></span>}
-                {recordWhen(row, verb) && <span>{recordWhen(row, verb)}</span>}
-              </span>
+            <span class="card-primary">{player(row) ? <Names names={player(row)!} /> : row.manager ? <Manager name={row.manager} /> : row.name}</span>
+            <span class="card-secondary">
+              {player(row) && row.manager && <span><Manager name={row.manager} /></span>}
+              {row.opponent && !verb && <span>{fared(row)} <Manager name={row.opponent} /></span>}
+              {recordWhen(row, verb) && <span>{recordWhen(row, verb)}</span>}
             </span>
             <span class="chase-value">{value(row)}<span class="unseen"> {unit}</span></span>
           </li>

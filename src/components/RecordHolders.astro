@@ -1,5 +1,5 @@
 ---
-// Who owns the record book: a bar per manager for the records they lead, fame in solid paint and shame hatched in chalk, most first.
+// Record holders: a bar per manager for the records they lead, fame in solid paint and shame hatched in chalk, most first.
 // Former managers trail under a dashed line, as in the tables. A wide screen sets the bars in two columns, read down then across. The total sits at the tip; the split is in the legend, the tooltip and the words read aloud.
 import Manager from './Manager.astro';
 import Section from './Section.astro';
@@ -11,10 +11,10 @@ const rows = Astro.props.rows.toSorted((a, b) => Number(b.current) - Number(a.cu
 const most = Math.max(1, ...rows.map(total));
 const split = (row: Row) => `${row.fame} fame, ${row.shame} shame`;
 ---
-<Section id="record-holders" title="Who owns the record book">
+<Section id="record-holders" title="Record holders">
   <div class="holders">
     {/* The caption shares the key's line, over the baseline the bars start from. */}
-    <div class="holders-key"><details class="play-how"><summary class="play-unit">records held</summary><p>Every record in this book a manager leads, alone or tied. A tied game counts for both sides.</p></details><span class="key-fame" aria-hidden="true">Fame</span><span class="key-shame" aria-hidden="true">Shame</span></div>
+    <div class="holders-key"><details class="play-how"><summary class="play-unit">records held</summary><p>Each record counts once per holder. Both managers get credit for a tied game.</p></details><span class="key-fame" aria-hidden="true">Fame</span><span class="key-shame" aria-hidden="true">Shame</span></div>
     <ol>
       {rows.map((row, index) => (
         <li class:list={{ former: !row.current }} style={`--i: ${index}`}>
