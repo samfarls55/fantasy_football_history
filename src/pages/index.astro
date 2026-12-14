@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Lookup from '../components/Lookup.astro';
 import { findLeagues } from '../leagues.ts';
+import { cdnCache } from '../league-page.ts';
 
 const username = Astro.url.searchParams.get('u')?.trim() ?? '';
 const lookup = username ? await findLeagues(username) : undefined;
@@ -10,6 +11,7 @@ const leagues = lookup?.leagues;
 // the way back from it asks for the list, so it doesn't send you straight in again.
 const arrive = (id: string) => `/leagues/${id}?${new URLSearchParams({ u: lookup!.name })}`;
 if (leagues?.length === 1 && !Astro.url.searchParams.has('list')) return Astro.redirect(arrive(leagues[0].id));
+Astro.response.headers.set('Cache-Control', cdnCache);
 ---
 <Base title="Rafters | Fantasy football history" full>
   <Fragment slot="endzone">

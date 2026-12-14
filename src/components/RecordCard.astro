@@ -68,8 +68,8 @@ const best = Math.max(1, ...(sides ?? []).map(side => side.points));
         <>
           <span class="card-pic">
             {player(top) && headOf(Astro, player(top)![0])
-              ? <><img class="head" src={headOf(Astro, player(top)![0])} alt="" loading="lazy" />{top.manager && <Face name={top.manager} avatar={faceOf(Astro, top.manager)} />}</>
-              : <Face name={top.manager ?? top.name} avatar={top.manager ? faceOf(Astro, top.manager) : null} />}
+              ? <><img class="head" src={headOf(Astro, player(top)![0], 128)} alt="" loading="lazy" />{top.manager && <Face name={top.manager} avatar={faceOf(Astro, top.manager)} />}</>
+              : <Face name={top.manager ?? top.name} avatar={top.manager ? faceOf(Astro, top.manager, 128) : null} />}
           </span>
           <span class="card-lines">
             <span class="card-primary">{player(top) ? <Names names={player(top)!} /> : top.manager ? <Manager name={top.manager} /> : top.name}</span>

@@ -3,15 +3,23 @@ import { ensureLeague, leagueStorePath } from './leagues.ts';
 import { readSeasons } from './history/read.ts';
 import { withHistorySnapshot } from './history/store.ts';
 import { readPlaces, type Place } from './history/places.ts';
-import { leagueArt } from './history/artwork.ts';
+import { leagueArt, sized, type ArtWidth } from './history/artwork.ts';
 
 type Page = Pick<AstroGlobal, 'params' | 'url'> & Partial<Pick<AstroGlobal, 'locals'>>;
+
+/**
+ * Vercel's CDN answers a page it rendered in the last 10 minutes without running the function, so most visits skip the
+ * function's cold start and the archive read. After that, for up to 12 hours (the archive's own refresh age), it answers
+ * with the page it holds and renders a new one behind it. Browsers keep nothing, and a failed page is never held.
+ */
+export const cdnCache = 'public, max-age=0, s-maxage=600, stale-while-revalidate=43200';
 
 /** Every page under a league opens the same way: import it if needed, then read the places it has a stat for and its whole view from one publication, or say why it can't be shown. */
 export async function openLeague<T>(page: Page & Pick<AstroGlobal, 'response' | 'locals'>, read: (storePath: string) => Promise<T>) {
   const id = page.params.id!;
   const { status, archive } = /^\d+$/.test(id) ? await ensureLeague(id) : { status: 'missing' as const, archive: null };
   if (status === 'ready') {
+    page.response.headers.set('Cache-Control', cdnCache);
     const storePath = leagueStorePath(id);
     // Logos and headshots ride along for every component the page renders.
     page.locals.art = leagueArt(archive!);
@@ -27,14 +35,16 @@ export async function openPage<T>(page: Page & Pick<AstroGlobal, 'response' | 'l
   return { frame: { failure, page: key, league: view?.league, places }, view };
 }
 
-/** A manager's team logo: their custom upload, else their Sleeper avatar. */
-export function faceOf(page: Page, name: string): string | null {
-  return page.locals?.art?.faces.get(name.toLowerCase()) ?? null;
+/** A manager's team logo: their custom upload, else their Sleeper avatar, sized for a circle up to half the width. */
+export function faceOf(page: Page, name: string, width: ArtWidth = 96): string | null {
+  const url = page.locals?.art?.faces.get(name.toLowerCase());
+  return url ? sized(url, width) : null;
 }
 
-/** A player's Sleeper headshot, or his NFL logo for a team defense. */
-export function headOf(page: Page, player: string): string | null {
-  return page.locals?.art?.heads.get(player) ?? null;
+/** A player's Sleeper headshot, or his NFL logo for a team defense, sized like a face. */
+export function headOf(page: Page, player: string, width: ArtWidth = 96): string | null {
+  const url = page.locals?.art?.heads.get(player);
+  return url ? sized(url, width) : null;
 }
 
 /** The Sleeper username the visitor looked up, from ?u=. */

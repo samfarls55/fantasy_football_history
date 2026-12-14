@@ -352,6 +352,8 @@ thead th { font: 800 15px/1.2 var(--text); color: var(--paint); border-bottom: 2
 .stats thead .stat-unit { display: block; max-width: 11rem; margin-left: auto; padding-top: var(--s-1); white-space: normal; font-size: 14px; font-weight: 600; line-height: 1.2; color: var(--chalk); }
 .stats thead .named .stat-label { text-align: left; }
 .stats thead .named .stat-unit { margin-left: 0; }
+/* A range such as W–L stays on one line. A word joiner would do it, but no font here draws one, so the browser fetches the full latin file looking. */
+.unbroken { white-space: nowrap; }
 /* A sort shows one rule above the table. Without JavaScript, follow the label's link. */
 .stat-rules p { display: none; margin: 0 0 var(--s-3); font-size: 15px; line-height: 1.35; color: var(--chalk); }
 .stat-rules strong { color: var(--paint); margin-right: var(--s-2); }
