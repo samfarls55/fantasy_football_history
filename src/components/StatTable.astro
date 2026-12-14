@@ -47,7 +47,7 @@ const sampleOf = (id: string) => counted([...shared].map(column => column.cells.
 // Most managers have been here as long as each other, so only one whose sample differs carries it: that row is the one not to read like for like.
 const usual = [...Map.groupBy(managers.filter(manager => manager.current), manager => sampleOf(manager.id))].sort((a, b) => b[1].length - a[1].length)[0]?.[0];
 const tenure = (id: string) => sampleOf(id) === usual ? undefined : sampleOf(id);
-// The current manager who leads a column of figures stands on darker ground. A lead three or more share is no lead.
+// Highlight the current manager who leads a column of figures. A lead three or more share is no lead.
 const current = managers.filter(manager => manager.current);
 const leads = new Map(columns.filter(column => !column.named).map(column => {
   const values = current.flatMap(manager => column.cells.get(manager.id)?.sort ?? []);

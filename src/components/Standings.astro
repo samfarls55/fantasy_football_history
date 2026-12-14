@@ -15,7 +15,7 @@ const tilt = (row: number, column: number) => `${((row * 7 + column * 13) % 5 - 
 ---
 <Section id="standings" title="All-time standings" board>
   <div class="board-cols" class:list={{ ties }}>
-    <span aria-hidden="true">W</span><span aria-hidden="true">L</span>{ties && <span aria-hidden="true">T</span>}<span aria-hidden="true">Pct</span>
+    <span aria-hidden="true">#</span><span aria-hidden="true">Manager</span><span aria-hidden="true">W</span><span aria-hidden="true">L</span>{ties && <span aria-hidden="true">T</span>}<span aria-hidden="true">Pct</span>
   </div>
   <ol class="board-rows" class:list={{ ties }}>
     {rows.map((row, index) => (
@@ -24,7 +24,7 @@ const tilt = (row: number, column: number) => `${((row * 7 + column * 13) % 5 - 
         <span class="board-who">
           <Manager name={row.name} face />
           {row.years.length > 0 && (
-            <span class="title-banners"><span class="unseen">Champion</span>{row.years.map((year, at) => <span class="title-banner" style={`--k: ${at}`}><span>’{year.slice(2)}</span></span>)}</span>
+            <span class="title-banners"><span class="unseen">Champion</span>{row.years.map(year => <span class="title-banner">’{year.slice(2)}</span>)}</span>
           )}
         </span>
         <span class="board-record"><span class="unseen">Record </span>{row.wins}–{row.losses}{ties && `–${row.ties}`}</span>

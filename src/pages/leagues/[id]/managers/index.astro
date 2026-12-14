@@ -49,11 +49,12 @@ const luckRule = 'Each completed regular-season week counts as the share of the 
   {view && (
     <>
       <section class="block" id="managers" aria-label="Managers">
+        <h1 class="painted">Managers</h1>
         <ul class="roster">
-          {current.map((manager, index) => {
+          {current.map(manager => {
             const badge = view.badges.find(badge => badge.personId === manager.id);
             return (
-              <li style={`--i: ${index}`}>
+              <li>
                 <p class="roster-name"><Manager name={manager.name} face /></p>
                 <p class="roster-line">
                   {manager.facts.championships > 0 && <span class="pennants" aria-label={`${manager.facts.championships} ${manager.facts.championships > 1 ? 'titles' : 'title'}`}>{Array.from({ length: manager.facts.championships }, () => <i aria-hidden="true" />)}</span>}

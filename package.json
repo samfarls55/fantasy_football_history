@@ -21,6 +21,8 @@
   "dependencies": {
     "@astrojs/node": "11.1.9",
     "@astrojs/vercel": "11.0.22",
+    "@fontsource-variable/oswald": "^5.3.1",
+    "@fontsource-variable/sofia-sans-semi-condensed": "^5.3.1",
     "@vercel/blob": "2.9.0",
     "astro": "7.4.2"
   },

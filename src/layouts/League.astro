@@ -8,6 +8,12 @@ import type { LeagueFailure } from '../leagues.ts';
 
 interface Props { title: string; failure: LeagueFailure | null; league?: string; page?: PageKey; full?: boolean }
 const { title, failure, league, page: current, full = false } = Astro.props;
+const icons = {
+  rafters: 'M5 3h14v18l-7-4-7 4z M9 8h6m-6 4h6',
+  records: 'M7 3h10v5c0 9-10 9-10 0z M7 5H3v2q0 5 5 5m9-7h4v2q0 5-5 5m-4 3v5m-4 1h8',
+  rivalries: 'm3 3 4 1 12 12-3 3L4 7z M14 21l7-7m-4 3 4 4M15 8l3-4 3-1-1 4-4 4M8 14l-5 7m0-7 7 7',
+  managers: 'M15 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM3 21v-2c0-6 16-6 16 0v2M18 5q5 3 0 6m2 4q3 1 3 5',
+};
 const username = viewer(Astro);
 // The mark leads back to the username's leagues, or to the lookup.
 const leagues = username ? `/?${new URLSearchParams({ u: username, list: '' })}` : '/';
@@ -19,7 +25,12 @@ const leagues = username ? `/?${new URLSearchParams({ u: username, list: '' })}`
         <a class="top-mark" href={leagues} aria-label={username ? `${username}’s leagues` : 'Find your league'}><img src="/logo.svg" alt="" width="1091" height="1048" /></a>
         <a class="top-league" href={pageHref(Astro, 'rafters')}>{league}</a>
         <nav class="tabs" aria-label="League">
-          {pages.map(({ key, name }) => <a href={pageHref(Astro, key)} aria-current={key === current ? 'page' : undefined}>{name}</a>)}
+          {pages.map(({ key, name }) => (
+            <a href={pageHref(Astro, key)} aria-current={key === current ? 'page' : undefined}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d={icons[key]} /></svg>
+              {name}
+            </a>
+          ))}
         </nav>
       </div>
       <p class="copied" role="status"></p>
