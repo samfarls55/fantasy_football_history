@@ -171,7 +171,7 @@ h3.painted { font-size: clamp(30px, 4.5vw, 44px); }
   transition: background-size 420ms cubic-bezier(.2, .7, .2, 1), color 200ms ease-out, text-decoration-color 160ms ease-out;
 }
 .me { background-size: 100% 100%; color: var(--ink-on-paint); text-shadow: none; }
-:is(.ladder-who, .winners, .meetings h3, table th) > [data-person]:first-child { margin-left: -0.12em; }
+:is(.ladder-who, .meetings h3, table th) > [data-person]:first-child { margin-left: -0.12em; }
 /* Every name opens that manager's page, and its heavy weight already says so, so a name rests bare.
    A pointer or focus draws a paint line under it, scaled to its size; a marked name keeps its paint instead. */
 a[data-person] {
@@ -284,15 +284,11 @@ img.head { object-fit: cover; object-position: 50% 15%; background: #fff; }
 .chase .card-secondary { grid-column: 3 / -1; grid-row: 2; }
 .chase .card-secondary:empty { display: none; }
 .chase-value { grid-column: 4; grid-row: 1; font-weight: 800; font-size: 16px; white-space: nowrap; }
-.card-body > .play-next { margin-top: var(--s-3); }
 /* Faces where a name leads a row: the tables, the charts, the grid, the streaks and the trades. */
 :is(.stats, .grid) th .face { --face: 22px; }
 :is(.diverging-who, .extreme-who, .dumbbell-who, .pair-name) .face { --face: 22px; }
 .grid-top .face { display: none; }
-/* A name in the line under a runner-up's, so the two targets grow away from each other. */
-.next-when a[data-person]::before { inset: 0 min(0px, (100% - 44px) / 2) min(0px, 100% - 44px); }
-li:has(.next-when > a) .next-who a::before { inset: min(0px, 100% - 44px) min(0px, (100% - 44px) / 2) 0; }
-/* Runners-up wait behind a chalked count with a caret; opening it turns the caret down and paints the count. */
+/* Open the full list of belt reigns or manager ranks. */
 .play-next { margin-top: var(--s-2); }
 .play-next summary, .every-rank > summary, .play-how summary { position: relative; cursor: pointer; list-style: none; }
 .play-next summary::-webkit-details-marker, .every-rank > summary::-webkit-details-marker, .play-how summary::-webkit-details-marker { display: none; }
@@ -315,22 +311,10 @@ li:has(.next-when > a) .next-who a::before { inset: min(0px, 100% - 44px) min(0p
 .play-how summary:hover, .play-how[open] summary { color: var(--paint); }
 .play-how p { margin-top: 0; max-width: 32ch; font-size: 15px; line-height: 1.35; color: var(--chalk); }
 .play-how[open] p { animation: rise 320ms cubic-bezier(.2, .7, .2, 1) both; }
-/* Each runner-up reads like the leader, small: its rank, then value, who and when under each other.
-   A row naming two managers sets its lines a full 44px apart, so a wrap never puts one name's target over the other's. */
 .play-next ol { display: grid; grid-template-columns: auto auto minmax(0, 1fr); column-gap: var(--s-3); margin: var(--s-2) 0 0; padding: 0; list-style: none; color: var(--chalk); overflow-wrap: anywhere; }
 .play-next li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; padding: var(--s-1) 0; }
 .play-next[open] li { animation: rise 320ms cubic-bezier(.2, .7, .2, 1) both; }
 .play-next[open] li + li { animation-delay: 60ms; }
-.next-rank { font-weight: 800; color: var(--paint); }
-.next-value { font-weight: 800; color: var(--paint); }
-/* A runner-up's unit is the leader's, shown once above; here it is only read aloud. */
-.next-unit { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.next-who { grid-column: 3; }
-.next-who:has(a + a) { line-height: max(var(--tap), 1.45em); }
-.winners:has(a + a) { line-height: max(var(--tap), 1.45em); }
-/* Dates hold together with no-break spaces, so a season's longer line can still wrap. */
-.next-when { grid-column: 3; font-size: 15px; line-height: 1.3; color: var(--chalk); }
-.next-who:has(a + a) + .next-when { margin-top: calc(var(--tap-pad) * -0.67); }
 
 /* Tables: column labels over the goal line, a faint yard line under each manager, a painted line to close.
    Labels are sentences as often as words, so every table sets them in the sans like the figures under them.
@@ -342,14 +326,11 @@ th, td { padding: var(--s-3) 7px; text-align: right; }
 th:last-child, td:last-child { padding-right: 0; }
 th:first-child, td:first-child { text-align: left; padding-left: 0; }
 thead th { font: 800 15px/1.2 var(--text); color: var(--paint); border-bottom: 2px solid var(--chalk-line); }
-/* Each column's label opens its rule, dotted like every rule's opener, and its unit sits under it in chalk unless the label already says it.
-   With JS the label is a full-width button that sorts its column and shows its rule on one line under the labels, so a rule never widens its column. */
 /* A stat table's columns keep one gap between them, and a column of names stands a little further off the figures before it. */
 .stats :is(th, td) { padding-inline: var(--s-5) 0; }
 .stats :is(th, td).named { padding-left: 40px; }
 /* A table of many columns wraps its labels sooner, so the columns stay narrow enough to keep a clear gap between them. */
 .stats.many :is(th, td) { padding-left: 20px; }
-.stats.many :is(th, td).named { padding-left: 32px; }
 .stats.many thead .stat-label { max-width: 6.5rem; }
 .stats :is(th, td):first-child { padding-left: 0; }
 .stats :is(th, td):last-child:not(.named) { padding-right: 6px; }
@@ -361,40 +342,34 @@ thead th { font: 800 15px/1.2 var(--text); color: var(--paint); border-bottom: 2
 .stats thead button { padding: 0; border: 0; background: none; cursor: pointer; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; }
 .stats thead button:hover .stat-label { text-decoration: underline 1px; text-underline-offset: 4px; }
 .stats [aria-sort] { color: var(--gold); }
-/* The sorted column carries a caret pointing the way it runs. */
-.stats thead th[aria-sort] .stat-label::after { content: '\00a0\25BE'; }
-.stats thead th[aria-sort='ascending'] .stat-label::after { content: '\00a0\25B4'; }
+/* The sorted column carries an arrow pointing the way it runs. */
+.stats thead th[aria-sort] .stat-label::after { content: '\00a0\2193'; }
+.stats thead th[aria-sort='ascending'] .stat-label::after { content: '\00a0\2191'; }
 .stats thead th[id] .stat-label { text-decoration: underline dotted var(--chalk-line) 1px; text-underline-offset: 4px; }
-.stats thead .stat-how summary { cursor: pointer; list-style: none; }
-.stats thead .stat-how summary::-webkit-details-marker { display: none; }
+.stats thead a { color: inherit; text-decoration: none; }
 /* A unit the label already says leaves its line empty, so every label of a table still ends on one line. */
 .stats thead .stat-unit:empty::before { content: '\00a0'; }
 .stats thead .stat-unit { display: block; max-width: 11rem; margin-left: auto; padding-top: var(--s-1); white-space: normal; font-size: 14px; font-weight: 600; line-height: 1.2; color: var(--chalk); }
 .stats thead .named .stat-label { text-align: left; }
 .stats thead .named .stat-unit { margin-left: 0; }
-.stat-rule { margin: 0; max-width: 40ch; white-space: normal; font: 400 15px/1.35 var(--text); color: var(--chalk); }
-/* Without JS a rule opens in its column, as narrow as it can. */
-.stats thead .stat-how .stat-rule { width: min(11rem, 40vw); margin: var(--s-1) 0 10px auto; }
-.stats thead .named .stat-how .stat-rule { margin-left: 0; }
-/* With JS it opens on the line under the labels, held at the sideline while the table scrolls under it. */
-.stat-rules td { padding: var(--s-2) 0 var(--s-3); text-align: left; border-bottom: 1px solid var(--chalk-faint); }
-.stat-rules .stat-rule { position: sticky; left: 0; width: min(40ch, 100vw - 40px); animation: rise 320ms cubic-bezier(.2, .7, .2, 1) both; }
+/* A sort shows one rule above the table. Without JavaScript, follow the label's link. */
+.stat-rules p { display: none; margin: 0 0 var(--s-3); font-size: 15px; line-height: 1.35; color: var(--chalk); }
+.stat-rules strong { color: var(--paint); margin-right: var(--s-2); }
+.stat-rules .selected, .stat-rules:not(:has(.selected)) :target { display: block; }
 .stats thead th:target { box-shadow: 0 -6px 0 var(--paint); }
 .stats tbody :is(th, td) { vertical-align: baseline; line-height: 1.25; }
 /* A figure is what a row is read for, so it is heavier than the sample under it. */
-.stats td:not(.named) .stat-figure { font-size: 18px; font-weight: 600; }
+.stats td .stat-figure { font-size: 18px; font-weight: 600; }
 /* Highlight the leading figure regardless of which end of the scale leads. */
 .stats td.lead .stat-figure { color: var(--mint); font-weight: 800; }
 .stat-sample { display: block; font-size: 15px; line-height: 1.3; color: var(--chalk); }
 .stats .stat-sample { font-size: 14px; }
-/* Names read from the left, each one whole; several share a line while the column has room. The figure under them carries its chances beside it. */
+/* Keep each name together if it fits. Long ties wrap inside the column, keeping counts aligned across the row. */
+.one { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
 .stat-text { font-weight: 600; white-space: normal; }
-.one { white-space: nowrap; }
-.names-rest .one { display: block; }
 .stats .named { text-align: left; }
-.named .stat-sample { display: inline; }
-.names-rest { margin: 0; }
-.names-rest summary { font-size: 15px; }
+.named .stat-sample { display: inline; margin-left: var(--s-1); }
+.named .stat-text { width: max-content; max-width: 11.5rem; color: var(--chalk); font-size: 16px; }
 tbody th { font-weight: 800; font-size: 18px; }
 tbody tr { border-bottom: 1px solid var(--chalk-faint); }
 .stats tbody tr:last-child { border-bottom: 4px solid var(--paint); }
@@ -402,7 +377,7 @@ tr:not(.former) + .former { border-top: 2px dashed var(--chalk-faint); }
 tr.former { color: var(--chalk); }
 .former-mark { display: block; font-weight: 400; line-height: 1.3; font-size: 14px; color: var(--chalk); }
 tr.former th { font-weight: 600; }
-@media (min-width: 900px) { .stats .former-mark { display: inline; margin-left: var(--s-2); } }
+@media (min-width: 900px) { .stats:not(.many) .former-mark { display: inline; margin-left: var(--s-2); } }
 /* A title is fame, so its count is heavier than the zeros around it. Oswald stays off table figures: its 1 reads as a bar at this size. A zero stays a zero: a dash here means missing data. */
 .stats [data-column='titles']:not([data-sort='0']) .stat-figure { font-weight: 800; }
 /* Too narrow for every column, the managers hold the left edge like a sideline and the stats run under them.
@@ -792,7 +767,6 @@ tr.former th { font-weight: 600; }
   .extremes li { padding-bottom: 4px; }
   .trade-ring { width: min(100% - 11rem, 26rem); }
   tbody th { font-size: 17px; }
-  .several .stat-sample { display: block; }
   /* The table runs on to the edge of the screen, so the next column shows before the fade. */
   .table-wrap { margin-right: -20px; padding-right: 20px; scroll-padding-inline: 9rem 48px; }
   @keyframes more { from, 90% { --more: 28px; } to { --more: 0px; } }
@@ -1108,11 +1082,6 @@ tr.former th { font-weight: 600; }
 .dumbbell-line .b, .dumbbell-head span:last-child::before { background: var(--mint); border-color: var(--mint); }
 .dumbbell-figure { text-align: right; font-size: 16px; color: var(--chalk); }
 strong.dumbbell-figure { font-size: 18px; color: var(--paint); }
-
-/* The trade map's list: pairs who traded more than once, then the single trades waiting behind their count on the same yard lines. */
-.trade-list { align-self: start; }
-.trade-list summary { margin-block: var(--s-2); }
-.trade-list details .trade-pairs { border-top: 0; }
 
 @media (max-width: 760px) {
   :root { --top-h: 101px; }

@@ -66,8 +66,6 @@ export interface CategoryDefinition {
   shame?: boolean;
   /** Player records: what the manager did with the player. */
   verb?: string;
-  /** What to call the places past third, which wait in a disclosure under the bars. */
-  rest?: string;
   scope: 'games' | 'none' | 'regular'; order?: 'ascending' | 'descending'; completedSeasons?: boolean;
   candidates: (archive: Archive, selection: RecordSelection) => RecordCandidate[];
 }
@@ -156,7 +154,7 @@ export const recordCategories: CategoryDefinition[] = [
     rule: 'The most points a pick from the second half of the rounds scored in the drafter’s regular-season starting lineups that season. Finished seasons with a snake or linear draft of full rosters; known keepers don’t count.' },
   { key: 'worst-bust', name: 'Worst first-round pick', group: 'Players', place: 'draft', unit: 'points as a starter', displayPrecision: 2, verb: 'drafted', shame: true, scope: 'regular', order: 'ascending', completedSeasons: true, candidates: pickCandidates('worst-bust'),
     rule: 'The fewest points a first-round pick scored in the drafter’s regular-season starting lineups that season. Finished seasons with a snake or linear draft of full rosters; known keepers don’t count.' },
-  { key: 'titles-by-slot', name: 'Titles by draft slot', group: 'Seasons', place: 'draft', unit: 'titles', displayPrecision: 0, rest: 'Other slots', scope: 'none', completedSeasons: true, candidates: slotCandidates,
+  { key: 'titles-by-slot', name: 'Titles by draft slot', group: 'Seasons', place: 'draft', unit: 'titles', displayPrecision: 0, scope: 'none', completedSeasons: true, candidates: slotCandidates,
     rule: 'Champions who drafted from that slot. Seasons with a snake or linear draft of full rosters.' },
 ];
 export const recordSorts = ['rank', 'name', 'newest', 'oldest', 'value-asc'] as const;
@@ -288,4 +286,3 @@ export async function readRecordCollection(options: { storePath?: string } = {})
     return { ...category, displayPrecision: view.category.displayPrecision, leaders: view.leaders, href: categoryHref(category.key) };
   }) }));
 }
-

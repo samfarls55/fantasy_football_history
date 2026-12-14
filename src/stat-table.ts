@@ -18,7 +18,7 @@ export interface StatCell {
   sort: number;
   /** Several names share the figure: "24 each". */
   each?: boolean;
-  /** Whom the figure is about, above it. */
+  /** Whom the figure is about, below it. */
   names?: string[];
   /** The chances behind the figure, below it. */
   sample?: string;
