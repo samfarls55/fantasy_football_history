@@ -111,7 +111,6 @@ a.retry { margin-top: 28px; font-size: 24px; }
   margin-top: var(--s-3); font-size: clamp(36px, 6vw, 72px); overflow-wrap: anywhere;
   animation: spray 900ms cubic-bezier(.2, .7, .2, 1) both;
 }
-:is(.league-name, .manager-name) .share { font-size: 28px; }
 .league-years { margin-top: var(--s-2); font-family: var(--display); font-weight: 700; font-size: 28px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--chalk); }
 
 /* Field: sidelines with hash marks. */
@@ -149,14 +148,6 @@ h3.painted { font-size: clamp(30px, 4.5vw, 44px); }
 .tabs a:hover, .tabs a[aria-current] { color: var(--gold); }
 .tabs a[aria-current]::before { content: ''; position: absolute; inset: auto 0 -1px; height: 3px; background: currentColor; }
 .tabs a:focus-visible { outline-offset: -3px; }
-/* Confirmations are chalk notes under the bar, so they never cover the tabs.
-   Empty, the note is clipped rather than hidden, so the live region stays in the accessibility tree and announces each one. */
-.copied {
-  display: flex; align-items: center; height: 52px;
-  font-family: var(--text); font-weight: 600; font-size: 20px; line-height: 1.1; color: var(--chalk);
-}
-.copied:not(:empty) { border-bottom: 1px solid var(--chalk-faint); animation: rise 220ms ease-out both; }
-.copied:empty { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
 /* A mistyped name's way out, a failed page's retry, the seasons of a grid and the way to every reign: painted labels on a chalk underline. */
 :is(.miss > a, .retry, .seasons a, .belt-all) {
   display: inline-flex; align-items: center; justify-content: center; min-height: max(var(--tap), 28px); min-width: var(--tap); padding: 0 4px;
@@ -205,17 +196,6 @@ a[data-person]::before { content: ''; position: absolute; inset: min(-12px, (100
   background: repeating-linear-gradient(90deg, var(--paint) 0 2px, transparent 2px 5px);
 }
 
-/* The share mark stays faint beside the record's name; ::after stretches it to a 44px target. */
-/* The word joiner in ShareLink keeps the icon with the last word. */
-.share { position: relative; margin-left: 8px; font: 400 20px/1 var(--text); text-decoration: none; color: var(--chalk-quiet); transition: color 160ms ease-out, opacity 160ms ease-out; }
-/* Where a pointer can hover, a share mark waits for it on its own heading or record, so a page isn't dotted with them. A column's sits inside its opened rule, so it stays. */
-@media (hover: hover) {
-  .share { opacity: 0; }
-  :is(h1, h2, h3, .play):hover .share, .share:focus-visible, :is(.play-how, .stat-rule) .share { opacity: 1; }
-}
-.share svg { width: 1em; height: 1em; vertical-align: -.16em; }
-.share::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
-.share:hover, .share:focus-visible { color: var(--paint); }
 .play-unit { font-size: 17px; font-weight: 600; color: var(--chalk); }
 /* A short pair of jersey stripes marks each section. */
 .field > .block > :is(h1, h2).painted {
@@ -251,8 +231,6 @@ img.head { object-fit: cover; object-position: 50% 15%; background: #fff; }
   animation: rise 420ms ease-out both; animation-delay: calc(var(--i) * 40ms);
 }
 .card-title { align-self: end; font: 800 20px/1.15 var(--text); color: var(--paint); }
-.card-title .share { opacity: 1; }
-.card-title .share:hover { color: var(--gold); }
 /* A linked record lands with its yard line chalked fresh and thick, then settling back. Without motion the fresh line stays. */
 .card:target::after {
   content: ''; position: absolute; left: 0; right: 0; top: -6px; height: 6px; background: var(--paint);
@@ -789,7 +767,6 @@ tr.former th { font-weight: 600; }
 @media (max-width: 600px) {
   .plays { grid-template-columns: 1fr; }
   .plays .play::before { content: none; }
-  .copied { padding-left: 8px; font-size: 17px; }
 }
 @media (max-width: 560px) {
   /* A rank is two lines on a phone: the stat, then the figure, the line and the place. */
@@ -843,11 +820,6 @@ tr.former th { font-weight: 600; }
   min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   font: 600 24px/1.3 var(--display); text-transform: uppercase; letter-spacing: 0.02em; color: var(--paint); text-decoration: none;
 }
-.top .copied {
-  position: absolute; left: 50%; top: calc(100% + 14px); translate: -50% 0; height: auto; padding: 10px 18px; white-space: nowrap;
-  background: var(--endzone-b); border: 2px solid var(--paint); border-radius: 2px;
-}
-.top .copied:not(:empty) { border-bottom: 2px solid var(--paint); }
 /* A page with nothing in its end zone starts on the field, right under the bar. */
 .endzone:not(:has(.endzone-inner > *)) { display: none; }
 

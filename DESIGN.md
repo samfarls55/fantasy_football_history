@@ -34,7 +34,7 @@ Every manager name is the one `Manager` link. Every picture comes from one looku
 
 Every record uses the same card with three slots, top to bottom (`RecordCard.astro`):
 
-1. **The name,** as a heading with a share link.
+1. **The name.** Use a plain heading. Keep the record ID on the card so existing links still open it.
 2. **The holder's plate:** a dark panel. The figure opens it, big, with its unit **always on the line under it**. Under a hairline sits who holds it: picture, bold name, then one chalk line of manager, opponent, and when.
 3. **The chase:** everyone else on the podium, numbered by rank. Each row repeats the plate's name line at a smaller size, with its value on the right and a bar under it. The bar's length shows how close the row came to the record. A tie for the record is another "1", with its own date.
 

@@ -7,7 +7,6 @@ import Dumbbell from '../../../../components/Dumbbell.astro';
 import Extremes from '../../../../components/Extremes.astro';
 import Manager from '../../../../components/Manager.astro';
 import ScheduleSwap from '../../../../components/ScheduleSwap.astro';
-import ShareLink from '../../../../components/ShareLink.astro';
 import Stats from '../../../../components/Stats.astro';
 import { compareHref, defaultGroup, findGroup, fixed, groups, openPage } from '../../../../league-page.ts';
 import { readBadges } from '../../../../history/badges.ts';
@@ -50,7 +49,7 @@ const luckRule = 'Actual wins minus expected wins in completed regular seasons. 
     <>
       <section class="block" id="compare">
         <h1 class="painted" id="managers">
-          <span><span id="compare-name">Managers<span class="unseen">, {group.name}</span></span><ShareLink label={`Share ${group.name}`} hash="#compare" /></span>
+          <span id="compare-name">Managers<span class="unseen">, {group.name}</span></span>
           <a class="roster-link" href="#roster">Roster</a>
         </h1>
         <nav class="compare-switch" aria-label="Compare">

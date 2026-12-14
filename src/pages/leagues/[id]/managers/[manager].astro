@@ -5,7 +5,6 @@ import Manager from '../../../../components/Manager.astro';
 import Miss from '../../../../components/Miss.astro';
 import Rank from '../../../../components/Rank.astro';
 import Records from '../../../../components/Records.astro';
-import ShareLink from '../../../../components/ShareLink.astro';
 import { faceOf, fixed, groups, isViewer, leagueHref, managerHref, openLeague, placeGroup, saysUnit, statHref } from '../../../../league-page.ts';
 import { readBadges } from '../../../../history/badges.ts';
 import { beltRule, readManagerBelt } from '../../../../history/belt.ts';
@@ -92,7 +91,7 @@ const EveryRankWrapper = split ? 'details' : 'div';
         {/* Name, years and badge share as few lines as fit, so Finishes makes the first screen. */}
         <div class="manager-head">
           <Face name={page.manager.name} avatar={faceOf(Astro, page.manager.name)} />
-          <h1 class="manager-name"><span data-person class:list={[{ me: isViewer(Astro, page.manager.name) }]}>{page.manager.name}{isViewer(Astro, page.manager.name) && <span class="unseen"> (you)</span>}</span><ShareLink label={`Share ${page.manager.name}`} /></h1>
+          <h1 class="manager-name"><span data-person class:list={[{ me: isViewer(Astro, page.manager.name) }]}>{page.manager.name}{isViewer(Astro, page.manager.name) && <span class="unseen"> (you)</span>}</span></h1>
           <div class="manager-meta">
             <p class="league-years">{page.manager.range}{!page.manager.current && ', former manager'}</p>
             {/* The badge is who they are in this league, so it sits with the name, beside the stat that earned it. */}
@@ -166,7 +165,7 @@ const EveryRankWrapper = split ? 'details' : 'div';
         {page.facing && (
           <div class="meetings" id="vs">
             <div class="meetings-head">
-            <h3><Manager name={page.manager.name} /> vs <Manager name={page.facing.name} /><ShareLink label={`Share ${page.manager.name} vs ${page.facing.name}`} query={{ vs: page.facing.name }} hash="#vs" /></h3>
+            <h3><Manager name={page.manager.name} /> vs <Manager name={page.facing.name} /></h3>
             <p class="meetings-record">{page.facing.record}<span class="unseen"> {page.facing.ties ? 'wins–losses–ties' : 'wins–losses'}</span></p>
             </div>
             <ol>

@@ -8,7 +8,6 @@ import Manager from './Manager.astro';
 import Names from './Names.astro';
 import RecordContext from './RecordContext.astro';
 import RecordWho from './RecordWho.astro';
-import ShareLink from './ShareLink.astro';
 import { faceOf, fixed, headOf, isViewer } from '../league-page.ts';
 import type { CardView } from '../history/records.ts';
 import { recordUnit, recordWhen } from '../history/wording.ts';
@@ -47,7 +46,7 @@ const sides = top.sides?.toSorted((a, b) => b.points - a.points);
 const best = Math.max(1, ...(sides ?? []).map(side => side.points));
 ---
 <li id={category.key} class="card" style={`--i: ${index}`}>
-  <Title class="card-title">{category.name}<ShareLink label={`Share ${category.name}`} hash={`#${category.key}`} /></Title>
+  <Title class="card-title">{category.name}</Title>
   <div class="card-body">
     <div class:list={['card-plate', { mine: viewers(top) }]}>
       <div class="card-figure">
