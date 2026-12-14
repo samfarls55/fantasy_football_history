@@ -6,8 +6,6 @@
 import Face from './Face.astro';
 import Manager from './Manager.astro';
 import Names from './Names.astro';
-import RecordContext from './RecordContext.astro';
-import RecordWho from './RecordWho.astro';
 import { faceOf, fixed, headOf, isViewer } from '../league-page.ts';
 import type { CardView } from '../history/records.ts';
 import { recordUnit, recordWhen } from '../history/wording.ts';
@@ -22,13 +20,10 @@ const { view: { category, rows, leaders }, heading: Title, index } = Astro.props
 type Row = typeof rows[number];
 const verb = category.verb;
 const top = leaders[0];
-// The chase: whoever shares the record, then second and third, three rows at most. Ranks are shared by ties, so whatever doesn't fit waits behind its count.
+// Show everyone on the podium, keeping the featured manager first on their page.
 const chasers = [...leaders.slice(1), ...rows.filter(row => row.rank > 1 && row.rank <= 3)];
-const shown = chasers.slice(0, 3);
-const tied = chasers.slice(3);
-const rest = category.rest ? rows.filter(row => row.rank > 3) : [];
 // A bar runs the length of the record; its fill falls short by the gap from the record over the card's largest figure, so where lowest wins the leader's is still longest.
-const largest = Math.max(...[top, ...shown].map(row => Math.abs(row.value)));
+const largest = Math.max(...[top, ...chasers].map(row => Math.abs(row.value)));
 const reach = (row: Row) => largest ? Math.max(0.04, 1 - Math.abs(top.value - row.value) / largest) : 1;
 // One fixed precision per record so a figure and its runners-up line up; a percentage keeps the precision its category chose (docs/metrics.md).
 const value = (row: Row) => row.shown ?? `${category.signed && row.value > 0 ? '+' : ''}${fixed(row.value, category.displayPrecision)}${category.percent ? '%' : ''}`;
@@ -41,7 +36,6 @@ const named = (name?: string) => name !== undefined && (isViewer(Astro, name) ||
 const mine = (row: Row) => named(row.manager) || (row.shared === true && named(row.opponent));
 // The plate rings only the visitor's own record: on a manager's page every plate is theirs, so a ring there would say nothing.
 const viewers = (row: Row) => [row.manager, row.shared ? row.opponent : undefined, ...(row.sides ?? []).map(side => side.manager)].some(name => name !== undefined && isViewer(Astro, name));
-const involves = (row: Row) => [row.manager, row.opponent, ...(row.winners ?? []).map(winner => winner.manager)].some(named);
 const sides = top.sides?.toSorted((a, b) => b.points - a.points);
 const best = Math.max(1, ...(sides ?? []).map(side => side.points));
 ---
@@ -88,9 +82,9 @@ const best = Math.max(1, ...(sides ?? []).map(side => side.points));
         </>
       )}
     </div>
-    {shown.length > 0 && (
+    {chasers.length > 0 && (
       <ol class="chase">
-        {shown.map(row => (
+        {chasers.map(row => (
           <li class:list={{ mine: mine(row) }} style={`--bar: ${reach(row).toFixed(3)}`}>
             <span class="chase-rank">{row.rank}</span>
             {player(row) && headOf(Astro, player(row)![0])
@@ -107,13 +101,5 @@ const best = Math.max(1, ...(sides ?? []).map(side => side.points));
         ))}
       </ol>
     )}
-    {[{ more: tied, label: `${tied.length} more tied` }, { more: rest, label: category.rest }].filter(({ more }) => more.length > 0).map(({ more, label }) => (
-      <details class="play-next" open={more.some(involves)}>
-        <summary>{label}</summary>
-        <ol>
-          {more.map(row => <li><span class="next-rank">{row.rank}</span><span class="next-value">{value(row)} <span class="next-unit">{unit}</span></span><span class="next-who"><RecordWho row={row} verb={verb} /></span><RecordContext class="next-when" row={row} verb={verb} precision={category.displayPrecision} /></li>)}
-        </ol>
-      </details>
-    ))}
   </div>
 </li>

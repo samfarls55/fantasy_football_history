@@ -38,7 +38,7 @@ Every record uses the same card with three slots, top to bottom (`RecordCard.ast
 2. **The holder's plate:** a dark panel. The figure opens it, big, with its unit **always on the line under it**. Under a hairline sits who holds it: picture, bold name, then one chalk line of manager, opponent, and when.
 3. **The chase:** everyone else on the podium, numbered by rank. Each row repeats the plate's name line at a smaller size, with its value on the right and a bar under it. The bar's length shows how close the row came to the record. A tie for the record is another "1", with its own date.
 
-More rows wait behind a disclosure ("2 more tied", "Every season").
+Show everyone tied for first, second or third in the chase after the holder.
 
 - **Trades:** the holder is a ledger instead, one row per side, most points first. Each row shows the side's face and name, its points, the headshots and names of the players it got, and a bar for its share of the best side's points. Nothing depends on how many sides or players there are, so a four-team trade reads like a two-team one.
 - **Card widths:** every card has the same width. A section's short last row leaves room beside it.
@@ -47,6 +47,7 @@ More rows wait behind a disclosure ("2 more tied", "Every season").
 ## Charts and tables
 
 - Keep each chart's unit below its title. The unit opens the counting rule.
+- Keep dropdowns out of tables. Show the figure first and list every tied name beneath it. Sorting a column shows its counting rule above the table.
 - Put former managers below a dashed line. Keep names in view when a table scrolls sideways.
 - The record book uses solid mint bars for fame and hatching for shame. A leading figure gets the same treatment regardless of which end of the scale leads.
 - The rivalry grid prints the record in each cell. Green means more wins, amber more losses. The farther the win rate is from .500, the stronger the color. The schedule swap grid outlines the actual record.
