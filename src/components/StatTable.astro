@@ -64,7 +64,7 @@ const leads = new Map(columns.filter(column => !column.named).map(column => {
         {columns.map(column => (
           <th scope="col" id={column.key} class:list={{ named: column.named }} style={share(column.named)} data-better={column.better} aria-sort={column === keys[0] ? column.better === 'higher' ? 'descending' : 'ascending' : undefined}>
             <a href={`#${column.key}-rule`}><span class="stat-label">{column.label.replace(' %', '\u00a0%')}</span></a>
-            <span class="stat-unit">{!saysUnit(column.label, column.unit) && column.unit.replaceAll('–', '⁠–⁠')}</span>
+            <span class="stat-unit">{!saysUnit(column.label, column.unit) && column.unit.split(/(\S*–\S*)/).map((part, index) => index % 2 ? <span class="unbroken">{part}</span> : part)}</span>
           </th>
         ))}
       </tr>
