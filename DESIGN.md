@@ -10,7 +10,7 @@ Use the tokens in `src/styles/site.css`.
 - Cream (`--paint`) marks the visitor's name and titles. Use chalk (`--chalk`) for dates, units and samples.
 - Gold (`--gold`) marks the lookup button, current tab, titles and section stripes.
 - Mint (`--mint`) picks out figures, including record values. A record's name tells you whether to brag about it.
-- Oswald sets section headings, years and big figures. Sofia Sans Semi Condensed sets names, body copy, table figures and navigation. Both fonts ship with the site.
+- Oswald sets section headings, years and big figures. Sofia Sans Semi Condensed sets names, body copy, table figures and navigation. Both fonts ship with the site, cut to the characters its copy uses (ADR 0006).
 - A pair of gold jersey stripes marks a section. Chart and record names use sentence case inside it.
 - Banners unfurl once. Bars grow from their baseline. Respect reduced motion.
 

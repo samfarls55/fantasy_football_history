@@ -28,6 +28,7 @@ Read PRODUCT.md first, and DESIGN.md before changing anything a visitor sees, th
 - `npm run dev` serves the site locally; league pages import on first visit.
 - `npm run refresh` imports `SLEEPER_LEAGUE_ID` into `MUSEUM_STORE_PATH` from the command line.
 - `npm test` runs the engine tests against controlled provider fixtures, with no network.
+- `npm run fonts` rewrites the cut fonts in `src/fonts/`; see ADR 0006 for when.
 
 ## Development scratch
 

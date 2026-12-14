@@ -90,7 +90,7 @@ const EveryRankWrapper = split ? 'details' : 'div';
       <>
         {/* Name, years and badge share as few lines as fit, so Finishes makes the first screen. */}
         <div class="manager-head">
-          <Face name={page.manager.name} avatar={faceOf(Astro, page.manager.name)} />
+          <Face name={page.manager.name} avatar={faceOf(Astro, page.manager.name, 192)} />
           <h1 class="manager-name"><span data-person class:list={[{ me: isViewer(Astro, page.manager.name) }]}>{page.manager.name}{isViewer(Astro, page.manager.name) && <span class="unseen"> (you)</span>}</span></h1>
           <div class="manager-meta">
             <p class="league-years">{page.manager.range}{!page.manager.current && ', former manager'}</p>

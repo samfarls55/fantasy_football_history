@@ -17,7 +17,7 @@ const username = viewer(Astro);
 // The mark leads back to the username's leagues, or to the lookup.
 const leagues = username ? `/?${new URLSearchParams({ u: username, list: '' })}` : '/';
 ---
-<Base title={failure === 'missing' ? 'League not found' : failure ? 'Rafters' : title} back={failure ? { href: leagues, label: username ? `${username}’s leagues` : 'Find your league' } : undefined} full={full || !!failure}>
+<Base title={failure === 'missing' ? 'League not found' : failure ? 'Rafters' : title} back={failure ? { href: leagues, label: username ? `${username}’s leagues` : 'Find your league' } : undefined} full={full || !!failure} display={!failure}>
   {!failure && (
     <header class="top" slot="top">
       <div class="top-inner">

@@ -26,5 +26,6 @@ Production runs on Vercel at https://rafters-ff.vercel.app, deployed with `verce
 - [docs/research/2026-11-03-sleeper-coverage.md](docs/research/2026-11-03-sleeper-coverage.md): the November 2026 audit of one league's Sleeper data.
 - [ADR 0002](docs/adr/0002-on-demand-league-imports.md): on-demand imports and the per-league archive.
 - [ADR 0004](docs/adr/0004-shared-archives-on-vercel-blob.md): archives on Vercel Blob in production.
+- [ADR 0006](docs/adr/0006-page-weight-and-cdn-cache.md): sized images, cut fonts and pages held at Vercel's CDN.
 
 Project-authored code and documentation use the [MIT license](LICENSE). Artwork, source data and dependencies keep the rights described in [third-party notices](THIRD_PARTY_NOTICES.md).

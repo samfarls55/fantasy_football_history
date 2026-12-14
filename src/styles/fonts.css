@@ -1,0 +1,17 @@
+/* Written by scripts/subset-fonts.ts. */
+@font-face {
+  font-family: 'Oswald Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 700;
+  src: url(../fonts/oswald-text.woff2) format('woff2-variations');
+  unicode-range: U+0020-007E,U+00A0,U+00B7,U+2013,U+2014,U+2018,U+2019,U+201C,U+201D,U+2026,U+2060,U+2212;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 1 1000;
+  src: url(../fonts/sofia-text.woff2) format('woff2-variations');
+  unicode-range: U+0020-007E,U+00A0,U+00B7,U+2013,U+2014,U+2018,U+2019,U+201C,U+201D,U+2026,U+2060,U+2212;
+}

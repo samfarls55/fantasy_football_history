@@ -39,7 +39,7 @@ const { frame, view } = await openPage(Astro, 'rafters', async storePath => {
     const before = standings[index - 1];
     row.rank = before && before.current === row.current && before.winPercentage === row.winPercentage ? before.rank : index + 1;
   });
-  return { plates, standings, managers: managers.map(({ id, name, avatar, current }) => ({ id, name, avatar, current })), belt: (await readBelt({ storePath }))!,
+  return { plates, standings, managers: managers.map(({ id, name, current }) => ({ id, name, current })), belt: (await readBelt({ storePath }))!,
     manager: named?.id ? nameOf.get(named.id)! : null, missed: named && !named.id ? { name: markParam!, suggestion: named.suggestion } : null };
 });
 // The browser carries the fragment along, so #vs and #rivalries land on the manager's page too.
