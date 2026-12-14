@@ -1,25 +1,24 @@
-/* The page is a football field seen from above: end zone, mowed turf, chalk. */
+/* Stadium at night. The stats sit on a quiet field below the lights. */
 :root {
-  /* Turf, light and chalk are tuned together: chalk text holds 4.5:1 on either stripe and under the light. */
-  --turf-a: #246a30;
-  --turf-b: #1f5e2a;
-  --endzone-a: #133f24;
-  --endzone-b: #0f351e;
-  --paint: #f8f8f3;
-  --chalk: #e2f0e1;
-  --chalk-faint: rgba(248, 248, 243, 0.22);
-  /* Large text and icons only: 3:1 on the turf. */
-  --chalk-quiet: rgba(248, 248, 243, 0.62);
-  /* The hairline under a definition or a secondary link. */
-  --chalk-line: rgba(248, 248, 243, 0.42);
+  --turf-a: #103031;
+  --turf-b: #081c20;
+  --endzone-a: #113436;
+  --endzone-b: #0d2d30;
+  --paint: #fff9e8;
+  --chalk: #b1c9c6;
+  --chalk-faint: rgb(185 225 213 / 15%);
+  --chalk-quiet: #91aaa7;
+  --chalk-line: rgb(185 225 213 / 48%);
+  --mint: #79e0bc;
+  --gold: #ffcc55;
   /* One spacing scale. Every gap on the field is one of these. */
   --s-1: 4px;   /* a painted figure to the line under it */
   --s-2: 8px;   /* the parts of one record */
   --s-3: 12px;  /* a caption to what it labels; a list row's padding */
   --s-4: 20px;  /* a heading to its content */
   --s-5: 24px;  /* either side of a rule; the gutters of lists and tables */
-  --s-6: 48px;  /* the goal line to the first block; a run of cards to its neighbours */
-  --s-7: 72px;  /* between sections */
+  --s-6: 36px;  /* the goal line to the first block; a run of cards to its neighbours */
+  --s-7: 56px;  /* between sections */
   --gutter: 56px; /* between the two halves of a row */
   /* The sticky top bar's height, which every anchor clears. */
   --top-h: 72px;
@@ -27,21 +26,16 @@
      so both are zero there and every gap that would have counted the air reads the same on either. */
   --tap: 44px;
   --tap-pad: 12px;
-  /* The lookup button and nothing else: yellow is a call to act, never a judgment. 4:1 on the lightest turf, so large text alone. */
-  --yellow: #ffd21f;
-  --yellow-deep: #d9a900;
   --leather: #7b3a1c;
-  --ink-on-paint: #123f24;
-  --ink-on-yellow: #1a1600;
-  --stencil: 'Big Shoulders Stencil Display', Impact, sans-serif;
-  --text: 'Sofia Sans Semi Condensed', 'Arial Narrow', sans-serif;
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0.08 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --link: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M8.5 11.5l3-3M7 9.5l-2 2a2.8 2.8 0 004 4l2-2M13 10.5l2-2a2.8 2.8 0 00-4-4l-2 2'/%3E%3C/svg%3E");
+  --ink-on-paint: #092426;
+  --display: 'Oswald Variable', Impact, sans-serif;
+  --text: 'Sofia Sans Semi Condensed Variable', 'Arial Narrow', sans-serif;
+
   color-scheme: dark;
 }
 
 @media (pointer: fine) { :root { --tap: 0px; --tap-pad: 0px; } }
-@media (max-width: 560px) { :root { --s-6: 40px; --s-7: 56px; --gutter: 24px; } }
+@media (max-width: 560px) { :root { --s-6: 28px; --s-7: 44px; --gutter: 24px; } }
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -52,17 +46,9 @@ body {
   color: var(--paint);
   font: 400 17px/1.45 var(--text);
   font-variant-numeric: tabular-nums;
-  background:
-    radial-gradient(ellipse 120% 60% at 50% 0%, rgba(255, 255, 230, 0.06), transparent 70%),
-    radial-gradient(ellipse 140% 100% at 50% 50%, transparent 55%, rgba(0, 20, 5, 0.45) 100%),
-    repeating-linear-gradient(180deg, var(--turf-a) 0 160px, var(--turf-b) 160px 320px);
-  background-attachment: fixed, fixed, scroll;
+  background: var(--turf-b);
 }
-/* Grass grain over everything, under nothing interactive. */
-body::before {
-  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
-  background-image: var(--grain); opacity: 0.6; mix-blend-mode: multiply;
-}
+::selection { color: var(--turf-b); background: var(--mint); }
 body > * { position: relative; z-index: 1; }
 a { color: inherit; }
 h1, h2, h3, h4, p { margin: 0; }
@@ -70,63 +56,72 @@ h1, h2, h3, h4, p { margin: 0; }
 :where(ul, ol, fieldset) { margin: 0; padding: 0; }
 h1, h2, h3, h4 { text-wrap: balance; }
 p { text-wrap: pretty; }
-/* Focus is white paint, like the tab bar's current mark: 5.4:1 on the lightest turf, 11:1 on the end zone. Yellow is kept for the lookup button. */
-:focus-visible { outline: 3px solid var(--paint); outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 /* Read aloud, never painted: what the field says with color alone. */
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .painted {
-  font-family: var(--stencil); font-weight: 900; text-transform: uppercase; letter-spacing: 0.02em; line-height: 0.9;
+  font-family: var(--display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; line-height: 0.9;
   color: var(--paint);
 }
 
-/* End zone: pinstripes, the league name painted in, a thick goal line underneath. */
+/* The floodlights stay on opposite sides at every aspect ratio. */
 .endzone {
-  background:
-    repeating-linear-gradient(135deg, var(--endzone-a) 0 26px, var(--endzone-b) 26px 52px);
-  border-bottom: 12px solid var(--paint);
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.3);
+  isolation: isolate; position: relative; overflow: clip;
+  background: radial-gradient(ellipse at 50% 110%, #246558, transparent 80%), linear-gradient(#071e22, #0c3939);
+  border-bottom: 1px solid var(--chalk-faint);
 }
-.endzone.full { min-height: 100vh; border-bottom: 0; }
+.endzone::before, .endzone::after {
+  content: ''; position: absolute; z-index: -2; top: 0; width: 36%; aspect-ratio: 540/560;
+  mask-image: linear-gradient(transparent, black 16% 80%, transparent);
+  background: url('/floodlights.svg') center / 100% 100%; pointer-events: none;
+}
+.endzone::before { left: -5%; }
+.endzone::after { right: -5%; transform: scaleX(-1); }
+.endzone.full {
+  display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; min-height: calc(100svh - var(--header, 0px)); border: 0;
+  padding: 56px 20px max(18svh, 80px);
+  background: url('/stadium.svg') center bottom / 100% 46svh no-repeat,
+    radial-gradient(ellipse at 50% 84%, #367866, transparent 65%), linear-gradient(#05171f, #0e3839 70%);
+}
+.top + .endzone.full { --header: var(--top-h); }
+.full::before, .full::after { z-index: -1; top: auto; bottom: 36svh; height: min(48svh, 49vw); width: auto; }
+.full::before { left: 2%; }
+.full::after { right: 2%; }
+.full .endzone-inner { width: min(100%, 580px); padding: 0; text-align: center; }
 .field:not(:has(*)) { display: none; }
 .endzone-inner, .field { max-width: 1120px; margin: 0 auto; padding-left: 20px; padding-right: 20px; }
 .endzone-inner { padding-bottom: 32px; }
 .site { padding-top: 10px; }
 .site a {
   display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px;
-  font-family: var(--stencil); font-weight: 700; font-size: 18px; letter-spacing: 0.06em; text-transform: uppercase;
+  font-family: var(--display); font-weight: 700; font-size: 18px; letter-spacing: 0.06em; text-transform: uppercase;
   gap: 8px; text-decoration: none; color: var(--chalk); overflow-wrap: anywhere;
 }
 .site a:hover { color: var(--paint); }
 .notice { margin-top: 24px; max-width: 56ch; font-size: 20px; color: var(--paint); overflow-wrap: anywhere; }
 /* A league that can't be shown: the reason first, then the lookup to pick it again. */
 .failure {
-  padding-top: 13vh; max-width: 14ch; font-size: clamp(48px, 8vw, 112px); line-height: 0.95; overflow-wrap: anywhere;
-  text-shadow: 0 4px 0 rgba(0, 0, 0, 0.25); animation: spray 900ms cubic-bezier(.2, .7, .2, 1) both;
+  font-size: clamp(36px, 5vw, 64px); line-height: 1.12; overflow-wrap: anywhere;
 }
-.failure ~ .lookup { padding-top: 0; }
-.failure ~ .lookup .lookup-row { margin-top: 40px; }
 a.retry { margin-top: 28px; font-size: 24px; }
 
 .league-name { text-shadow: 0 4px 0 rgba(0, 0, 0, 0.25); }
 .league-name {
-  margin-top: var(--s-3); font-size: clamp(56px, 10.5vw, 136px); overflow-wrap: anywhere;
+  margin-top: var(--s-3); font-size: clamp(36px, 6vw, 72px); overflow-wrap: anywhere;
   animation: spray 900ms cubic-bezier(.2, .7, .2, 1) both;
 }
 :is(.league-name, .manager-name) .share { font-size: 28px; }
-.league-years { margin-top: var(--s-2); font-family: var(--stencil); font-weight: 700; font-size: 28px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--chalk); }
+.league-years { margin-top: var(--s-2); font-family: var(--display); font-weight: 700; font-size: 28px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--chalk); }
 
 /* Field: sidelines with hash marks. */
 .field { flex: 1 0 auto; width: 100%; padding-bottom: 96px; position: relative; z-index: 2; }
 .field::before, .field::after {
-  content: ''; position: absolute; top: 0; bottom: 0; width: 22px; pointer-events: none;
-  background:
-    linear-gradient(var(--paint), var(--paint)) no-repeat,
-    repeating-linear-gradient(180deg, var(--chalk-faint) 0 3px, transparent 3px 32px);
-  background-size: 6px 100%, 100% 100%;
+  content: ''; position: absolute; top: 0; bottom: 0; width: 16px; pointer-events: none;
+  background: repeating-linear-gradient(var(--chalk-faint) 0 2px, transparent 2px 32px);
 }
-.field::before { left: -40px; background-position: left top, left top; }
-.field::after { right: -40px; background-position: right top, right top; }
+.field::before { left: -40px; border-left: 1px solid var(--chalk-faint); }
+.field::after { right: -40px; border-right: 1px solid var(--chalk-faint); }
 /* One rule spaces the field. Blocks stand a section apart, and the first sits a short drive off the goal line. A run of record cards pads itself
    by one rule gap, top and bottom, so it stands that much closer to its neighbours and its first title lands where a heading would. */
 .field > * + * { margin-top: var(--s-7); }
@@ -144,39 +139,38 @@ a.retry { margin-top: 28px; font-size: 24px; }
 @media (min-width: 1100px) { .field > .plays:first-child > .play:nth-child(3) { border-top-color: transparent; } }
 h2.painted { font-size: clamp(40px, 6vw, 64px); }
 h3.painted { font-size: clamp(30px, 4.5vw, 44px); }
-.tabs { position: relative; display: flex; justify-content: space-between; }
+.tabs { display: flex; gap: 28px; margin-left: auto; }
 .tabs a {
-  position: relative; display: flex; align-items: center; min-height: 64px; min-width: 44px; padding: 4px 0 0; white-space: nowrap;
-  font-family: var(--stencil); font-weight: 700; font-size: 22px; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1;
-  text-decoration: none; color: var(--chalk);
+  position: relative; display: flex; gap: 8px; align-items: center; min-height: 71px;
+  font: 600 18px/1 var(--text); color: var(--chalk); text-decoration: none;
   transition: color 160ms ease-out;
 }
-/* The current tab is painted and thickens the goal line above it, so it reads without color. */
-.tabs a:hover, .tabs a[aria-current] { color: var(--paint); }
-.tabs a[aria-current]::before { content: ''; position: absolute; left: 0; right: 0; top: -4px; height: 9px; background: var(--paint); }
-.tabs a:focus-visible { outline-offset: -5px; }
+.tabs svg { width: 20px; height: 20px; }
+.tabs a:hover, .tabs a[aria-current] { color: var(--gold); }
+.tabs a[aria-current]::before { content: ''; position: absolute; inset: auto 0 -1px; height: 3px; background: currentColor; }
+.tabs a:focus-visible { outline-offset: -3px; }
 /* Confirmations are chalk notes under the bar, so they never cover the tabs.
    Empty, the note is clipped rather than hidden, so the live region stays in the accessibility tree and announces each one. */
 .copied {
   display: flex; align-items: center; height: 52px;
   font-family: var(--text); font-weight: 600; font-size: 20px; line-height: 1.1; color: var(--chalk);
 }
-.copied:not(:empty) { border-bottom: 2px solid var(--chalk-faint); animation: rise 220ms ease-out both; }
+.copied:not(:empty) { border-bottom: 1px solid var(--chalk-faint); animation: rise 220ms ease-out both; }
 .copied:empty { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
 /* A mistyped name's way out, a failed page's retry, the seasons of a grid and the way to every reign: painted labels on a chalk underline. */
 :is(.miss > a, .retry, .seasons a, .belt-all) {
   display: inline-flex; align-items: center; justify-content: center; min-height: max(var(--tap), 28px); min-width: var(--tap); padding: 0 4px;
-  font-family: var(--stencil); font-weight: 700; font-size: 18px; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1;
+  font-family: var(--display); font-weight: 700; font-size: 18px; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1;
   color: var(--chalk); text-decoration: underline 2px var(--chalk-quiet); text-underline-offset: 5px;
 }
 :is(.miss > a, .retry, .seasons a, .belt-all):hover { color: var(--paint); text-decoration-color: var(--paint); }
 
-/* A manager is their Sleeper handle, so it is set as typed, in the heavy sans, wherever it appears: stencil caps
+/* A manager is their Sleeper handle, so it is set as typed, in the heavy sans, wherever it appears: condensed caps
    would turn o into 0 and l into 1. Around it, headings, figures, years and labels stay in paint. */
 [data-person] {
   font-family: var(--text); font-weight: 800; text-transform: none; letter-spacing: 0; font-variant-numeric: proportional-nums;
 }
-/* The visitor's own name, the one they looked up, gets white paint rolled behind it, read in the end zone's ink.
+/* The visitor's own name, the one they looked up, gets cream paint rolled behind it, read in the end zone's ink.
    Every name carries the padding, marked or not, so the paint never moves a line; the paint clears the next word by a full space.
    A name that starts a line pulls back so its letters stay on the column edge. */
 .me, [data-person] {
@@ -204,7 +198,6 @@ a[data-person]::before { content: ''; position: absolute; inset: min(-12px, (100
   display: inline-block; flex: none; position: relative; width: 58px; height: 34px; border-radius: 50%;
   background: radial-gradient(ellipse at 40% 30%, #a65530, var(--leather) 60%, #4f220f);
   box-shadow: 0 6px 8px rgba(0, 0, 0, 0.35);
-  animation: toss 700ms cubic-bezier(.2, .8, .3, 1.2) both; animation-delay: calc(var(--i) * var(--step) + 500ms);
 }
 .ball::before { content: ''; position: absolute; left: 18px; right: 18px; top: 15px; height: 3px; background: var(--paint); border-radius: 2px; }
 .ball::after {
@@ -213,30 +206,25 @@ a[data-person]::before { content: ''; position: absolute; inset: min(-12px, (100
 }
 
 /* The share mark stays faint beside the record's name; ::after stretches it to a 44px target. */
-/* It's drawn behind padding on a character that can't break away, so it never leaves the last word for a line of its own. */
+/* The word joiner in ShareLink keeps the icon with the last word. */
 .share { position: relative; margin-left: 8px; font: 400 20px/1 var(--text); text-decoration: none; color: var(--chalk-quiet); transition: color 160ms ease-out, opacity 160ms ease-out; }
 /* Where a pointer can hover, a share mark waits for it on its own heading or record, so a page isn't dotted with them. A column's sits inside its opened rule, so it stays. */
 @media (hover: hover) {
   .share { opacity: 0; }
   :is(h1, h2, h3, .play):hover .share, .share:focus-visible, :is(.play-how, .stat-rule) .share { opacity: 1; }
 }
-.share::before { content: '0'; padding-left: 1em; background: currentColor; -webkit-mask: var(--link) no-repeat 0 50% / 1em; mask: var(--link) no-repeat 0 50% / 1em; }
-/* Forced colors drop the background the mark is painted with, so it takes the system's link color instead. */
-@media (forced-colors: active) { .share::before { forced-color-adjust: none; background: LinkText; } }
+.share svg { width: 1em; height: 1em; vertical-align: -.16em; }
 .share::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
 .share:hover, .share:focus-visible { color: var(--paint); }
 .play-unit { font-size: 17px; font-weight: 600; color: var(--chalk); }
-/* Two levels of heading, never alike. A section is an end zone: its name painted big on a pinstriped band over a goal line.
-   A board (the Rafters tab's standings and belt) bolts its sign across its own top edge instead.
-   Anything titled inside a section, a record card or a chart, wears a label: small, upper case, chalk. */
-.field > .block:not(.board) > h2.painted {
-  margin: 0 -20px; padding: 22px 20px 16px; font-size: clamp(48px, 7vw, 84px); line-height: 0.85;
-  background: repeating-linear-gradient(135deg, var(--endzone-a) 0 26px, var(--endzone-b) 26px 52px);
-  border-bottom: 8px solid var(--paint); box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.7);
+/* A short pair of jersey stripes marks each section. */
+.field > .block > :is(h1, h2).painted {
+  display: flex; align-items: center; gap: 14px; font-size: clamp(28px, 4vw, 42px); line-height: 1.14;
 }
-.field > .block:not(.board) + .block:not(.board) { margin-top: var(--s-7); }
-.label, .block .block > :is(h2, h3).painted { font: 800 15px/1.2 var(--text); text-transform: uppercase; letter-spacing: 0.06em; color: var(--chalk); }
-
+.field > .block > :is(h1, h2).painted::before {
+  content: ''; flex: none; width: 4px; height: .85em; border-inline: 5px solid var(--gold); transform: skew(-14deg); margin-left: 4px;
+}
+.label, .block .block > :is(h2, h3).painted { font: 800 19px/1.2 var(--text); color: var(--paint); letter-spacing: 0; text-transform: none; }
 /* A face is a manager's team logo on a coin; a head is a player's headshot, whose white ground reads as a chalk coin.
    Each takes its size from where it sits. A name that a row or card is about carries its face; a name mentioned in passing doesn't. */
 .face, .head {
@@ -247,7 +235,7 @@ a[data-person]::before { content: ''; position: absolute; inset: min(-12px, (100
 .face { margin-right: 0.4em; }
 .face img { width: 100%; height: 100%; object-fit: cover; }
 img.head { object-fit: cover; object-position: 50% 15%; background: #fff; }
-.face > span { font: 900 calc(var(--face) * 0.48)/1 var(--stencil); color: var(--ink-on-paint); }
+.face > span { font: 700 calc(var(--face) * 0.48)/1 var(--display); color: var(--ink-on-paint); }
 
 /* The record card: the same three slots on every record, top to bottom.
    1. Its name, as a label.
@@ -256,29 +244,31 @@ img.head { object-fit: cover; object-position: 50% 15%; background: #fff; }
    Every name line follows one formula: a picture of whoever the line is about (the player on a player record, the manager otherwise),
    the name in bold, then the manager, opponent and when in chalk. A trade's holder is a ledger instead: a row per side, any number of sides.
    Cards keep one width, so a short last row leaves turf rather than a stretched card; names and plates line up across a row. */
-.cards { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); column-gap: var(--gutter); row-gap: var(--s-6); }
+.cards { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 20px; }
 .card {
   position: relative; min-width: 0; display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0;
-  padding-top: var(--s-4); border-top: 3px dashed var(--chalk-faint);
+  padding: 18px; border-radius: 10px; border: 1px solid var(--chalk-faint); background: #0d282c;
   animation: rise 420ms ease-out both; animation-delay: calc(var(--i) * 40ms);
 }
-.card-title { align-self: end; font: 800 15px/1.2 var(--text); text-transform: uppercase; letter-spacing: 0.06em; color: var(--chalk); }
+.card-title { align-self: end; font: 800 20px/1.15 var(--text); color: var(--paint); }
+.card-title .share { opacity: 1; }
+.card-title .share:hover { color: var(--gold); }
 /* A linked record lands with its yard line chalked fresh and thick, then settling back. Without motion the fresh line stays. */
 .card:target::after {
   content: ''; position: absolute; left: 0; right: 0; top: -6px; height: 6px; background: var(--paint);
   transform-origin: left; animation: land 2600ms 300ms cubic-bezier(.3, .7, .2, 1) both;
 }
-.card-body { margin-top: var(--s-2); }
+.card-body { margin-top: var(--s-3); }
 .card-plate {
   display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: var(--s-3); align-items: center;
-  padding: var(--s-3); border-radius: 8px; background: rgba(0, 20, 5, 0.32); box-shadow: inset 0 0 0 1px rgba(248, 248, 243, 0.08);
+  padding: 16px; border-radius: 6px; background: linear-gradient(120deg, #16423f, #123435);
 }
 /* The visitor's own record is ringed in paint. */
 .card-plate.mine { box-shadow: inset 0 0 0 3px var(--paint); }
 .card-figure { grid-column: 1 / -1; margin-bottom: var(--s-3); padding-bottom: var(--s-3); border-bottom: 2px solid rgba(248, 248, 243, 0.1); }
-.card-value { display: block; font-family: var(--stencil); font-weight: 900; font-size: 64px; line-height: 0.9; }
+.card-value { display: block; font: 700 clamp(40px, 12vw, 50px)/1.1 var(--display); color: var(--mint); overflow-wrap: anywhere; }
 .card-figure .play-how { margin-top: var(--s-1); }
-.card-figure .play-how summary { display: inline-flex; min-height: 0; font: 700 13px/1.3 var(--text); text-transform: uppercase; letter-spacing: 0.06em; color: var(--chalk); }
+.card-figure .play-how summary { display: inline-flex; min-height: 0; font: 600 16px/1.3 var(--text); color: var(--chalk); }
 .card-figure .play-how p { margin-top: var(--s-1); }
 .card-pic { position: relative; width: 52px; height: 52px; }
 .card-pic > :is(.face, .head) { --face: 52px; margin: 0; box-shadow: 0 0 0 3px var(--paint); }
@@ -295,7 +285,7 @@ img.head { object-fit: cover; object-position: 50% 15%; background: #fff; }
 .ledger li::after { content: ''; grid-column: 2 / -1; height: 6px; margin-top: 4px; border-radius: 1px; background: linear-gradient(90deg, var(--chalk-quiet) calc(var(--bar) * 100%), var(--chalk-faint) 0); }
 .ledger li:first-child::after { background: linear-gradient(90deg, var(--paint) calc(var(--bar) * 100%), var(--chalk-faint) 0); }
 .ledger-who { font-size: 16px; font-weight: 800; }
-.ledger-points { font: 900 22px/1 var(--stencil); }
+.ledger-points { font: 700 22px/1 var(--display); }
 .ledger-got { grid-column: 2 / -1; display: flex; align-items: center; gap: var(--s-2); min-width: 0; margin-top: 4px; }
 .ledger-stack { display: flex; flex: none; }
 .ledger-stack .head { --face: 24px; box-shadow: 0 0 0 2px var(--endzone-b); }
@@ -306,11 +296,11 @@ img.head { object-fit: cover; object-position: 50% 15%; background: #fff; }
 .chase { list-style: none; display: grid; gap: var(--s-3); margin-top: var(--s-4); }
 .chase li { display: grid; grid-template-columns: 14px 28px minmax(0, 1fr) auto; column-gap: var(--s-2); align-items: center; }
 .chase li > :is(.face, .head) { --face: 28px; margin: 0; }
-.chase li::after { content: ''; grid-column: 2 / -1; height: 5px; margin-top: 6px; border-radius: 1px; background: linear-gradient(90deg, var(--chalk-quiet) calc(var(--bar) * 100%), var(--chalk-faint) 0); }
+.chase li::after { content: ''; grid-column: 2 / -1; height: 3px; margin-top: 6px; border-radius: 1px; background: linear-gradient(90deg, var(--chalk-quiet) calc(var(--bar) * 100%), var(--chalk-faint) 0); }
 .chase li.mine::after { background: linear-gradient(90deg, var(--paint) calc(var(--bar) * 100%), var(--chalk-faint) 0); }
-.chase-rank { font: 900 18px/1 var(--stencil); color: var(--chalk-quiet); }
-.chase .card-primary { font-size: 15px; }
-.chase .card-secondary { font-size: 13px; }
+.chase-rank { font: 600 17px/1 var(--display); color: var(--chalk); }
+.chase .card-primary { font-size: 16px; }
+.chase .card-secondary { font-size: 14px; }
 .chase-value { font-weight: 800; font-size: 16px; white-space: nowrap; }
 .card-body > .play-next { margin-top: var(--s-3); }
 /* Faces where a name leads a row: the tables, the charts, the grid, the streaks and the trades. */
@@ -332,7 +322,7 @@ li:has(.next-when > a) .next-who a::before { inset: min(0px, 100% - 44px) min(0p
 :is(.play-next summary, .every-rank > summary)::after { content: ''; position: absolute; inset: -9px -10px; }
 .play-next summary, .every-rank > summary {
   display: inline-flex; align-items: center; gap: 6px; min-height: 26px;
-  font-family: var(--stencil); font-weight: 700; font-size: 17px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--chalk);
+  font-family: var(--display); font-weight: 700; font-size: 17px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--chalk);
   transition: color 160ms ease-out;
 }
 :is(.play-next summary, .every-rank > summary)::before {
@@ -373,7 +363,7 @@ table { width: 100%; border-collapse: collapse; white-space: nowrap; font-size: 
 th, td { padding: var(--s-3) 7px; text-align: right; }
 th:last-child, td:last-child { padding-right: 0; }
 th:first-child, td:first-child { text-align: left; padding-left: 0; }
-thead th { font: 800 15px/1.2 var(--text); color: var(--paint); border-bottom: 6px solid var(--paint); }
+thead th { font: 800 15px/1.2 var(--text); color: var(--paint); border-bottom: 2px solid var(--chalk-line); }
 /* Each column's label opens its rule, dotted like every rule's opener, and its unit sits under it in chalk unless the label already says it.
    With JS the label is a full-width button that sorts its column and shows its rule on one line under the labels, so a rule never widens its column. */
 /* A stat table's columns keep one gap between them, and a column of names stands a little further off the figures before it. */
@@ -392,6 +382,7 @@ thead th { font: 800 15px/1.2 var(--text); color: var(--paint); border-bottom: 6
 .stats thead .stat-label { display: inline-block; max-width: 10rem; white-space: normal; text-align: right; text-wrap: balance; }
 .stats thead button { padding: 0; border: 0; background: none; cursor: pointer; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; }
 .stats thead button:hover .stat-label { text-decoration: underline 1px; text-underline-offset: 4px; }
+.stats [aria-sort] { color: var(--gold); }
 /* The sorted column carries a caret pointing the way it runs. */
 .stats thead th[aria-sort] .stat-label::after { content: '\00a0\25BE'; }
 .stats thead th[aria-sort='ascending'] .stat-label::after { content: '\00a0\25B4'; }
@@ -408,14 +399,14 @@ thead th { font: 800 15px/1.2 var(--text); color: var(--paint); border-bottom: 6
 .stats thead .stat-how .stat-rule { width: min(11rem, 40vw); margin: var(--s-1) 0 10px auto; }
 .stats thead .named .stat-how .stat-rule { margin-left: 0; }
 /* With JS it opens on the line under the labels, held at the sideline while the table scrolls under it. */
-.stat-rules td { padding: var(--s-2) 0 var(--s-3); text-align: left; border-bottom: 2px solid var(--chalk-faint); }
+.stat-rules td { padding: var(--s-2) 0 var(--s-3); text-align: left; border-bottom: 1px solid var(--chalk-faint); }
 .stat-rules .stat-rule { position: sticky; left: 0; width: min(40ch, 100vw - 40px); animation: rise 320ms cubic-bezier(.2, .7, .2, 1) both; }
 .stats thead th:target { box-shadow: 0 -6px 0 var(--paint); }
 .stats tbody :is(th, td) { vertical-align: baseline; line-height: 1.25; }
 /* A figure is what a row is read for, so it is heavier than the sample under it. */
 .stats td:not(.named) .stat-figure { font-size: 18px; font-weight: 600; }
-/* The current manager who leads a column stands on a patch of darker ground, as a better record does in the grids. */
-.stats td.lead .stat-figure { padding: 2px 0; background: rgba(0, 20, 5, 0.38); box-shadow: -6px 0 0 rgba(0, 20, 5, 0.38), 6px 0 0 rgba(0, 20, 5, 0.38); font-weight: 800; }
+/* Highlight the leading figure regardless of which end of the scale leads. */
+.stats td.lead .stat-figure { color: var(--mint); font-weight: 800; }
 .stat-sample { display: block; font-size: 15px; line-height: 1.3; color: var(--chalk); }
 .stats .stat-sample { font-size: 14px; }
 /* Names read from the left, each one whole; several share a line while the column has room. The figure under them carries its chances beside it. */
@@ -427,14 +418,14 @@ thead th { font: 800 15px/1.2 var(--text); color: var(--paint); border-bottom: 6
 .names-rest { margin: 0; }
 .names-rest summary { font-size: 15px; }
 tbody th { font-weight: 800; font-size: 18px; }
-tbody tr { border-bottom: 2px solid var(--chalk-faint); }
+tbody tr { border-bottom: 1px solid var(--chalk-faint); }
 .stats tbody tr:last-child { border-bottom: 4px solid var(--paint); }
-tr:not(.former) + .former { border-top: 3px dashed var(--chalk-faint); }
+tr:not(.former) + .former { border-top: 2px dashed var(--chalk-faint); }
 tr.former { color: var(--chalk); }
 .former-mark { display: block; font-weight: 400; line-height: 1.3; font-size: 14px; color: var(--chalk); }
 tr.former th { font-weight: 600; }
 @media (min-width: 900px) { .stats .former-mark { display: inline; margin-left: var(--s-2); } }
-/* A title is fame, so its count is heavier than the zeros around it. Stencil is kept off table figures: its 1 reads as a bar at this size. A zero stays a zero: a dash here means missing data. */
+/* A title is fame, so its count is heavier than the zeros around it. Oswald stays off table figures: its 1 reads as a bar at this size. A zero stays a zero: a dash here means missing data. */
 .stats [data-column='titles']:not([data-sort='0']) .stat-figure { font-weight: 800; }
 /* Too narrow for every column, the managers hold the left edge like a sideline and the stats run under them.
    Turf fades in at the right edge while columns remain, and the sideline shades once anything has passed under it. */
@@ -454,13 +445,13 @@ tr.former th { font-weight: 600; }
 
 /* A grid of records, every manager by every other. The names over the columns read level on two steps, every other one raised, so a name can run over its neighbours' columns. */
 /* Every column is the same width, and the grid fills the field until its columns are comfortably wide; a big league's scrolls. */
-.grid { table-layout: fixed; width: 100%; min-width: calc(142px + var(--n) * 54px); max-width: calc(142px + var(--n) * 96px); font-size: 18px; }
+.grid { table-layout: fixed; width: 100%; min-width: calc(172px + var(--n) * 68px); max-width: calc(142px + var(--n) * 96px); font-size: 18px; }
 .grid th, .grid td { padding: 0; }
 .grid thead td { width: 172px; }
 .grid tbody th { white-space: nowrap; }
 .grid td { position: relative; height: 48px; padding: 0 4px; text-align: center; color: var(--chalk); }
 .grid thead :is(th, td) { height: auto; border-bottom: 0; padding-bottom: 8px; vertical-align: bottom; text-align: left; }
-.grid thead tr:last-child th { border-bottom: 6px solid var(--paint); }
+.grid thead tr:last-child th { border-bottom: 2px solid var(--chalk-line); }
 /* The side names keep whole up to two fifths of a phone; only a longer handle wraps. */
 .grid th:first-child { max-width: max(132px, 18vw); padding-right: 10px; white-space: normal; }
 .grid thead th[scope='colgroup'] { padding-left: 14px; }
@@ -475,8 +466,14 @@ tr.former th { font-weight: 600; }
 .grid-top::after { content: ''; position: absolute; left: calc(50% - 1px); top: calc(100% + 3px); width: 2px; height: 10px; background: var(--chalk-line); }
 .grid thead th.raised .grid-top::after { height: 38px; }
 .grid :is(tbody th, .grid-top) { font-family: var(--text); font-weight: 800; font-size: 17px; line-height: 1.2; letter-spacing: 0; text-transform: none; color: var(--paint); }
-/* A better record is a patch of darker, bolder ground and the actual one is chalked around, so neither needs color, white paint or yellow. */
-.grid .better { background: rgba(0, 20, 5, 0.34); font-weight: 800; color: var(--paint); }
+/* The matchups use the margin above or below .500. Schedule swap outlines the actual record. */
+.grid td:has(a) {
+  --green: rgb(37 193 144 / calc(var(--edge) * .95));
+  background: linear-gradient(var(--green), var(--green)), rgb(247 153 76 / calc(var(--edge) * -.8)); color: var(--paint);
+  box-shadow: inset 0 0 0 1px var(--turf-b); border-radius: 4px;
+}
+.grid td:has(a:hover, a:focus-visible) { box-shadow: inset 0 0 0 2px var(--gold); }
+.grid .better { background: #174a40; font-weight: 800; color: var(--paint); }
 .grid .actual { box-shadow: inset 0 0 0 2px var(--chalk); color: var(--paint); }
 .grid td a { display: flex; align-items: center; justify-content: center; min-height: 44px; text-decoration: underline 1px var(--chalk-line); text-underline-offset: 5px; }
 .grid td a:hover { text-decoration-color: currentColor; }
@@ -487,16 +484,16 @@ tr.former th { font-weight: 600; }
 .seasons a[aria-current] { color: var(--paint); text-decoration: underline 4px currentColor; }
 
 /* Rivalries: the longest gets the headline's painted line and size; the rest line up as a set. */
-.streak-top { padding: var(--s-5) 0; border-top: 6px solid var(--paint); }
+.streak-top { padding: var(--s-5) 0; border-top: 2px solid var(--chalk-line); }
 .streak-run { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-4); }
-.streak-big { font-family: var(--stencil); font-weight: 900; }
+.streak-big { color: var(--gold); font-family: var(--display); font-weight: 700; }
 .streak-run .painted { font-size: clamp(40px, 6vw, 72px); color: var(--chalk); }
 .streak-who { margin-top: var(--s-3); font-size: clamp(24px, 3vw, 36px); font-weight: 600; line-height: max(var(--tap), 1.15em); }
 .streak-record { margin-top: var(--s-1); font-size: 20px; color: var(--chalk); }
 /* The set starts on the longest streak's own bottom line, so the two read as one list. */
 .streaks { list-style: none; margin: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--gutter); }
-.streaks li { display: grid; grid-template-columns: 3rem 1fr; gap: var(--s-3); align-items: center; padding: var(--s-3) 0; border-top: 3px dashed var(--chalk-faint); }
-.streak-count { font-family: var(--stencil); font-weight: 900; font-size: 52px; line-height: 0.9; }
+.streaks li { display: grid; grid-template-columns: 3rem 1fr; gap: var(--s-3); align-items: center; padding: var(--s-3) 0; border-top: 2px dashed var(--chalk-faint); }
+.streak-count { font-family: var(--display); font-weight: 700; font-size: 52px; line-height: 0.9; }
 /* The longest streak says "straight wins" in paint; under it each count is read aloud with the same words. */
 .streak-count span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .streaks p { font-size: 22px; line-height: 1.3; }
@@ -516,13 +513,13 @@ tr.former th { font-weight: 600; }
 /* Every row is inset the same, so the open one's dark ground has a margin and no name moves to make room for it. */
 .versus :is(th, td):first-child { padding-left: var(--s-3); }
 .versus :is(th, td):last-child { padding-right: var(--s-3); }
-.versus tr:has(.versus-open[aria-current]) { background: rgba(0, 20, 5, 0.34); }
-.versus-record { font-family: var(--stencil); font-weight: 900; font-size: 28px; line-height: 1; color: var(--chalk); }
-.versus-record.up { color: var(--paint); }
+.versus tr:has(.versus-open[aria-current]) { background: var(--turf-a); }
+.versus-record { font-family: var(--display); font-weight: 700; font-size: 28px; line-height: 1; color: var(--chalk); }
+.versus-record.up { color: var(--mint); }
 /* Every meeting as a mark, the oldest first: a win is a solid block of chalk, a loss an empty one, a tie half. The run at the right end is the streak. */
 .versus-marks .marks { display: inline-flex; justify-content: flex-end; gap: 3px; vertical-align: middle; }
 .versus-marks i { width: 10px; height: 18px; border: 2px solid var(--chalk); border-radius: 1px; }
-.versus-marks i.won { background: var(--chalk); }
+.versus-marks i.won { background: var(--mint); border-color: var(--mint); }
 .versus-marks i.tied { background: linear-gradient(var(--chalk), var(--chalk)) no-repeat 0 100% / 100% 50%; }
 /* Each head-to-head record is the link to every meeting with that opponent; the open one is underscored in its own color. */
 .versus-open {
@@ -532,23 +529,23 @@ tr.former th { font-weight: 600; }
 .versus-open:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
 .versus-open[aria-current] { text-decoration: none; box-shadow: inset 0 -4px 0 currentColor; }
 /* Every meeting, newest first: the manager's result, a win in paint, the score from their side, then when. */
-.meetings { margin-top: var(--s-6); padding-top: var(--s-5); border-top: 3px dashed var(--chalk-faint); scroll-margin-top: 24px; }
+.meetings { margin-top: var(--s-6); padding-top: var(--s-5); border-top: 2px dashed var(--chalk-faint); }
 /* Who met whom and how it stands, on one line the height of the records' column labels. */
 .meetings-head { display: flex; flex-wrap: wrap; align-items: baseline; align-content: flex-end; gap: 0 var(--s-3); min-height: 42px; padding-bottom: var(--s-3); }
 .meetings h3 { font-size: 24px; font-weight: 600; line-height: max(var(--tap), 1.15em); }
 .meetings-record { font-size: 20px; color: var(--chalk); }
-.meetings ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: auto auto minmax(2rem, 1fr) auto; column-gap: var(--s-5); border-top: 6px solid var(--paint); }
-.meetings li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; min-height: 58px; border-bottom: 2px solid var(--chalk-faint); }
-.meet-result { font-family: var(--stencil); font-weight: 900; font-size: 24px; text-transform: uppercase; letter-spacing: 0.04em; }
+.meetings ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: auto auto minmax(2rem, 1fr) auto; column-gap: var(--s-5); border-top: 2px solid var(--chalk-line); }
+.meetings li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; min-height: 58px; border-bottom: 1px solid var(--chalk-faint); }
+.meet-result { font-family: var(--display); font-weight: 700; font-size: 24px; text-transform: uppercase; letter-spacing: 0.04em; }
 /* A loss is quiet chalk, so the wins count at a glance. */
 .meet-result { color: var(--chalk-quiet); }
 .meetings .won .meet-result { color: var(--paint); }
 .meet-score { font-weight: 800; font-size: 20px; text-align: right; white-space: nowrap; }
 /* The margin as a bar, the widest of these meetings filling the room: a win is solid chalk, a loss an outline. */
 .meet-margin { align-self: center; height: 14px; width: max(4px, calc(var(--share) * 100%)); border: 2px solid var(--chalk); border-radius: 1px; }
-.won .meet-margin { background: var(--chalk); }
+.won .meet-margin { background: var(--mint); border-color: var(--mint); }
 .meet-when { font-size: 17px; color: var(--chalk); }
-.meet-playoffs { margin-left: 4px; white-space: nowrap; font-family: var(--stencil); font-weight: 700; font-size: 15px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--paint); }
+.meet-playoffs { margin-left: 4px; white-space: nowrap; font-family: var(--display); font-weight: 700; font-size: 15px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--paint); }
 /* Former opponents' records sit in quiet chalk. */
 .versus .former .versus-record { color: var(--chalk-quiet); }
 
@@ -560,10 +557,10 @@ tr.former th { font-weight: 600; }
 .every-rank > summary { font-size: 20px; }
 .every-rank[open] > summary ~ * { animation: rise 320ms cubic-bezier(.2, .7, .2, 1) both; }
 .every-rank > summary + h3 { margin-top: var(--s-5); }
-#ranks h3 { font-family: var(--stencil); font-weight: 900; font-size: 28px; line-height: 1; text-transform: uppercase; letter-spacing: 0.04em; }
-.ranks { list-style: none; border-top: 6px solid var(--paint); }
+#ranks h3 { font-family: var(--display); font-weight: 700; font-size: 28px; line-height: 1; text-transform: uppercase; letter-spacing: 0.04em; }
+.ranks { list-style: none; border-top: 2px solid var(--chalk-line); }
 /* A rank is one line: the stat, the figure with its unit, then where that puts them: a ball on a line of hash marks, one per manager, first place at the left. */
-.ranks li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 4fr) 7rem; gap: 0 var(--s-5); align-items: baseline; border-bottom: 2px solid var(--chalk-faint); }
+.ranks li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 4fr) 7rem; gap: 0 var(--s-5); align-items: baseline; border-bottom: 1px solid var(--chalk-faint); }
 .rank-line {
   position: relative; align-self: start; margin-top: 17px; height: 14px;
   background: repeating-linear-gradient(90deg, var(--chalk-quiet) 0 2px, transparent 2px calc((100% - 2px) / (var(--of) - 1))) 0 0 / 100% 100%;
@@ -583,20 +580,20 @@ tr.former th { font-weight: 600; }
 /* The place is an ordinal, T- for a tie: the line beside it says out of how many. */
 .rank-place { text-align: right; font-size: 18px; font-weight: 800; color: var(--chalk); }
 .rank-place abbr { text-decoration: none; }
-.rank-place.first { color: var(--paint); }
-.badge { font-family: var(--stencil); font-weight: 900; font-size: 24px; line-height: 1.1; letter-spacing: 0.04em; text-transform: uppercase; color: var(--chalk); }
+.rank-place.first { color: var(--mint); }
+.badge { font-family: var(--display); font-weight: 700; font-size: 24px; line-height: 1.1; letter-spacing: 0.04em; text-transform: uppercase; color: var(--chalk); }
 /* Inline, so a stat that wraps still sits on its row's first baseline. */
 .badge-stat { position: relative; line-height: 1.3; text-decoration: underline 1px var(--chalk-line); text-underline-offset: 4px; }
 .badge-stat:is(:hover, :focus-visible) { text-decoration-color: var(--paint); }
 .badge-stat::before { content: ''; position: absolute; inset: min(0px, (100% - 44px) / 2) 0; }
 /* On their own page the badge sits under the name, in paint beside the stat that earned it. */
 .manager-badge { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) var(--s-3); margin-top: var(--s-3); font-size: 18px; color: var(--chalk); }
-.manager-badge .badge { font-size: 32px; color: var(--paint); }
+.manager-badge .badge { font-size: 22px; color: var(--gold); }
 
 /* The belt: a row of weeks per season, each reign a block from the week it began. The chosen one is hollow, and its holder and start stand painted on a strip of end zone
    over the rows, which stays in view while they scroll under it. A block with room for the whole name carries it; the looked-up manager's are white.
    Each week is two tracks, so a reign held only into week 1 still has half of it. */
-.belt { position: relative; display: grid; grid-template-columns: 5rem repeat(var(--weeks), minmax(0, 1fr) minmax(0, 1fr)); grid-template-rows: 92px; row-gap: var(--s-2); align-items: center; min-width: 0; border: 0; border-top: 6px solid var(--paint); }
+.belt { position: relative; display: grid; grid-template-columns: 5rem repeat(var(--weeks), minmax(0, 1fr) minmax(0, 1fr)); grid-template-rows: 92px; row-gap: var(--s-2); align-items: center; min-width: 0; border: 0; border-top: 2px solid var(--chalk-line); }
 .belt-year, .reign { display: contents; }
 .belt-year > *, .reign > * { grid-row: var(--row); }
 .belt-year > .finish-year { grid-column: 1; }
@@ -608,7 +605,7 @@ tr.former th { font-weight: 600; }
 .reign:hover input { background-color: var(--chalk); }
 .reign.vacant input { background: none; border: 3px dashed var(--chalk-quiet); }
 .reign.mine input { background-color: var(--paint); }
-.reign.now input { background-color: var(--chalk); }
+.reign.now input, .key-now::before { background-color: var(--mint); }
 .reign input:checked { border: 3px solid var(--paint); }
 .reign input:focus-visible { position: relative; z-index: 1; }
 .reign.mine input:checked { border-color: var(--paint); }
@@ -621,7 +618,7 @@ tr.former th { font-weight: 600; }
 /* The current holder is always named: on their block, running on over the weeks still to come when it is too short, and back over the row's end when there are none. */
 .reign.now .reign-name { grid-column: 2 / -1; flex-wrap: nowrap; height: 38px; padding: 0; overflow: visible; }
 .reign.now .reign-name::before { flex: 0 1 var(--lead); }
-.reign.now .reign-name span { min-width: calc(var(--fill) - 9px); margin-left: 3px; line-height: 38px; background: var(--chalk); }
+.reign.now .reign-name span { min-width: calc(var(--fill) - 9px); margin-left: 3px; line-height: 38px; background: var(--mint); }
 .reign.now.mine .reign-name span { background: var(--paint); }
 .reign.now.mine:hover .reign-name span { background: var(--chalk); }
 .reign .reign-says {
@@ -643,30 +640,35 @@ tr.former th { font-weight: 600; }
 .manager-name > [data-person] { margin-left: -0.12em; }
 .manager-name .me { text-shadow: none; }
 /* The name with its years and badge beside it, on as few lines as fit: a long name pushes them underneath. */
-.manager-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-5); margin-top: var(--s-3); }
+.endzone:has(.manager-head)::before { content: none; }
+.endzone:has(.manager-head)::after { opacity: .35; top: -40px; }
+.manager-head { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 22px; padding-block: 32px 12px; }
 /* Their team logo, big, beside the name it belongs to. */
 .manager-head > .face { --face: clamp(64px, 9vw, 96px); margin: 0; box-shadow: 0 0 0 4px var(--paint), 0 10px 24px rgba(0, 0, 0, 0.5); }
-.manager-head .manager-name { margin-top: 0; font-size: clamp(40px, 7vw, 80px); line-height: 1; }
-.manager-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-4); padding-bottom: 4px; }
-.manager-meta .league-years { margin-top: 0; font-size: 24px; }
+.manager-head .manager-name { margin-top: 0; font-size: clamp(34px, 6vw, 66px); min-width: 0; line-height: 1; }
+.manager-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
+.manager-meta .league-years { margin: 0; font: 600 18px/1.3 var(--text); letter-spacing: 0; text-transform: none; }
 .manager-meta .manager-badge { margin-top: 0; }
 .endzone:has(.manager-head) .endzone-inner { padding-bottom: 20px; }
-.career { list-style: none; padding-top: var(--s-4); display: grid; grid-template-columns: repeat(auto-fit, minmax(max(136px, 20%), 1fr)); gap: var(--s-5); border-top: 6px solid var(--paint); }
+.career { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px 16px; }
+.career li { border-left: 1px solid var(--chalk-faint); padding-left: 14px; }
+.career li.lead { border-color: var(--mint); }
+.career li.lead .career-figure { color: var(--mint); }
 .career .play-how { margin-top: calc(var(--s-1) - var(--tap-pad)); }
-.career-label { display: block; font-family: var(--stencil); font-weight: 700; font-size: 19px; letter-spacing: 0.05em; line-height: 1.1; text-transform: uppercase; color: var(--chalk); }
-.career-figure { display: block; margin-top: var(--s-2); font-family: var(--stencil); font-weight: 900; font-size: clamp(36px, 11.5vw, 52px); line-height: 1; white-space: nowrap; }
+.career-label { display: block; font: 700 17px/1.1 var(--text); color: var(--chalk); }
+.career-figure { display: block; margin-top: var(--s-2); font: 600 clamp(25px, 4vw, 40px)/1.15 var(--display); overflow-wrap: anywhere; }
 /* Finishes: a line through the seasons, the oldest first, between the dashed lines of first place and last. Each season is a dot with its place over it
    and its year along the bottom; a title is a football. The plot keeps room above for a place and below for the years. */
 .finish-chart { --plot: 140px; position: relative; height: calc(var(--plot) + 96px); }
 .finish-chart :is(svg, ol) { position: absolute; inset: 52px 44px 44px; }
 .finish-chart svg { width: calc(100% - 88px); height: var(--plot); overflow: visible; }
-.finish-chart line { stroke: var(--chalk); stroke-width: 3; vector-effect: non-scaling-stroke; }
+.finish-chart line { stroke: var(--mint); stroke-width: 3; vector-effect: non-scaling-stroke; }
 .finish-chart ol { list-style: none; border-block: 2px dashed var(--chalk-faint); }
 .finish-chart li { position: absolute; left: calc(var(--x) / max(1, var(--n) - 1) * 100%); top: calc(var(--y) * 100%); width: 0; height: 0; }
-.finish-chart li::before { content: ''; position: absolute; width: 14px; height: 14px; translate: -50% -50%; border: 3px solid var(--paint); border-radius: 50%; background: var(--turf-b); }
+.finish-chart li::before { content: ''; position: absolute; width: 14px; height: 14px; translate: -50% -50%; border: 3px solid var(--mint); border-radius: 50%; background: var(--turf-b); }
 .finish-chart .won::before { width: 30px; height: 18px; border: 0; background: radial-gradient(ellipse at 40% 30%, #a65530, var(--leather) 60%, #4f220f); box-shadow: 0 3px 4px rgba(0, 0, 0, 0.35); }
-.finish-place { position: absolute; bottom: 14px; left: 0; translate: -50% 0; padding: 0 4px; border-radius: 2px; background: var(--turf-b); font-family: var(--stencil); font-weight: 900; font-size: 30px; line-height: 1; white-space: nowrap; color: var(--paint); text-shadow: 0 2px 0 rgba(0, 0, 0, 0.3); }
-.finish-year { font-family: var(--stencil); font-weight: 700; font-size: 22px; line-height: 1; color: var(--chalk); }
+.finish-place { position: absolute; bottom: 14px; left: 0; translate: -50% 0; padding: 0 4px; border-radius: 2px; background: var(--turf-b); font-family: var(--display); font-weight: 700; font-size: 30px; line-height: 1; white-space: nowrap; color: var(--paint); text-shadow: 0 2px 0 rgba(0, 0, 0, 0.3); }
+.finish-year { font-family: var(--display); font-weight: 700; font-size: 22px; line-height: 1; color: var(--chalk); }
 .finish-chart .finish-year { position: absolute; top: calc((1 - var(--y)) * var(--plot) + 16px); left: 0; translate: -50% 0; }
 
 /* Trade map: managers stand around a ring and a line joins each pair that has traded, thicker the more they have; a dot grows with its manager's trades.
@@ -677,7 +679,7 @@ tr.former th { font-weight: 600; }
 .trade-ring { position: relative; aspect-ratio: 1; width: min(100% - 14rem, 26rem); margin: 36px auto; }
 .trade-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--line); }
 .trade-ring line { vector-effect: non-scaling-stroke; stroke-linecap: round; }
-.trade-ring line.mine { stroke: var(--paint); }
+.trade-ring line.mine { stroke: var(--mint); }
 .trade-node { position: absolute; width: var(--size); height: var(--size); translate: -50% -50%; border: 3px solid var(--paint); border-radius: 50%; background: var(--endzone-b); }
 .trade-node.mine { background: var(--paint); }
 .trade-node > span { position: absolute; white-space: nowrap; font-size: 16px; line-height: 1.3; }
@@ -685,16 +687,16 @@ tr.former th { font-weight: 600; }
 .trade-node-left > span { right: calc(100% + 8px); top: 50%; translate: 0 -50%; }
 .trade-node-top > span { bottom: calc(100% + 6px); left: 50%; translate: -50% 0; }
 .trade-node-bottom > span { top: calc(100% + 6px); left: 50%; translate: -50% 0; }
-.trade-pairs { list-style: none; border-top: 6px solid var(--paint); }
-.trade-pairs li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); align-items: baseline; border-bottom: 2px solid var(--chalk-faint); }
-.trade-total { font-family: var(--stencil); font-weight: 900; font-size: 24px; }
+.trade-pairs { list-style: none; border-top: 2px solid var(--chalk-line); }
+.trade-pairs li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); align-items: baseline; border-bottom: 1px solid var(--chalk-faint); }
+.trade-total { color: var(--mint); font-family: var(--display); font-weight: 700; font-size: 24px; }
 /* A wrapped pair's lines sit a full 44px apart, so each name keeps its own target. */
 .trade-who { line-height: max(var(--tap), 2.2em); overflow-wrap: anywhere; }
 
 /* Hot and cold weeks: one line of names down the middle, the week's bottom scores running left from it in dim chalk and its top scores running right in full chalk.
    Each bar is a share of the longest on either side. Former managers trail under a dashed line, as in the tables. */
 .extremes-head, .extremes li { display: grid; grid-template-columns: minmax(0, 1fr) 11rem minmax(0, 1fr); column-gap: var(--s-3); }
-.extremes-head { align-items: end; padding-bottom: var(--s-2); border-bottom: 6px solid var(--paint); font: 800 15px/1.2 var(--text); }
+.extremes-head { align-items: end; padding-bottom: var(--s-2); border-bottom: 2px solid var(--chalk-line); font: 800 15px/1.2 var(--text); }
 .extremes-head > :first-child { text-align: right; }
 .extremes-head .play-how { font-weight: 400; }
 .extremes-head .play-unit { padding-top: var(--s-1); font-size: 14px; line-height: 1.2; }
@@ -702,21 +704,22 @@ tr.former th { font-weight: 600; }
 .extremes-head > :first-child .play-how p { margin-left: auto; }
 .extremes-head [id]:target { box-shadow: 0 -6px 0 var(--paint); }
 .extremes ol { list-style: none; }
-.extremes li { align-items: center; min-height: 48px; border-bottom: 2px solid var(--chalk-faint); }
-.extremes li:not(.former) + .former { border-top: 3px dashed var(--chalk-faint); }
+.extremes li { align-items: center; min-height: 48px; border-bottom: 1px solid var(--chalk-faint); }
+.extremes li:not(.former) + .former { border-top: 2px dashed var(--chalk-faint); }
 .extreme-who { text-align: center; font-size: 18px; }
 .extreme { display: flex; align-items: center; gap: var(--s-2); font-size: 18px; font-weight: 800; }
 .extreme::before { content: ''; flex: none; width: calc(var(--share) * (100% - 3rem)); height: 18px; border-radius: 1px; background: var(--chalk); }
 .extreme.low { flex-direction: row-reverse; }
 .extreme.low::before { background: var(--chalk-quiet); }
+.extreme:not(.low)::before { background: var(--mint); }
 
 /* Titles by draft slot: the slots stand along a rafter and a banner hangs under each for every title won from it. The visitor's own are white.
    A banner's cloth is a layer behind its words, so the cut never clips a name's focus ring. A big league's rafter scrolls. */
 .slots-wrap { position: relative; overflow-x: auto; }
 .slots { list-style: none; display: grid; grid-template-columns: repeat(var(--n), minmax(92px, 1fr)); }
-.banners a[data-person] { overflow-wrap: normal; }
+.banners a[data-person] { max-width: 100%; }
 .slots > li { display: flex; flex-direction: column; min-width: 0; }
-.slot-number { padding-bottom: var(--s-2); border-bottom: 6px solid var(--paint); font-family: var(--stencil); font-weight: 900; font-size: 34px; line-height: 1; text-align: center; color: var(--chalk); }
+.slot-number { padding-bottom: var(--s-2); border-bottom: 2px solid var(--chalk-line); font-family: var(--display); font-weight: 700; font-size: 34px; line-height: 1; text-align: center; color: var(--chalk); }
 .slots > li:not(:has(.banners li)) .slot-number { color: var(--chalk-quiet); }
 .banners { list-style: none; display: flex; flex-direction: column; gap: var(--s-1); padding: 0 var(--s-1) var(--s-1); }
 .banners li { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; gap: var(--s-1); padding: var(--s-3) var(--s-1) var(--s-5); text-align: center; font-size: 14px; line-height: 1.2; }
@@ -726,35 +729,62 @@ tr.former th { font-weight: 600; }
 }
 .banners .mine::before { background: var(--paint); }
 .banners .mine { color: var(--ink-on-paint); }
-.banner-year { font-family: var(--stencil); font-weight: 900; font-size: 26px; line-height: 1; }
+.banner-year { font-family: var(--display); font-weight: 700; font-size: 26px; line-height: 1; }
 
-/* Home: the whole screen is the end zone. */
-.lookup { padding-top: 13vh; max-width: 720px; }
-/* The jersey is hoisted to the rafters before the headline is sprayed on. */
-.crest { display: block; width: clamp(88px, 12vw, 132px); height: auto; margin-bottom: 20px; animation: hoist 700ms cubic-bezier(.2, .7, .2, 1) both; }
-.lookup h1 { font-size: clamp(64px, 12vw, 148px); animation: spray 900ms cubic-bezier(.2, .7, .2, 1) both; }
-.lookup-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+/* Lookup and league picker */
+.crest { display: block; width: clamp(86px, 15svh, 138px); height: auto; margin: 0 auto 12px; animation: hoist 500ms ease-out both; }
+.lookup h1 img { display: block; width: 94%; height: auto; margin: auto; }
+.lookup-row {
+  position: relative; display: flex; align-items: center; gap: 8px; margin-top: clamp(32px, 6svh, 58px); padding: 6px;
+  background: var(--paint); border-radius: 10px; box-shadow: 0 5px 0 #05191b, 0 18px 48px #021a1c80;
+}
+.lookup-row svg { width: 22px; height: 22px; flex: none; }
+.lookup-row > svg { margin-left: 12px; color: #426260; }
 .lookup input {
-  flex: 1 1 280px; min-width: 0; padding: 16px 20px; border: 0; border-radius: 2px;
-  font: 800 22px/1.2 var(--text); color: var(--ink-on-paint); background: var(--paint);
-  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.25);
+  flex: 1; min-width: 0; padding: 12px 4px; border: 0; font: 600 21px/1.2 var(--text);
+  color: var(--ink-on-paint); background: transparent; color-scheme: light;
 }
-.lookup input::placeholder { color: rgba(18, 63, 36, 0.72); font-weight: 600; }
+.lookup input::placeholder { color: #526964; font-weight: 500; }
+.lookup input:focus-visible { outline: none; }
+.lookup-row:has(input:focus-visible) { outline: 2px solid var(--mint); outline-offset: 4px; }
 .lookup button {
-  padding: 16px 26px; border: 0; border-radius: 2px; cursor: pointer;
-  font: 900 24px/1 var(--stencil); text-transform: uppercase; letter-spacing: 0.04em;
-  color: var(--ink-on-yellow); background: var(--yellow); box-shadow: 0 6px 0 var(--yellow-deep);
+  display: flex; justify-content: center; align-items: center; gap: 14px; padding: 15px 22px;
+  border: 0; border-radius: 6px; cursor: pointer; font: 800 20px/1.2 var(--text);
+  color: var(--ink-on-paint); background: var(--gold);
 }
-.lookup button:hover { transform: translateY(2px); box-shadow: 0 4px 0 var(--yellow-deep); }
-.lookup button:active { transform: translateY(6px); box-shadow: 0 0 0 var(--yellow-deep); }
-.leagues { list-style: none; padding: 0; margin: 40px 0 0; max-width: 720px; }
-.leagues li { border-top: 4px solid var(--paint); animation: rise 450ms ease-out both; animation-delay: calc(var(--i) * 80ms); }
-.leagues li:last-child { border-bottom: 4px solid var(--paint); }
-.leagues a { display: grid; grid-template-columns: 52px 1fr auto; gap: 18px; align-items: center; padding: 16px 4px; text-decoration: none; }
-.leagues img, .avatar-blank { width: 52px; height: 52px; border-radius: 50%; background: var(--chalk-faint); box-shadow: 0 0 0 3px var(--paint); }
-.league-title { min-width: 0; overflow-wrap: anywhere; font-family: var(--stencil); font-weight: 900; font-size: 36px; line-height: 1; text-transform: uppercase; }
+.lookup button:focus-visible { outline-color: var(--ink-on-paint); outline-offset: 0; }
+.lookup button:hover { background: #ffdb78; }
+.lookup button:active { transform: translateY(1px); }
+.full .miss { justify-content: center; }
+
+.full:has(.leagues, .notice, .failure, .miss)::before, .full:has(.leagues, .notice, .failure, .miss)::after { opacity: .42; }
+.full:has(.leagues) { padding-top: max(56px, 10svh); align-items: start; }
+.full:has(.leagues) .crest { width: 68px; }
+.full:has(.leagues) h1 img { max-width: 260px; }
+.full:has(.leagues) .lookup-row { margin-top: 28px; }
+.notice, .leagues { padding: 12px 18px; border-radius: 10px; background: #081c20f5; border: 1px solid var(--chalk-faint); }
+.leagues { list-style: none; padding-block: 0; margin-top: 28px; }
+.leagues li + li { border-top: 1px solid var(--chalk-faint); }
+.leagues a { display: grid; grid-template-columns: 44px 1fr auto auto; gap: 14px; align-items: center; padding: 16px 0; text-decoration: none; }
+.leagues a::after { content: ''; width: 8px; height: 8px; border-top: 2px solid; border-right: 2px solid; transform: rotate(45deg); color: var(--gold); }
+.leagues img, .avatar-blank { width: 44px; height: 44px; border-radius: 50%; background: var(--chalk-faint); display: grid; place-items: center; font: 600 22px var(--display); }
+.league-title { min-width: 0; overflow-wrap: anywhere; font-size: 22px; font-weight: 800; line-height: 1.1; text-align: left; }
 .league-meta { font-weight: 600; color: var(--chalk); }
-.leagues a:hover .league-title { color: var(--yellow); }
+.leagues a:hover .league-title { color: var(--gold); }
+@media (max-width: 620px) {
+  .endzone.full { padding-bottom: 28svh; background-size: 155% 35svh, auto, auto; }
+  .full::before, .full::after { bottom: 17svh; height: min(23svh, 44vw); }
+  .full::before { left: 0; }
+  .full::after { right: 0; }
+  .lookup-row { gap: 4px; }
+  .lookup-row > svg { width: 18px; margin-left: 6px; }
+  .lookup input { font-size: 17px; }
+  .lookup button { font-size: 17px; padding: 14px 10px; }
+  .lookup button svg { display: none; }
+  .league-title { font-size: 18px; }
+  .leagues a { gap: 10px; }
+}
+@media (max-width: 365px) { .lookup-row > svg { display: none; } }
 
 @keyframes spray { from { clip-path: inset(0 100% 0 0); filter: blur(6px); } 60% { filter: blur(0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes chalk { from { transform: scaleX(0); } }
@@ -762,7 +792,6 @@ tr.former th { font-weight: 600; }
 @keyframes land { from { transform: scaleX(0); } 20%, 70% { transform: none; opacity: 1; } to { opacity: 0; } }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
 @keyframes hoist { from { opacity: 0; transform: translateY(36px); } }
-@keyframes toss { from { opacity: 0; transform: translate(-160px, -60px) rotate(-540deg); } }
 
 @media (max-width: 1240px) {
   .field::before, .field::after { display: none; }
@@ -772,16 +801,15 @@ tr.former th { font-weight: 600; }
   .plays { grid-template-columns: 1fr; }
   .plays .play::before { content: none; }
   .copied { padding-left: 8px; font-size: 17px; }
-  .tabs a { justify-content: center; align-items: center; min-height: 56px; padding: 4px 0 0; font-size: 15px; letter-spacing: 0.01em; }
 }
 @media (max-width: 560px) {
   /* A rank is two lines on a phone: the stat, then the figure, the line and the place. */
-  .ranks li { grid-template-columns: minmax(0, 1fr) 5.5rem 6.5rem; }
+  .ranks li { grid-template-columns: minmax(0, 1fr) 5.5rem 4rem; gap: 0 12px; }
   .rank-line { margin-top: 5px; }
   .versus-marks i { width: 6px; }
   .versus-marks .marks { gap: 2px; }
   .ranks a { grid-column: 1 / -1; padding-bottom: 0; }
-  .manager-badge .badge { font-size: 26px; }
+
   .finish-chart :is(svg, ol) { inset-inline: 24px; }
   .finish-chart svg { width: calc(100% - 48px); }
   .finish-place { font-size: 22px; }
@@ -794,6 +822,8 @@ tr.former th { font-weight: 600; }
   .meet-result { font-size: 20px; }
   .extremes-head, .extremes li { grid-template-columns: minmax(0, 1fr) 7.5rem minmax(0, 1fr); column-gap: var(--s-2); }
   .extreme-who { font-size: 15px; }
+  .extreme-who .face { display: block; margin: 6px auto 3px; }
+  .extremes li { padding-bottom: 4px; }
   .trade-ring { width: min(100% - 11rem, 26rem); }
   tbody th { font-size: 17px; }
   .several .stat-sample { display: block; }
@@ -805,7 +835,7 @@ tr.former th { font-weight: 600; }
   th, td { padding-inline: 7px; }
   .stats :is(th, td) { padding-inline: 14px 0; }
   .stats :is(th, td).named { padding-left: 20px; }
-  .league-title { font-size: 28px; }
+
   .belt { grid-template-columns: 3.5rem repeat(var(--weeks), minmax(0, 1fr) minmax(0, 1fr)); }
   .streaks { grid-template-columns: 1fr; }
   .streak-count { font-size: 44px; }
@@ -814,24 +844,16 @@ tr.former th { font-weight: 600; }
   .streak-record { font-size: 17px; }
 }
 
-/* One sticky bar: the mark, the league's name and the four tabs, on a strip of end zone with its goal line underneath.
-   The current tab thickens the goal line under it. */
-.top {
-  position: sticky; top: 0; z-index: 10;
-  background: repeating-linear-gradient(135deg, var(--endzone-a) 0 14px, var(--endzone-b) 14px 28px) var(--endzone-b);
-  border-bottom: 4px solid var(--paint); box-shadow: 0 8px 24px rgba(0, 10, 3, 0.35);
-}
-.top-inner { max-width: 1120px; margin: 0 auto; padding: 0 20px; display: flex; align-items: center; gap: 0 14px; min-height: 68px; }
-.top-mark { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
+/* League navigation */
+.top { position: sticky; top: 0; z-index: 10; background: #06171b; border-bottom: 1px solid var(--chalk-faint); }
+.top-inner { max-width: 1120px; margin: 0 auto; padding: 0 20px; display: flex; align-items: center; gap: 0 14px; }
+.top-mark { flex: none; display: grid; place-items: center; width: 44px; height: 44px; }
 .top-mark img { display: block; width: 42px; height: auto; transition: transform 200ms ease-out; }
 .top-mark:hover img { transform: translateY(-2px) rotate(-4deg); }
 .top-league {
   min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  font: 900 30px/1 var(--stencil); text-transform: uppercase; letter-spacing: 0.02em; color: var(--paint); text-decoration: none;
+  font: 600 24px/1.3 var(--display); text-transform: uppercase; letter-spacing: 0.02em; color: var(--paint); text-decoration: none;
 }
-.top .tabs { margin-left: auto; align-self: stretch; gap: 32px; }
-.top .tabs a { min-height: 68px; padding: 0; font-size: 21px; }
-.top .tabs a[aria-current]::before { top: auto; bottom: -4px; height: 8px; }
 .top .copied {
   position: absolute; left: 50%; top: calc(100% + 14px); translate: -50% 0; height: auto; padding: 10px 18px; white-space: nowrap;
   background: var(--endzone-b); border: 2px solid var(--paint); border-radius: 2px;
@@ -840,114 +862,100 @@ tr.former th { font-weight: 600; }
 /* A page with nothing in its end zone starts on the field, right under the bar. */
 .endzone:not(:has(.endzone-inner > *)) { display: none; }
 
-/* Rafters: a steel truss across the end zone and a banner under it for every champion, oldest first. */
-.endzone:has(.rafters) .endzone-inner { padding-top: 22px; padding-bottom: 36px; }
+/* A season hangs from two loops. The banner can grow for long handles and shared titles. */
+.endzone:has(.rafters) .endzone-inner { padding-block: 28px 46px; }
 .endzone:has(.rafters) .miss { margin: 0 0 18px; }
-.beam {
-  height: 24px; margin: 0 -8px; border-block: 5px solid var(--chalk-quiet);
-  background:
-    repeating-linear-gradient(56deg, transparent 0 11px, rgba(248, 248, 243, 0.28) 11px 14px, transparent 14px 24px),
-    repeating-linear-gradient(-56deg, transparent 0 11px, rgba(248, 248, 243, 0.28) 11px 14px, transparent 14px 24px);
-  box-shadow: 0 6px 10px rgba(0, 0, 0, 0.3);
+.rafters h1 { display: flex; align-items: center; justify-content: center; gap: 18px; font-size: 32px; letter-spacing: .06em; line-height: 1.2; }
+.rafters h1::before, .rafters h1::after { content: ''; width: 72px; height: 3px; border-block: 2px solid var(--gold); }
+.hung {
+  list-style: none; display: flex; justify-content: center; flex-wrap: wrap; gap: 20px 14px;
+  margin-top: 20px;
 }
-.hung { list-style: none; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0 14px; align-items: start; }
-.hung > li { position: relative; padding-top: 30px; transform-origin: 50% 0; animation: unfurl 650ms cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i) * 70ms + 260ms); }
-.hung > li::before { content: ''; position: absolute; top: 0; left: 24%; right: 24%; height: 30px; border-inline: 2px solid var(--chalk-quiet); }
+.banner {
+  position: relative; flex: 1 1 104px; max-width: 154px; padding-top: 18px; display: flex; justify-content: center;
+  filter: drop-shadow(0 10px 7px #00171980); transform-origin: 50% 0;
+  animation: unfurl 480ms cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i) * 45ms);
+}
+.banner::before { content: ''; position: absolute; top: 0; left: 22%; right: 22%; height: 19px; border-inline: 4px solid #a78c4d; }
+.banner::after {
+  content: ''; position: absolute; top: 0; left: -8px; right: -8px; height: 6px;
+  background: linear-gradient(#afbfad, #52726e 55%, #2c4b4a 56%); border-radius: 2px;
+}
 .banner-cloth {
-  position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; gap: 12px; min-height: 216px; padding: 22px 8px 54px;
-  text-align: center; background: var(--paint); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 26px), 0 100%);
-  filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.3));
+  width: 100%; display: flex; flex-direction: column; align-items: center; position: relative; isolation: isolate;
+  gap: 12px; min-height: 213px; padding: 16px 5px 42px; text-align: center;
+  background: linear-gradient(115deg, #f2b746, #ffe5a0, #d19433);
+  clip-path: polygon(0 0,100% 0,100% calc(100% - 26px),50% 100%,0 calc(100% - 26px));
 }
 .banner-cloth::before {
-  content: ''; position: absolute; inset: 4px 4px 0; z-index: -1;
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 5px), 50% calc(100% - 31px), 0 calc(100% - 5px));
-  background:
-    linear-gradient(transparent calc(100% - 68px), var(--paint) calc(100% - 68px) calc(100% - 63px), transparent calc(100% - 63px)),
-    linear-gradient(170deg, var(--turf-a), var(--turf-b) 60%, var(--endzone-a));
+  content: ''; position: absolute; inset: 3px; z-index: -1; clip-path: inherit;
+  background: linear-gradient(90deg, #001b2540, transparent 25% 75%, #001b2540),
+    repeating-linear-gradient(120deg, transparent 0 3px, #ffffff05 3px 4px), linear-gradient(#126052, #063435);
 }
-.banner-year { font: 900 clamp(30px, 3.2vw, 42px)/0.9 var(--stencil); letter-spacing: 0.02em; color: var(--paint); }
-.banner-name { font-size: 17px; line-height: 1.2; overflow-wrap: anywhere; }
-.banner-name [data-person] { margin-inline: -0.12em; }
-.banner.mine .banner-cloth::before { background: linear-gradient(transparent calc(100% - 68px), var(--ink-on-paint) calc(100% - 68px) calc(100% - 63px), transparent calc(100% - 63px)), var(--paint); }
-.banner.mine .banner-year { color: var(--ink-on-paint); }
-.banner.live .banner-cloth { background: none; clip-path: none; filter: none; outline: 3px dashed var(--chalk-quiet); outline-offset: -3px; }
-.banner.live .banner-cloth::before { content: none; }
-.banner-live { display: flex; flex-direction: column; align-items: center; gap: 10px; font: 700 16px/1 var(--stencil); letter-spacing: 0.06em; text-transform: uppercase; color: var(--chalk); }
-.banner-live .ball { width: 46px; height: 27px; animation-delay: 900ms; }
-.banner-live .ball::before { left: 14px; right: 14px; top: 12px; }
-.banner-live .ball::after { left: 16px; top: 8px; width: 13px; height: 10px; }
+.banner-cloth::after { content: ''; position: absolute; bottom: 24px; width: 40%; height: 2px; background: currentColor; opacity: .45; }
+.stars { width: 52%; max-width: 60px; color: var(--gold); }
+.banner .banner-year { font: 600 36px/1 var(--display); letter-spacing: .02em; }
+.banner .face { --face: 44px; margin: 2px 0; box-shadow: 0 0 0 2px var(--gold); }
+.banner-name { max-width: 100%; font-size: 16px; line-height: 1.15; overflow-wrap: anywhere; }
+.banner.mine .banner-cloth { color: var(--ink-on-paint); }
+.banner.mine .banner-cloth::before { background: var(--paint); }
+.banner.mine .stars { color: #986915; }
+.banner a:focus-visible { text-decoration: underline; outline-offset: 0; }
+.banner.live .banner-cloth { background: #92b6ad; color: var(--chalk); padding-top: 46px; }
+.banner.live .banner-cloth::before { background: #102f33; }
+.banner-live { display: grid; justify-items: center; gap: 16px; margin-top: 8px; font-weight: 700; }
+.banner-live .ball { transform: rotate(-25deg) scale(.78); }
 @keyframes unfurl { from { opacity: 0; transform: scaleY(0.2); } }
 
 .pennants { display: inline-flex; gap: 3px; flex: none; }
-.pennants i { width: 10px; height: 15px; background: var(--paint); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 70%, 0 100%); }
+.pennants i { width: 10px; height: 15px; background: var(--gold); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 70%, 0 100%); }
 .pennants i.lost { background: var(--chalk-quiet); height: 11px; }
 
-/* Boards: a section painted as a ballpark board in a white frame, its title bolted across the top edge as a sign.
-   The sign's plate is drawn behind the heading, so the cut never clips the share mark's focus ring. */
-.field > .board { margin-top: calc(var(--s-7) + 32px); }
-.field > .board:first-child { margin-top: calc(var(--s-6) + 32px); }
+/* The standings and belt share a recessed scoreboard. */
 .board {
-  position: relative; padding: 52px 34px 24px;
-  background:
-    radial-gradient(circle at 14px 14px, #4a554c 3px, transparent 3.5px) 0 0 / 100% 100% no-repeat,
-    radial-gradient(circle at calc(100% - 14px) 14px, #4a554c 3px, transparent 3.5px) 0 0 / 100% 100% no-repeat,
-    linear-gradient(rgba(255, 255, 255, 0.035), transparent 40%), #071a0e;
-  box-shadow: 0 0 0 6px var(--paint), 0 0 0 16px #0a2414, 0 0 0 18px rgba(0, 0, 0, 0.4), 0 30px 50px rgba(0, 0, 0, 0.55), inset 0 0 50px rgba(0, 0, 0, 0.5);
+  padding: 26px 28px 18px; border: 1px solid var(--chalk-faint); border-radius: 12px;
+  background: linear-gradient(155deg, #103133, #0b2429 65%); box-shadow: 0 12px 24px #05191a80;
 }
-.board > h2.painted {
-  position: absolute; left: 50%; top: 0; z-index: 1; isolation: isolate; translate: -50% -58%; max-width: calc(100% - 24px); padding: 16px 38px 12px;
-  font-size: clamp(30px, 5vw, 50px); white-space: nowrap; color: var(--ink-on-paint);
-}
-.board > h2.painted::before {
-  content: ''; position: absolute; inset: 0; z-index: -1; background: var(--paint);
-  clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 16px 100%, 0 50%); filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.25));
-}
-.board > h2 :focus-visible { outline-color: var(--ink-on-paint); }
-/* The share mark sits just off the sign's right point, so the title stays centred on the board. */
-.board > h2 .share { position: absolute; left: 100%; top: 50%; translate: 4px -50%; margin: 0; }
-.block.board > h2 + * { margin-top: 0; }
-
+.board > h2 { margin-bottom: 24px; }
 /* All-time standings: names painted on the board, wins and losses on dark hung plates, win rate on the white one, since it sets the order. */
 .board-cols, .board-rows > li { display: grid; grid-template-columns: 44px minmax(0, 1fr) repeat(var(--plates), 76px) 116px; column-gap: 12px; align-items: center; }
 .board-cols, .board-rows { --plates: 2; }
 :is(.board-cols, .board-rows).ties { --plates: 3; }
-.board-cols { padding-bottom: 6px; border-bottom: 5px solid var(--paint); font: 900 24px/1 var(--stencil); letter-spacing: 0.1em; text-transform: uppercase; text-align: center; color: var(--paint); }
-.board-cols > :first-child { grid-column-start: 3; }
-.board-rows { list-style: none; }
-.board-rows > li { min-height: 60px; border-bottom: 3px solid rgba(248, 248, 243, 0.12); }
-.board-rank { font: 900 30px/1 var(--stencil); text-align: center; color: rgba(248, 248, 243, 0.55); }
-.board-who { display: flex; align-items: center; gap: 14px; min-width: 0; font-size: 26px; line-height: 1.2; }
-.board-who [data-person] { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.board-cols { padding-bottom: 6px; border-bottom: 1px solid var(--chalk-line); font: 800 15px/1.2 var(--text); letter-spacing: 0.1em; text-transform: uppercase; text-align: center; color: var(--paint); }
+.board-cols > :nth-child(2) { text-align: left; }
+.board-cols > :last-child { color: var(--gold); }
+.board .board-rows { list-style: none; margin-top: 0; }
+.board-rows > li { min-height: 64px; border-bottom: 1px solid var(--chalk-faint); }
+.board-rows > li:last-child { border: none; }
+.board-rows > li:has(.me), .stats tbody tr:has(th .me) { background: #79e0bc0c; }
+.board-rows > li:hover, tbody tr:hover, .holders li:hover, .diverging li:hover { background-color: #79e0bc10; }
+.board-rank { font: 600 20px/1 var(--display); text-align: center; color: var(--chalk); }
+.board-who { display: flex; align-items: center; gap: 12px; min-width: 0; font-size: 22px; line-height: 1.2; }
+.board-who [data-person] { min-width: 0; }
 .board-rows .former .face { opacity: 0.55; }
 .board-record { display: none; }
-/* A plate hangs from two hooks, a little off true, and drops into place row by row. */
+/* Each plate hangs from two hooks and drops into place row by row. */
 .board-plate {
-  position: relative; display: flex; align-items: center; justify-content: center; height: 44px; padding-top: 5px; border-radius: 2px;
-  background: linear-gradient(#1d2a21, #101a13); font: 900 31px/1 var(--stencil); color: var(--paint); rotate: var(--r);
+  position: relative; display: flex; align-items: center; justify-content: center; height: 40px; border-radius: 4px;
+  background: linear-gradient(#183b40, #10282c); font: 600 23px/1 var(--display); color: var(--paint); rotate: var(--r);
   box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.07), 0 4px 0 rgba(0, 0, 0, 0.45), 0 6px 8px rgba(0, 0, 0, 0.3);
   transform-origin: 50% 4px; animation: hang 700ms cubic-bezier(.3, 1.5, .5, 1) both; animation-delay: calc(var(--i) * 60ms + 200ms);
 }
-.board-plate::before, .board-plate::after { content: ''; position: absolute; top: 4px; width: 6px; height: 6px; border-radius: 50%; background: #c9ccc4; box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.6); }
+.board-plate::before, .board-plate::after { content: ''; position: absolute; top: 4px; width: 4px; height: 4px; border-radius: 50%; background: #88a6a0; box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.6); }
 .board-plate::before { left: 9px; }
 .board-plate::after { right: 9px; }
-.board-plate.rate { background: linear-gradient(#fff, #e3e5dd); color: var(--ink-on-paint); box-shadow: 0 4px 0 #8f9488, 0 6px 8px rgba(0, 0, 0, 0.35); }
+.board-plate.rate { background: linear-gradient(#fff9e8, #e4e1d2); color: var(--ink-on-paint); box-shadow: 0 4px 0 #8f9488, 0 6px 8px rgba(0, 0, 0, 0.35); }
 .board-plate.rate::before, .board-plate.rate::after { background: #6c7366; }
-.board-rows .former :is(.board-rank, .board-who, .board-plate) { color: rgba(248, 248, 243, 0.5); }
-.board-rows .former .board-plate.rate { background: linear-gradient(#8d9287, #767b70); color: rgba(18, 63, 36, 0.75); }
+.board-rows .former :is(.board-rank, .board-who, .board-plate) { color: var(--chalk); }
+.board-rows .former .board-plate.rate { background: var(--chalk); color: var(--ink-on-paint); }
 /* Each title hangs beside its winner as the rafters' banner in miniature, with its year. */
-.title-banners { display: flex; gap: 6px; flex: none; }
+.title-banners { display: flex; flex-wrap: wrap; gap: 4px; flex-shrink: 0; max-width: 35%; }
 .title-banner {
-  position: relative; display: block; width: 38px; height: 49px; background: var(--paint);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 10px), 0 100%); filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.4));
-  transform-origin: 50% 0; animation: swing 1.4s cubic-bezier(.3, .7, .3, 1) both; animation-delay: calc(var(--k) * 120ms + 500ms);
-}
-.title-banner > span {
-  position: absolute; inset: 3px 3px 0; display: flex; justify-content: center; padding-top: 6px;
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 3px), 50% calc(100% - 13px), 0 calc(100% - 3px));
-  background: linear-gradient(170deg, var(--turf-a), var(--turf-b) 60%, var(--endzone-a)); font: 900 19px/1 var(--stencil); color: var(--paint);
+  display: grid; place-items: center; width: 28px; height: 34px; padding-bottom: 6px;
+  background: var(--gold); color: var(--ink-on-paint); font: 600 15px/1 var(--display);
+  clip-path: polygon(0 0, 100% 0, 100% 80%, 50% 100%, 0 80%);
 }
 @keyframes hang { from { opacity: 0; transform: translateY(-18px) rotate(-6deg); } 60% { opacity: 1; } }
-@keyframes swing { from { rotate: 16deg; opacity: 0; } 30% { rotate: -9deg; opacity: 1; } 60% { rotate: 4deg; } to { rotate: 0deg; } }
 
 /* The belt: a championship belt with every current member's logo along its strap and the holder's on the centre plate, named on its ribbon. */
 .belt-says { text-align: center; font-size: 18px; line-height: 1.35; color: var(--chalk); text-wrap: balance; }
@@ -955,8 +963,8 @@ tr.former th { font-weight: 600; }
 .belt-frame { position: relative; container-type: inline-size; }
 .belt-art { display: block; width: 100%; height: auto; overflow: visible; }
 .belt-stitch { fill: none; stroke: #f1dcbf; stroke-opacity: 0.7; stroke-width: 1.6; stroke-dasharray: 5 4; stroke-linecap: round; }
-.belt-league { font-family: var(--stencil); font-weight: 700; letter-spacing: 0.28em; text-transform: uppercase; fill: var(--chalk); text-anchor: middle; }
-.belt-initial { font-family: var(--stencil); font-weight: 900; fill: var(--paint); text-anchor: middle; }
+.belt-league { font-family: var(--display); font-weight: 700; letter-spacing: 0.28em; text-transform: uppercase; fill: var(--chalk); text-anchor: middle; }
+.belt-initial { font-family: var(--display); font-weight: 700; fill: var(--paint); text-anchor: middle; }
 .belt-shine { animation: shine 1.6s 900ms cubic-bezier(.3, .1, .3, 1) both; }
 @keyframes shine { to { transform: translateX(880px); } }
 /* The ribbon's name is a real link laid over the drawing, sized with the belt and smaller when it is long. */
@@ -969,7 +977,7 @@ tr.former th { font-weight: 600; }
 /* On a board, a face wears a nickel ring, like the belt's plates. */
 .board .face { --face: 44px; margin: 0; box-shadow: 0 0 0 3px #c9ccc2, 0 0 0 4px #4f544b, 0 6px 10px rgba(0, 0, 0, 0.45); }
 .board-who .face { --face: 34px; margin-right: -4px; }
-.belt-label { font: 700 16px/1 var(--stencil); letter-spacing: 0.16em; text-transform: uppercase; color: var(--chalk-quiet); }
+.belt-label { font: 600 16px/1 var(--display); letter-spacing: 0.16em; text-transform: uppercase; color: var(--chalk-quiet); }
 /* The next defense: the holder and their next opponent face off across a painted vs. */
 .board .belt-bout { margin-top: var(--s-6); text-align: center; }
 .belt-bout-sides { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--s-5); margin-top: var(--s-4); }
@@ -978,10 +986,10 @@ tr.former th { font-weight: 600; }
 .belt-side:last-child { justify-self: start; }
 .belt-side .face { --face: 72px; }
 .belt-side.holder .face { box-shadow: 0 0 0 4px var(--paint), 0 0 0 5px #4f544b, 0 8px 14px rgba(0, 0, 0, 0.5); }
-.belt-vs { font: 900 40px/1 var(--stencil); text-transform: uppercase; color: var(--paint); }
+.belt-vs { font: 700 40px/1 var(--display); text-transform: uppercase; color: var(--paint); }
 /* Fight-card style: the holder's name carries a gold C, the challenger's their all-time rank. */
 .belt-named { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
-.belt-rank { display: inline-grid; place-items: center; flex: none; min-width: 34px; height: 32px; padding: 4px 7px 0; border-radius: 4px; border: 2px solid var(--chalk-quiet); font: 900 22px/1 var(--stencil); color: var(--chalk); }
+.belt-rank { display: inline-grid; place-items: center; flex: none; min-width: 34px; height: 32px; padding: 4px 7px 0; border-radius: 4px; border: 2px solid var(--chalk-quiet); font: 700 22px/1 var(--display); color: var(--chalk); }
 .belt-rank.champ { border: 0; background: linear-gradient(#f7e29b, #d9ad45 48%, #a7781d); color: #2a1d02; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -2px 0 rgba(0, 0, 0, 0.2), 0 3px 6px rgba(0, 0, 0, 0.4); }
 /* Everyone the holder has beaten this reign, in order, greyed and struck through. */
 .board .belt-beaten { margin-top: var(--s-6); text-align: center; }
@@ -1004,28 +1012,24 @@ tr.former th { font-weight: 600; }
 /* The current holder is named above their block, which always ends the strip, so the name can run back over the weeks before it. */
 .belt-strip li.now .strip-name span { position: absolute; right: 0; bottom: calc(100% + 8px); }
 .belt-strip li.now .strip-week { flex-wrap: nowrap; justify-content: flex-end; overflow: visible; }
-.strip-axis { display: flex; justify-content: space-between; margin-top: var(--s-2); font: 700 14px/1 var(--stencil); letter-spacing: 0.06em; text-transform: uppercase; color: rgba(248, 248, 243, 0.45); }
+.strip-axis { display: flex; justify-content: space-between; margin-top: var(--s-2); font: 600 14px/1 var(--display); letter-spacing: 0.06em; text-transform: uppercase; color: rgba(248, 248, 243, 0.45); }
 
 /* A narrow screen: the board keeps rank, name and win rate, with the record under the name; the belt runs off both edges so its plate stays readable. */
 @media (max-width: 760px) {
-  .board { padding: 40px 14px 16px; }
-  .board > h2.painted { padding: 12px 26px 9px; }
-  .board-cols, .board-rows > li { grid-template-columns: 26px minmax(0, 1fr) 84px; column-gap: 10px; }
-  .board-cols > span:not(:last-child) { display: none; }
-  .board-cols { font-size: 20px; }
-  .board-rows > li { grid-template-areas: 'rank who rate' 'rank record rate'; padding: 8px 0; min-height: 0; }
-  .board-rank { grid-area: rank; font-size: 22px; }
-  .board-who { grid-area: who; gap: 8px; font-size: 20px; }
-  .board-record { display: block; grid-area: record; font-size: 15px; color: var(--chalk); }
-  /* A phone row has no room for the logo beside a name and its banners; the name keeps it. */
-  .board-who .face { display: none; }
+  .board { padding: 18px 12px 8px; margin-inline: -8px; }
+  .board-cols, .board-rows > li { grid-template-columns: 20px minmax(0, 1fr) 62px; column-gap: 8px; }
+  .board-cols > span:nth-child(n+3):not(:last-child) { display: none; }
+  .board-cols { font-size: 13px; }
+  .board-rows > li { grid-template-areas: 'rank who rate' 'rank record rate'; padding: 10px 0; }
+  .board-rank { grid-area: rank; font-size: 16px; }
+  .board-who { grid-area: who; gap: 6px; font-size: 18px; }
+  .board-record { display: block; grid-area: record; margin-left: 38px; font-size: 14px; color: var(--chalk); }
+  .board-who .face { --face: 28px; margin: 0 2px -14px; box-shadow: 0 0 0 2px var(--chalk-line); }
   .board-plate:not(.rate) { display: none; }
-  .board-plate.rate { grid-area: rate; height: 40px; font-size: 26px; }
-  .title-banner { width: 26px; height: 34px; }
-  .title-banner > span { padding-top: 4px; font-size: 13px; }
-  .board-cols > :last-child { grid-column-start: 3; }
+  .board-plate.rate { grid-area: rate; height: 34px; font-size: 20px; }
+  .title-banner { width: 21px; height: 26px; font-size: 12px; padding-bottom: 4px; }
   /* Too narrow for the members: the belt shows its centre plate on a short run of strap. */
-  .belt-stage { margin-inline: -14px; overflow: hidden; }
+  .belt-stage { margin-inline: -12px; overflow: hidden; }
   .belt-frame { width: 192%; margin-left: -46%; }
   .belt-flag { display: none; }
   .board .belt-how { font-size: 17px; }
@@ -1038,19 +1042,19 @@ tr.former th { font-weight: 600; }
 .belt-legend { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 15px; color: var(--chalk); }
 .belt-legend span::before { content: ''; display: inline-block; width: 22px; height: 14px; margin-right: 8px; vertical-align: -2px; border-radius: 2px; box-sizing: border-box; }
 .key-reign::before { background: var(--chalk-quiet); }
-.key-now::before { background: var(--chalk); }
+
 .key-vacant::before { border: 2px dashed var(--chalk-quiet); }
 
 /* Records: the record book's index sticks under the bar. */
 .book-index {
   position: sticky; top: var(--top-h); z-index: 6; display: flex; align-items: center; gap: var(--s-4);
-  margin: 0 -20px; padding: 0 20px; background: var(--turf-b); border-bottom: 2px solid var(--chalk-faint); box-shadow: 0 10px 14px -10px rgba(0, 10, 3, 0.5);
+  margin: 0 -20px; padding: 0 20px; background: var(--turf-b); border-bottom: 1px solid var(--chalk-faint); box-shadow: 0 10px 14px -10px rgba(0, 10, 3, 0.5);
 }
 .field > .book-index:first-child { margin-top: 0; }
 .book-index ol { flex: 1; min-width: 0; list-style: none; display: flex; gap: 0 24px; overflow-x: auto; scrollbar-width: none; }
-.book-index a { display: flex; align-items: center; min-height: 50px; white-space: nowrap; font: 700 19px/1 var(--stencil); letter-spacing: 0.06em; text-transform: uppercase; color: var(--chalk); text-decoration: none; }
-.book-index a:hover { color: var(--paint); }
-.book-index ~ .block { scroll-margin-top: calc(var(--top-h) + 52px); }
+.book-index a { display: flex; align-items: center; min-height: 50px; white-space: nowrap; font: 700 18px/1 var(--text); color: var(--chalk); text-decoration: none; }
+.book-index a:hover, .book-index a:focus-visible { color: var(--gold); outline-offset: -3px; }
+.book-index ~ .block { scroll-margin-top: calc(var(--top-h) + 66px); }
 .book-index ~ .block [id] { scroll-margin-top: calc(var(--top-h) + 76px); }
 .book-index + .block { margin-top: var(--s-6); }
 /* The book's sections stand a run of cards apart, not a full section: each opens on its own heading, and the index already parts them. */
@@ -1060,35 +1064,39 @@ tr.former th { font-weight: 600; }
    Brightness says which is which, so the split needs no color.
    The bar ends in a 4px round; the baseline end stays square. The count at the tip carries the total. */
 .holders { --cols: minmax(0, 13.5rem) minmax(0, 1fr); }
-.holders-key { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-4); padding-bottom: var(--s-2); border-bottom: 6px solid var(--paint); font: 800 15px/1.2 var(--text); }
+.holders-key { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-4); padding-bottom: var(--s-2); border-bottom: 2px solid var(--chalk-line); font: 800 15px/1.2 var(--text); }
 .holders-key .play-how { margin-right: auto; font-weight: 400; }
 .holders-key span::before { content: ''; display: inline-block; width: 18px; height: 12px; margin-right: 8px; vertical-align: -1px; border-radius: 0 3px 3px 0; }
-.key-fame::before { background: var(--paint); }
+.key-fame::before, .holders-track .fame { background: var(--mint); }
 .key-shame::before, .holders-track .shame { background: repeating-linear-gradient(135deg, var(--chalk) 0 3px, transparent 3px 7px); box-shadow: inset 0 0 0 2px var(--chalk); }
 .holders ol { list-style: none; }
 @media (min-width: 900px) { .holders ol { columns: 2; column-gap: var(--gutter); } .holders li { break-inside: avoid; } }
-.holders li { display: grid; grid-template-columns: var(--cols); column-gap: var(--s-3); align-items: center; min-height: 48px; border-bottom: 2px solid var(--chalk-faint); animation: rise 420ms ease-out both; animation-delay: calc(var(--i) * 30ms); }
-.holders li:not(.former) + .former { border-top: 3px dashed var(--chalk-faint); }
+.holders li { display: grid; grid-template-columns: var(--cols); column-gap: var(--s-3); align-items: center; min-height: 48px; border-bottom: 1px solid var(--chalk-faint); animation: rise 420ms ease-out both; animation-delay: calc(var(--i) * 30ms); }
+.holders li:not(.former) + .former { border-top: 2px dashed var(--chalk-faint); }
 .holders .former { color: var(--chalk); }
 .holders-who { display: flex; align-items: center; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; }
 .holders-who .face { --face: 30px; margin-left: 2px; }
 .holders-track { display: flex; align-items: center; gap: 2px; }
 .holders-track i { width: calc(var(--share) * (100% - 3rem)); height: 18px; transform-origin: left; animation: chalk 600ms cubic-bezier(.3, .7, .2, 1) both; animation-delay: calc(var(--i) * 30ms + 120ms); }
 .holders-track i:nth-last-child(2) { border-radius: 0 4px 4px 0; }
-.holders-track .fame { background: var(--paint); }
+
 .holders-count { margin-left: var(--s-2); font-weight: 800; font-size: 18px; }
 
-/* The record book's and the comparison's headings step down: the bar already says where you are. */
-
 /* Managers: a card for each, then one comparison at a time. */
-.roster { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); column-gap: var(--s-5); border-top: 6px solid var(--paint); }
-.roster li { padding: var(--s-3) 0; border-bottom: 2px solid var(--chalk-faint); animation: rise 420ms ease-out both; animation-delay: calc(var(--i) * 40ms); }
-.roster-name { display: flex; align-items: center; font-size: clamp(19px, 1.8vw, 22px); line-height: 1.15; white-space: nowrap; }
-.roster-name .face { --face: 36px; margin-right: var(--s-2); }
-.roster-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 6px; font-size: 15px; color: var(--chalk); }
+.roster { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 14px; }
+.roster li {
+  min-width: 0; padding: 16px 12px; border: 1px solid var(--chalk-faint); border-radius: 8px;
+  background: linear-gradient(140deg, #143d3d, #0e2c30 70%); transition: border-color 160ms;
+}
+.roster li:has(.me) { border-color: var(--paint); }
+.roster li:has(a:hover, a:focus-visible) { border-color: var(--mint); }
+.roster-name { display: flex; align-items: center; gap: 6px; font-size: 17px; line-height: 1.1; }
+.roster-name .face { --face: 36px; margin: 0; }
+.roster-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-block: 12px; font-size: 15px; color: var(--chalk); }
+.roster-line .roster-years { margin-left: auto; }
 .roster-record { font-weight: 800; font-size: 17px; color: var(--paint); }
 .roster-badge { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-top: 6px; font-size: 15px; color: var(--chalk); }
-.roster-badge .badge { flex-basis: 100%; font-size: 21px; color: var(--paint); }
+.roster-badge .badge { flex-basis: 100%; font-size: 18px; color: var(--mint); border-top: 1px solid var(--chalk-faint); padding-top: 12px; margin-bottom: 4px; }
 .badge-figure { font-weight: 800; color: var(--paint); }
 .roster-former { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; margin-top: var(--s-4); font-size: 17px; }
 .roster-former .painted { font-size: 20px; color: var(--chalk); }
@@ -1096,11 +1104,11 @@ tr.former th { font-weight: 600; }
 .roster-former .face { --face: 22px; }
 .compare-switch { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-inline: -4px; padding: 4px; }
 .compare-switch a {
-  flex: none; display: inline-flex; align-items: center; min-height: 42px; padding: 2px 14px 0; border: 2px solid var(--chalk-faint); border-radius: 2px;
-  font: 700 18px/1 var(--stencil); letter-spacing: 0.06em; text-transform: uppercase; color: var(--chalk); text-decoration: none;
+  flex: none; display: inline-flex; align-items: center; min-height: 42px; padding: 2px 14px 0; border: 1px solid var(--chalk-faint); border-radius: 2px;
+  font: 700 17px/1 var(--text); color: var(--chalk); text-decoration: none;
 }
 .compare-switch a:hover { color: var(--paint); border-color: var(--chalk-quiet); }
-.compare-switch a[aria-current] { color: var(--paint); border-color: var(--paint); background: rgba(0, 20, 5, 0.38); }
+.compare-switch a[aria-current] { color: var(--turf-b); border-color: var(--mint); background: var(--mint); }
 #compare > .compare-table { margin-top: var(--s-6); }
 /* The cards are a way in, not the answer, so the comparison follows them closely enough that its chart starts on the first screen. */
 #managers + #compare { margin-top: var(--s-6); }
@@ -1109,36 +1117,36 @@ tr.former th { font-weight: 600; }
 /* Diverging bars from a center line: past it solid, short of it outlined. */
 .diverging { --cols: minmax(0, 15rem) minmax(0, 1fr) 8.5rem; }
 .diverging-head, .diverging li { display: grid; grid-template-columns: var(--cols); column-gap: var(--s-3); }
-.diverging-head { padding-bottom: var(--s-2); border-bottom: 6px solid var(--paint); font: 800 15px/1.2 var(--text); }
+.diverging-head { padding-bottom: var(--s-2); border-bottom: 2px solid var(--chalk-line); font: 800 15px/1.2 var(--text); }
 .diverging-head .mid { display: grid; grid-template-columns: 1fr 1fr; }
 .diverging-head .mid span:first-child { text-align: right; padding-right: 12px; color: var(--chalk); }
 .diverging-head .mid span:last-child { padding-left: 12px; }
 .diverging ol { list-style: none; }
-.diverging li { align-items: center; min-height: 46px; border-bottom: 2px solid var(--chalk-faint); }
-.diverging li:not(.former) + .former { border-top: 3px dashed var(--chalk-faint); }
+.diverging li { align-items: center; min-height: 46px; border-bottom: 1px solid var(--chalk-faint); }
+.diverging li:not(.former) + .former { border-top: 2px dashed var(--chalk-faint); }
 .diverging .former { color: var(--chalk); }
 .diverging-who { display: flex; align-items: center; gap: 2px; min-width: 0; font-size: 18px; }
 .diverging-who .pennants { margin-left: 6px; }
 .diverging-who [data-person] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .diverging-bar { position: relative; height: 18px; }
 .diverging-bar::before { content: ''; position: absolute; left: 50%; top: -14px; bottom: -14px; border-left: 2px solid var(--chalk-quiet); }
-.diverging-bar i { position: absolute; top: 0; bottom: 0; left: 50%; width: calc(var(--share) * 50%); background: var(--chalk); border-radius: 0 1px 1px 0; transform-origin: left; animation: chalk 600ms cubic-bezier(.3, .7, .2, 1) both; }
-.diverging-bar.below i { left: auto; right: 50%; background: none; box-shadow: inset 0 0 0 2px var(--chalk); transform-origin: right; }
+.diverging-bar i { position: absolute; top: 0; bottom: 0; left: 50%; width: calc(var(--share) * 50%); background: var(--mint); border-radius: 0 1px 1px 0; transform-origin: left; animation: chalk 600ms cubic-bezier(.3, .7, .2, 1) both; }
+.diverging-bar.below i { left: auto; right: 50%; background: none; box-shadow: inset 0 0 0 2px var(--gold); transform-origin: right; }
 .former .diverging-bar i { opacity: 0.6; }
 .diverging-figure { text-align: right; font-weight: 800; font-size: 18px; line-height: 1.2; }
 .diverging-figure .stat-sample { font-weight: 400; font-size: 13px; }
 
 /* Two rates on one 0–100% line: hollow for the first, solid for the second. */
 .dumbbell-head, .dumbbell li { display: grid; grid-template-columns: minmax(0, 12rem) minmax(0, 1fr) 8.5rem; column-gap: var(--s-3); }
-.dumbbell-head { padding-bottom: var(--s-2); border-bottom: 6px solid var(--paint); font: 800 15px/1.2 var(--text); }
+.dumbbell-head { padding-bottom: var(--s-2); border-bottom: 2px solid var(--chalk-line); font: 800 15px/1.2 var(--text); }
 .dumbbell-head span { grid-column: 2; }
 .dumbbell-head small { font-weight: 400; font-size: 14px; color: var(--chalk); }
 .dumbbell-head .to { grid-column: 3; text-align: right; }
 .dumbbell-head span::before { content: ''; display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 50%; vertical-align: -1px; border: 3px solid var(--chalk); }
-.dumbbell-head .to::before { background: var(--chalk); }
+
 .dumbbell ol { list-style: none; }
-.dumbbell li { align-items: center; min-height: 44px; border-bottom: 2px solid var(--chalk-faint); }
-.dumbbell li:not(.former) + .former { border-top: 3px dashed var(--chalk-faint); }
+.dumbbell li { align-items: center; min-height: 44px; border-bottom: 1px solid var(--chalk-faint); }
+.dumbbell li:not(.former) + .former { border-top: 2px dashed var(--chalk-faint); }
 .dumbbell .former { color: var(--chalk); }
 .dumbbell-who { font-size: 18px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dumbbell-who [data-person] { margin-left: -0.12em; }
@@ -1148,7 +1156,8 @@ tr.former th { font-weight: 600; }
 .dumbbell-line .span { left: calc(var(--lo) * 100%); width: calc((var(--hi) - var(--lo)) * 100%); height: 4px; background: var(--chalk-quiet); }
 .dumbbell-line :is(.a, .b) { width: 16px; height: 16px; translate: -50% -50%; border-radius: 50%; border: 3px solid var(--chalk); background: var(--turf-b); }
 .dumbbell-line .a { left: calc(var(--a) * 100%); }
-.dumbbell-line .b { left: calc(var(--b) * 100%); background: var(--chalk); }
+.dumbbell-line .b { left: calc(var(--b) * 100%); }
+.dumbbell-line .b, .dumbbell-head .to::before { background: var(--mint); border-color: var(--mint); }
 .dumbbell-figure { text-align: right; font-size: 16px; color: var(--chalk); }
 .dumbbell-figure strong { font-size: 18px; color: var(--paint); }
 
@@ -1157,36 +1166,32 @@ tr.former th { font-weight: 600; }
 .trade-list summary { margin-block: var(--s-2); }
 .trade-list details .trade-pairs { border-top: 0; }
 
-/* A manager's page: titles and record lead the career line; the rest follow small. */
-.career { grid-template-columns: repeat(auto-fit, minmax(max(118px, 13%), 1fr)); row-gap: var(--s-4); }
-.career li.lead { grid-column: span 2; }
-.career li.lead .career-figure { font-size: clamp(60px, 9vw, 96px); line-height: 0.9; }
-.career li:not(.lead) .career-figure { font-size: clamp(28px, 6vw, 36px); }
-.career li:not(.lead) .career-label { font-size: 16px; }
-
 @media (max-width: 760px) {
-  :root { --top-h: 104px; }
-  .top-inner { flex-wrap: wrap; min-height: 0; padding: 0 16px; }
-  .top-mark { width: 40px; height: 52px; }
+  :root { --top-h: 101px; }
+  .top-inner { flex-wrap: wrap; padding: 0 16px; }
+  .top-mark { width: 36px; height: 52px; }
   .top-mark img { width: 34px; }
-  .top-league { flex: 1; font-size: 24px; line-height: 52px; }
-  .top .tabs { flex: 1 1 100%; margin: 0 -2px; justify-content: space-between; gap: 0; }
-  .top .tabs a { min-height: 48px; font-size: 18px; letter-spacing: 0.04em; justify-content: center; padding: 0 2px; }
-  .endzone:has(.rafters) .endzone-inner { padding-top: 0; padding-bottom: 28px; }
-  /* Four banners a rafter, each rafter its own beam. */
-  .beam { display: none; }
-  .hung { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 10px; }
-  .hung > li { padding-top: 46px; }
-  .hung > li::before { top: 20px; height: 26px; }
-  .hung > li::after { content: ''; position: absolute; top: 12px; left: -10px; right: -10px; height: 10px; border-block: 3px solid var(--chalk-quiet); background: repeating-linear-gradient(56deg, transparent 0 6px, rgba(248, 248, 243, 0.28) 6px 8px, transparent 8px 13px); }
-  .banner-cloth { min-height: 128px; padding: 12px 2px 40px; gap: 8px; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 18px), 0 100%); }
-  .banner-cloth::before { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 4px), 50% calc(100% - 22px), 0 calc(100% - 4px)); background: linear-gradient(transparent calc(100% - 50px), var(--paint) calc(100% - 50px) calc(100% - 46px), transparent calc(100% - 46px)), linear-gradient(170deg, var(--turf-a), var(--turf-b) 60%, var(--endzone-a)); }
-  .banner-year { font-size: 26px; }
-  .banner-name { font-size: 12.5px; }
-  .banner-live { font-size: 13px; }
-  .banner-live .ball { width: 38px; height: 22px; }
+  .top-league { flex: 1; font-size: 21px; line-height: 52px; }
+  .tabs { flex: 1 1 100%; margin: 0; justify-content: space-between; gap: 0; }
+  .tabs a { min-height: 48px; font-size: 16px; gap: 4px; }
+  .tabs svg { width: 16px; height: 16px; }
+  .endzone:has(.rafters) .endzone-inner { padding-block: 20px 28px; }
+  .rafters h1 { font-size: 24px; }
+  .rafters h1::before, .rafters h1::after { width: 44px; }
+  .hung { gap: 14px 8px; }
+  .banner { flex-basis: calc(25% - 6px); padding-top: 12px; }
+  .banner::after { left: -4px; right: -4px; height: 4px; }
+  .banner::before { border-width: 3px; }
+  .banner-cloth { min-height: 150px; padding: 10px 4px 29px; gap: 7px; clip-path: polygon(0 0,100% 0,100% calc(100% - 16px),50% 100%,0 calc(100% - 16px)); }
+  .banner-cloth::before { inset: 2px; }
+  .banner-cloth::after { bottom: 16px; }
+  .banner .banner-year { font-size: 24px; }
+  .banner .face { --face: 32px; }
+  .banner-name { font-size: 13px; }
+  .banner.live .banner-cloth { padding-top: 30px; }
+  .banner-live { font-size: 14px; gap: 4px; margin-top: 0; }
   /* The five groups fit one row, down to a 360px phone. */
-  .book-index ol { gap: 0 clamp(8px, 100vw - 378px, 12px); }
+  .book-index ol { justify-content: space-between; gap: 8px; }
   .book-index a { font-size: 15px; min-height: 46px; }
   .holders { --cols: minmax(0, 9.6rem) minmax(0, 1fr); }
   .holders li { min-height: 40px; column-gap: var(--s-2); }
@@ -1194,14 +1199,14 @@ tr.former th { font-weight: 600; }
   .holders-who, .holders-count { font-size: 16px; }
   .holders-track i { height: 14px; }
   /* A phone keeps each card to its name and badge, so the comparison, which holds the record and the badge's stat, is a short scroll away. */
-  .compare-switch a { flex: 1 1 auto; justify-content: center; padding: 2px 6px 0; font-size: 15px; }
-  .roster { grid-template-columns: 1fr 1fr; column-gap: var(--s-4); }
-  .roster li { padding: 10px 0; }
-  .roster-name { font-size: 19px; }
-  .roster-name .face { --face: 30px; }
+  .compare-switch a { flex: 1 1 auto; justify-content: center; padding: 0 4px; font-size: 15px; }
+  .roster { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .roster li { padding: 12px 9px; }
+  .roster-name { font-size: 16px; gap: 5px; }
+  .roster-name .face { --face: 28px; }
   .roster-line, .roster-badge :is(.badge-stat, .badge-figure) { display: none; }
-  .roster-badge { margin-top: 2px; }
-  .roster-badge .badge { font-size: 16px; color: var(--chalk); }
+  .roster-badge { margin-top: 10px; }
+  .roster-badge .badge { font-size: 14px; border: 0; padding: 0; margin: 0; }
   .roster-former { margin-top: var(--s-3); font-size: 16px; }
   .diverging, .dumbbell { --cols: minmax(0, 7rem) minmax(0, 1fr) 4.6rem; }
   .dumbbell-head, .dumbbell li { grid-template-columns: minmax(0, 7rem) minmax(0, 1fr) 4.6rem; }
@@ -1213,16 +1218,22 @@ tr.former th { font-weight: 600; }
   .dumbbell-figure strong { font-size: 15px; }
   .dumbbell-head { font-size: 13px; }
   .dumbbell-head small { display: none; }
-  .career li.lead .career-figure { font-size: 64px; }
 }
-/* On a phone the line packs tighter, titles beside record and the rest three across, so Finishes still makes the first screen. */
 @media (max-width: 560px) {
-  .career { grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: var(--s-3); }
-  .career li { grid-column: span 2; }
+  .career { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px 8px; }
+  .career li { grid-column: span 2; padding-left: 8px; }
   .career li.lead { grid-column: span 3; }
-  .career li.lead .career-figure { font-size: 56px; }
+  .career li.lead .career-figure { font-size: 36px; }
+  .career-label { font-size: 15px; }
+  .manager-head { padding-top: 22px; gap: 12px; }
+  .manager-head > .face { --face: 52px; }
+  .manager-head .manager-name { font-size: 32px; }
+  .manager-meta { gap: 8px; }
+  .manager-meta .league-years, .manager-badge { font-size: 16px; }
+  .manager-badge .badge { font-size: 18px; }
+  .card { padding: 14px; }
 }
-
+@media (max-width: 385px) { .tabs svg { display: none; } }
 /* The table edges follow the scroll position rather than move on their own, so they stay. */
 @media (prefers-reduced-motion: reduce) {
   :not(.table-wrap, .table-wrap th:first-child), *::before, *::after { animation: none !important; transition: none !important; }

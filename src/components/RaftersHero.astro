@@ -1,20 +1,24 @@
 ---
 // The champions as banners hung in the rafters, oldest first.
 // A season still in play hangs an empty frame with the ball. The visitor's own titles are white cloth.
+import Face from './Face.astro';
 import Manager from './Manager.astro';
-import { isViewer } from '../league-page.ts';
+import { faceOf, isViewer } from '../league-page.ts';
 
 interface Props { league: string; plates: { year: string; complete: boolean; champions: string[] }[] }
 const { league, plates } = Astro.props;
 ---
-<section class="rafters" id="champions" aria-labelledby="champions-name" style={`--n: ${plates.length}`}>
-  <h1 class="unseen" id="champions-name">{league} champions</h1>
-  <div class="beam" aria-hidden="true"></div>
+<section class="rafters" id="champions" aria-labelledby="champions-name">
+  <h1 class="painted" id="champions-name"><span class="unseen">{league} </span>Champions</h1>
   <ol class="hung">
     {plates.map((plate, index) => (
       <li class:list={['banner', { live: !plate.complete, mine: plate.champions.some(name => isViewer(Astro, name)) }]} style={`--i: ${index}`}>
         <span class="banner-cloth">
+          {plate.complete && <svg aria-hidden="true" viewBox="0 0 80 24" class="stars" fill="currentColor">
+            <path d="m40 0 3.5 7.7 8.5 1-6.2 5.8 1.6 8.5-7.4-4-7.4 4 1.6-8.5L28 8.7l8.5-1Z M13 5l2.4 5.4 6 .7-4.4 4 1.2 6L13 18.3 7.8 21 9 15l-4.4-4 6-.7Z M67 5l2.4 5.4 6 .7-4.4 4 1.2 6-5.2-2.8-5.2 2.8L63 15l-4.4-4 6-.7Z"/>
+          </svg>}
           <span class="banner-year">{plate.year}</span>
+          {plate.complete && plate.champions.length === 1 && <Face name={plate.champions[0]} avatar={faceOf(Astro, plate.champions[0])} />}
           {plate.complete
             ? <span class="banner-name">{plate.champions.length ? plate.champions.map((champion, at) => <>{at > 0 && ' & '}<Manager name={champion} /></>) : '—'}</span>
             : <span class="banner-live"><span class="ball" aria-hidden="true" />In play</span>}

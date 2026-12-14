@@ -11,17 +11,17 @@ const leagues = lookup?.leagues;
 const arrive = (id: string) => `/leagues/${id}?${new URLSearchParams({ u: lookup!.name })}`;
 if (leagues?.length === 1 && !Astro.url.searchParams.has('list')) return Astro.redirect(arrive(leagues[0].id));
 ---
-<Base title="Rafters" full>
+<Base title="Rafters | Fantasy football history" full>
   <Fragment slot="endzone">
     <Lookup username={username} autofocus />
     {lookup === null && <p class="notice">No Sleeper user is named {username}. Check the spelling and try again.</p>}
     {leagues?.length === 0 && <p class="notice">{username} isn’t in any leagues this season or last.</p>}
     {leagues && leagues.length > 0 && (
       <ul class="leagues">
-        {leagues.map((league, index) => (
-          <li style={`--i: ${index}`}>
+        {leagues.map(league => (
+          <li>
             <a href={arrive(league.id)}>
-              {league.avatar ? <img src={league.avatar} alt="" width="52" height="52" /> : <span class="avatar-blank" />}
+              {league.avatar ? <img src={league.avatar} alt="" width="52" height="52" /> : <span class="avatar-blank" aria-hidden="true">{league.name.slice(0, 1)}</span>}
               <span class="league-title">{league.name}</span>
               <span class="league-meta">{league.teams} teams</span>
             </a>

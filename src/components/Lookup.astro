@@ -4,10 +4,11 @@ interface Props { username: string; autofocus?: boolean; heading?: boolean }
 const { username, autofocus = false, heading = true } = Astro.props;
 ---
 <form class="lookup" method="get" action="/">
-  {heading && <img class="crest" src="/logo.svg" alt="Rafters" width="1091" height="1048" />}
-  {heading && <h1 class="painted">Find your league</h1>}
+  {heading && <img class="crest" src="/logo.svg" alt="" width="1091" height="1048" />}
+  {heading && <h1><img src="/rafters.svg" alt="Rafters" width="540" height="125" /></h1>}
   <div class="lookup-row">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
     <input name="u" value={username} placeholder="Sleeper username" aria-label="Sleeper username" autocomplete="username" required autofocus={autofocus} />
-    <button>Find leagues</button>
+    <button>Find leagues<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M2 12h19m-8-8 8 8-8 8"/></svg></button>
   </div>
 </form>

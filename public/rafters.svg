@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 125">
+  <!-- Block letters cut to the shallow arc of a jersey chest. -->
+  <defs>
+    <path id="r" fill-rule="evenodd" d="M4 5H64L76 17V60L66 70L77 96H82V113H54L38 74H33V97H39V115H4V97H10V23H4ZM33 24V55H52V24Z"/>
+    <g id="letters">
+      <use href="#r" transform="translate(0 4) skewY(-4)"/>
+      <path fill-rule="evenodd" d="M86 5H143L159 88H164V107H130V89H135L133 79H110L108 91H114V109H82V92H87L99 23H86ZM114 61H130L122 21Z"/>
+      <path d="M169 5H234V36H215V24H198V47H219V66H198V85H207V105H169V87H175V23H169Z"/>
+      <path d="M240 5H312V38H295V24H288V86H295V104H257V86H264V24H257V38H240Z"/>
+      <path d="M319 5H384V36H365V24H348V46H368V64H348V86H366V75H385V108L319 105V87H325V23H319Z"/>
+      <use href="#r" transform="translate(388 0) scale(.96 .94) skewY(3)"/>
+      <path d="M470 17 482 5H524L536 17V41H513V25H493V47L525 53L536 65V108L524 120L481 116L469 103V79H493V96L513 98V73L481 67L470 55Z"/>
+    </g>
+  </defs>
+  <use href="#letters" fill="#d9a646" transform="translate(0 5)"/>
+  <use href="#letters" fill="#fff9e8" stroke="#071e21" stroke-width="2.5"/>
+</svg>

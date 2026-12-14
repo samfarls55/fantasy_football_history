@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 480" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="grass" x2="0" y2="1">
+      <stop stop-color="#308065"/><stop offset=".38" stop-color="#165344"/><stop offset="1" stop-color="#081c20"/>
+    </linearGradient>
+    <linearGradient id="bank" x2="0" y2="1">
+      <stop stop-color="#1f504d"/><stop offset=".7" stop-color="#102f32"/><stop offset="1" stop-color="#081c20"/>
+    </linearGradient>
+    <pattern id="seats" width="67" height="23" patternUnits="userSpaceOnUse">
+      <path stroke="#8bc7b4" stroke-width="2" opacity=".36" d="M0 2h3m5 0h1m3 0h3m9 0h2m18 0h4m8 0h3M6 9h2m13 0h3m4 0h2m9 0h2m11 0h2M1 16h1m8 0h4m4 0h2m12 0h2m6 0h3m4 0h1m13 0h3M5 22h3m15 0h1m7 0h3m21 0h2"/>
+      <path stroke="#fce1a1" opacity=".62" stroke-width="2" d="M16 9h2m16 0h1M12 21h2m24 0h2M60 5h2"/>
+    </pattern>
+    <pattern id="rail" width="28" height="18" patternUnits="userSpaceOnUse">
+      <path stroke="#51877a" stroke-width="2" fill="none" d="m0 0 14 18L28 0"/>
+    </pattern>
+    <g id="flag">
+      <path stroke="#568781" stroke-width="2" d="M0 0v-44"/>
+      <path fill="#eebc58" d="M1-43q10-3 16 0t18 0L1-29Z"/>
+    </g>
+    <g id="stands">
+      <use href="#flag" x="58" y="93"/><use href="#flag" transform="translate(170 133) scale(.85)"/>
+      <use href="#flag" transform="translate(270 162) scale(.7)"/><use href="#flag" transform="translate(355 182) scale(.6)"/>
+      <path fill="#092327" d="M0 64Q296 196 720 203v125H0Z"/>
+      <path fill="url(#rail)" d="M0 70Q296 202 720 207v7Q296 216 0 89Z"/>
+      <path stroke="#79ad99" stroke-width="3" fill="none" d="M0 65Q296 196 720 203"/>
+      <path fill="url(#bank)" d="M0 94Q296 221 720 217v28Q296 250 0 193Z"/>
+      <path fill="url(#seats)" d="M0 94Q296 221 720 217v28Q296 250 0 193Z"/>
+      <path fill="#0b2529" opacity=".8" d="m19 100 61 108 14-1-65-102m109 42 55 81 12 2-59-80m107 24 41 62 11 1-45-60m88 19 35 45 10 1-39-45m91 11 24 34 7 1-26-35"/>
+      <path fill="none" stroke="#e9be61" stroke-width="4" stroke-dasharray="68 6 14 6" d="M0 197Q320 256 720 248"/>
+      <path fill="#0d3536" d="M0 218Q320 273 720 259v46H0Z"/>
+      <path fill="url(#seats)" d="M0 218Q320 273 720 259v46H0Z"/>
+      <path fill="#092529" d="m50 224 46 75h14l-48-73m121 17 36 55h11l-39-54m106 10 34 46h10l-36-45m90 6 25 39h10l-26-38m85 0 18 38h9l-19-37m87 1 10 36h7l-10-36"/>
+      <path fill="#081c20" d="M0 296Q296 281 720 293v21H0Z"/>
+      <path stroke="#88b9a7" stroke-width="2" fill="none" d="M0 295Q296 280 720 292"/>
+    </g>
+    <g id="half">
+      <use href="#stands"/>
+      <path fill="#0a352f" opacity=".35" d="M0 308h720v4H0m0 6h720v7H0m0 10h720v15H0m0 19h720v31H0m0 44h720v36H0"/>
+      <g stroke="#bbdfbd" fill="none" opacity=".48">
+        <path stroke-width="2" d="M0 308h720M0 318h720M0 335h720"/>
+        <path stroke-width="3" d="M0 369h720M0 444h720"/>
+        <path stroke-width="5" d="M478 308 0 392"/>
+        <path stroke-width="2" stroke-dasharray="5 4" d="M648 308 260 480M627 308 122 480"/>
+      </g>
+    </g>
+  </defs>
+  <path fill="url(#grass)" d="M0 305h1440v175H0z"/>
+  <use href="#half"/><use href="#half" transform="translate(1440) scale(-1 1)"/>
+  <path fill="none" stroke="#ffda83" stroke-width="4" d="M680 215v52h80v-52m-40 52v40"/>
+  <path stroke="#0a292a" stroke-width="9" d="M720 286v22"/>
+</svg>

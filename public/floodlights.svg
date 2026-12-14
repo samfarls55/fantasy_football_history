@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 560">
+  <defs>
+    <radialGradient id="halo">
+      <stop stop-color="#ffffde" stop-opacity=".85"/><stop offset=".24" stop-color="#a7ffe9" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#5df5d4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="light" x1=".2" y1=".1" x2=".8" y2=".8">
+      <stop stop-color="#faffd8" stop-opacity=".24"/><stop offset="1" stop-color="#8afada" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="lamps" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle r="7" cx="8" cy="8" fill="#ffffdb"/>
+      <circle r="4.5" cx="8" cy="8" fill="white"/>
+    </pattern>
+    <pattern id="steel" width="34" height="48" patternUnits="userSpaceOnUse">
+      <path stroke="#0a2528" stroke-width="4" fill="none" d="m0 0 34 24L0 48M34 0 0 24l34 24"/>
+    </pattern>
+  </defs>
+  <g transform="translate(136 144)">
+    <path fill="url(#steel)" stroke="#071f23" stroke-width="6" d="M0 0h34v416H0z"/>
+    <path stroke="#478984" stroke-width="2" d="M38 0v416"/>
+  </g>
+  <path fill="url(#light)" d="M77 141 540 435 480 560H220Z"/>
+  <path fill="url(#light)" d="m180 104 360 156v300Z"/>
+  <circle fill="url(#halo)" cx="156" cy="140" r="138"/>
+  <g transform="translate(156 140) rotate(-19)">
+    <rect x="-86" y="-38" width="172" height="76" fill="#244645" stroke="#639b90" stroke-width="3"/>
+    <rect x="-80" y="-32" width="160" height="64" fill="url(#lamps)"/>
+    <ellipse rx="145" ry="106" fill="url(#halo)"/>
+    <path d="M-140 0h280M0-88V88" stroke="white" opacity=".42"/>
+  </g>
+</svg>
