@@ -1,6 +1,5 @@
 ---
-// The frame of every page under a league: one sticky bar along the top with the mark, the league's name and the four tabs,
-// why a league can't be shown, and the note that confirms a share.
+// League navigation and import errors.
 import Base from './Base.astro';
 import Lookup from '../components/Lookup.astro';
 import { pageHref, pages, viewer, type PageKey } from '../league-page.ts';
@@ -33,7 +32,6 @@ const leagues = username ? `/?${new URLSearchParams({ u: username, list: '' })}`
           ))}
         </nav>
       </div>
-      <p class="copied" role="status"></p>
     </header>
   )}
   <Fragment slot="endzone">
@@ -54,27 +52,5 @@ const leagues = username ? `/?${new URLSearchParams({ u: username, list: '' })}`
   document.addEventListener('focusin', event => {
     const target = event.target as Element;
     if (target.closest('.table-wrap') && !target.closest('th:first-child') && target.matches(':focus-visible')) target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  });
-
-  // A shared link is the spot alone: the sharer's ?u= describes their view, not the recipient's.
-  const status = document.querySelector('.copied');
-  let timer = 0;
-  const say = (text: string, hold = 1800) => {
-    if (!status) return;
-    status.textContent = text;
-    clearTimeout(timer);
-    timer = window.setTimeout(() => { status.textContent = ''; }, hold);
-  };
-  document.addEventListener('click', event => {
-    const link = (event.target as Element).closest<HTMLAnchorElement>('a.share');
-    if (!link || !navigator.share && !navigator.clipboard) return;
-    event.preventDefault();
-    if (link.hash) history.replaceState(null, '', link.hash);
-    if (navigator.share && matchMedia('(pointer: coarse)').matches) navigator.share({ url: link.href }).catch(() => {});
-    // A refused copy puts the shared link itself in the address bar for copying by hand, as a new entry so Back returns to the sharer's view.
-    else navigator.clipboard.writeText(link.href).then(() => say('Link copied'), () => {
-      history.pushState(null, '', link.href);
-      say('Not copied. Use the address bar.', 5000);
-    });
   });
 </script>

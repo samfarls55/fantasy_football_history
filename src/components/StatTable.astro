@@ -4,7 +4,6 @@
 // A cell tied three or more ways shows the count, which opens the names.
 import Manager from './Manager.astro';
 import Names from './Names.astro';
-import ShareLink from './ShareLink.astro';
 import { saysUnit } from '../league-page.ts';
 import type { StatColumn } from '../stat-table.ts';
 
@@ -62,7 +61,7 @@ const leads = new Map(columns.filter(column => !column.named).map(column => {
         <th scope="col"><span class="stat-label">Manager</span></th>
         {columns.map(column => (
           <th scope="col" id={column.key} class:list={{ named: column.named }} style={share(column.named)} data-better={column.better} aria-sort={column === keys[0] ? column.better === 'higher' ? 'descending' : 'ascending' : undefined}>
-            <details class="stat-how"><summary><span class="stat-label">{column.label.replace(' %', '\u00a0%')}</span></summary><p class="stat-rule" id={`${column.key}-rule`}>{column.rule}<ShareLink label={`Share ${column.label}`} hash={`#${column.key}`} /></p></details>
+            <details class="stat-how"><summary><span class="stat-label">{column.label.replace(' %', '\u00a0%')}</span></summary><p class="stat-rule" id={`${column.key}-rule`}>{column.rule}</p></details>
             <span class="stat-unit">{!saysUnit(column.label, column.unit) && column.unit.replaceAll('–', '⁠–⁠')}</span>
           </th>
         ))}

@@ -12,12 +12,12 @@ const rows = top.rows.map(high => ({ high, low: low.get(high.personId) })).sort(
 const longest = Math.max(1, ...top.rows.map(row => row.value), ...bottom.rows.map(row => row.value));
 const share = (value = 0) => `--share: ${(value / longest).toFixed(3)}`;
 ---
-<Section id="extremes" title="Hot and cold weeks" heading={heading}>
+<Section id="extremes" title="Weekly scoring" heading={heading}>
   <div class="extremes">
     <div class="extremes-head">
-      <div id={bottom.key}><span class="stat-label">{bottom.label}</span><details class="play-how"><summary class="play-unit">{bottom.unit}</summary><p>{bottom.rule}</p></details></div>
+      <details class="play-how" id={bottom.key}><summary>Weeks ranked last</summary><p>{bottom.rule}</p></details>
       <span></span>
-      <div id={top.key}><span class="stat-label">{top.label}</span><details class="play-how"><summary class="play-unit">{top.unit}</summary><p>{top.rule}</p></details></div>
+      <details class="play-how" id={top.key}><summary>Weeks ranked first</summary><p>{top.rule}</p></details>
     </div>
     <ol>
       {rows.map(({ high, low }) => (

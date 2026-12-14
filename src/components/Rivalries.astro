@@ -4,24 +4,24 @@ import Section from './Section.astro';
 import type { readRivalryStreaks } from '../history/rivalries.ts';
 
 interface Props { streaks: NonNullable<Awaited<ReturnType<typeof readRivalryStreaks>>> }
-const [longest, ...rest] = Astro.props.streaks;
+const { streaks } = Astro.props;
 ---
-{longest && (
-  <Section id="rivalries" title="Active streaks" heading="h3">
-    <div class="streak-top">
-      <p class="streak-run"><span class="streak-big">{longest.count}</span><span class="painted">straight wins</span></p>
-      <p class="streak-who"><Manager name={longest.winner.name} face /> over <Manager name={longest.loser.name} face /></p>
-      <p class="streak-record">{longest.record} all time</p>
-    </div>
-    {rest.length > 0 && (
-      <ul class="streaks">
-        {rest.map(streak => (
-          <li>
-            <span class="streak-count">{streak.count}<span>straight wins</span></span>
-            <p><Manager name={streak.winner.name} face /> over <Manager name={streak.loser.name} face /></p>
-          </li>
+{streaks.length > 0 && (
+  <Section id="rivalries" title="Active win streaks" heading="h3">
+    <table class="streaks" aria-labelledby="rivalries-name">
+      <thead>
+        <tr><th scope="col">Winner</th><th scope="col">Opponent</th><th scope="col">Streak</th><th scope="col">All time</th></tr>
+      </thead>
+      <tbody>
+        {streaks.map(streak => (
+          <tr>
+            <th scope="row"><span class="pair-name"><Manager name={streak.winner.name} face /></span></th>
+            <td><span class="pair-name"><Manager name={streak.loser.name} face /></span></td>
+            <td class:list={['streak-count', { longest: streak.count === streaks[0].count }]}>{streak.count}</td>
+            <td>{streak.record}</td>
+          </tr>
         ))}
-      </ul>
-    )}
+      </tbody>
+    </table>
   </Section>
 )}

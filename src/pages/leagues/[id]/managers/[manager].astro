@@ -5,7 +5,6 @@ import Manager from '../../../../components/Manager.astro';
 import Miss from '../../../../components/Miss.astro';
 import Rank from '../../../../components/Rank.astro';
 import Records from '../../../../components/Records.astro';
-import ShareLink from '../../../../components/ShareLink.astro';
 import { faceOf, fixed, groups, isViewer, leagueHref, managerHref, openLeague, placeGroup, saysUnit, statHref } from '../../../../league-page.ts';
 import { readBadges } from '../../../../history/badges.ts';
 import { beltRule, readManagerBelt } from '../../../../history/belt.ts';
@@ -15,7 +14,6 @@ import { readManager } from '../../../../history/managers.ts';
 import { readManagerName } from '../../../../history/manager-names.ts';
 import { readManagerStats } from '../../../../history/manager-stats.ts';
 import { readRecordsHeld, recordCategories } from '../../../../history/records.ts';
-import { recordUnit } from '../../../../history/wording.ts';
 import { readManagerRivalries } from '../../../../history/rivalries.ts';
 
 const typed = Astro.params.manager!;
@@ -55,11 +53,16 @@ const depth = (season: { finish: number | null; teams: number }) => season.finis
 /** The widest margin among the open meetings, so each one's bar is a share of it. */
 const widest = Math.max(1, ...(page?.facing?.games ?? []).map(game => Math.abs(Number(game.side.points) - Number(game.opponent.points))));
 const run = recordCategories.find(category => category.key === 'belt-run')!;
-/** The career line: what Legacy's table says of them, then their belt. */
-const career: { key?: string; label: string; rule: string; figure: string | number; unit: string; sample?: string }[] = page ? [
-  ...['titles', 'record', 'win-rate', 'playoffs', 'points', 'points-against'].flatMap(key => page.ranks.filter(stat => stat.key === key)).map(({ key, label, rule, row }) => ({ key, label, rule, ...row })),
-  ...page.belt ? [{ label: 'The belt', rule: beltRule, figure: page.belt.reigns, unit: recordUnit('reigns', page.belt.reigns) }] : [],
-  ...page.belt && page.belt.bestRun !== null ? [{ label: run.name, rule: run.rule, figure: page.belt.bestRun, unit: recordUnit(run.unit, page.belt.bestRun) }] : [],
+// Each label includes the unit, so the figure needs no second caption.
+const career = page ? [
+  ...['titles', 'record', 'win-rate', 'playoffs', 'points', 'points-against'].flatMap(key => {
+    const stat = page.ranks.find(entry => entry.key === key);
+    if (!stat) return [];
+    const label = key === 'record' ? stat.unit : key === 'playoffs' ? 'Playoff trips' : stat.label;
+    return [{ label, rule: stat.rule, figure: stat.row.figure, lead: key === 'titles' || key === 'record' }];
+  }),
+  ...page.belt ? [{ label: 'Belt reigns', rule: beltRule, figure: page.belt.reigns, lead: false }] : [],
+  ...page.belt && page.belt.bestRun !== null ? [{ label: 'Most defenses', rule: run.rule, figure: page.belt.bestRun, lead: false }] : [],
 ] : [];
 /** Every rank but seasons played, drawn as a ball on a line. How far from good the rank sits, 0 at best and 1 at worst: first place is best unless leading the stat is a shame. */
 const ranked = (page?.ranks ?? []).filter(stat => stat.key !== 'seasons').map(({ key, place, label, rule, better, shame, row, of, last }) => {
@@ -88,7 +91,7 @@ const EveryRankWrapper = split ? 'details' : 'div';
         {/* Name, years and badge share as few lines as fit, so Finishes makes the first screen. */}
         <div class="manager-head">
           <Face name={page.manager.name} avatar={faceOf(Astro, page.manager.name)} />
-          <h1 class="manager-name"><span data-person class:list={[{ me: isViewer(Astro, page.manager.name) }]}>{page.manager.name}{isViewer(Astro, page.manager.name) && <span class="unseen"> (you)</span>}</span><ShareLink label={`Share ${page.manager.name}`} /></h1>
+          <h1 class="manager-name"><span data-person class:list={[{ me: isViewer(Astro, page.manager.name) }]}>{page.manager.name}{isViewer(Astro, page.manager.name) && <span class="unseen"> (you)</span>}</span></h1>
           <div class="manager-meta">
             <p class="league-years">{page.manager.range}{!page.manager.current && ', former manager'}</p>
             {/* The badge is who they are in this league, so it sits with the name, beside the stat that earned it. */}
@@ -105,7 +108,12 @@ const EveryRankWrapper = split ? 'details' : 'div';
       <section class="block" id="careers" aria-label="Career">
         <ul class="career">
           {career.map(stat => (
-            <li class:list={{ lead: stat.key === 'titles' || stat.key === 'record' }}><span class="career-label">{stat.label}</span><span class="career-figure">{stat.figure}</span><details class="play-how"><summary class="play-unit">{stat.unit}</summary><p>{stat.rule}</p></details></li>
+            <li class:list={{ lead: stat.lead }}>
+              <details class="play-how">
+                <summary><span class="career-label">{stat.label}</span><span class="career-figure">{stat.figure}</span></summary>
+                <p>{stat.rule}</p>
+              </details>
+            </li>
           ))}
         </ul>
       </section>
@@ -157,7 +165,7 @@ const EveryRankWrapper = split ? 'details' : 'div';
         {page.facing && (
           <div class="meetings" id="vs">
             <div class="meetings-head">
-            <h3><Manager name={page.manager.name} /> vs <Manager name={page.facing.name} /><ShareLink label={`Share ${page.manager.name} vs ${page.facing.name}`} query={{ vs: page.facing.name }} hash="#vs" /></h3>
+            <h3><Manager name={page.manager.name} /> vs <Manager name={page.facing.name} /></h3>
             <p class="meetings-record">{page.facing.record}<span class="unseen"> {page.facing.ties ? 'wins–losses–ties' : 'wins–losses'}</span></p>
             </div>
             <ol>
@@ -185,7 +193,7 @@ const EveryRankWrapper = split ? 'details' : 'div';
       {page.ranks.length > 0 && (
       <section class="block" id="ranks">
         <h2 class="painted">Ranks</h2>
-        {split && ([['Best at', split.best], ['Worst at', split.worst]] as const).map(([heading, ranks]) => (
+        {split && ([['Strengths', split.best], ['Weaknesses', split.worst]] as const).map(([heading, ranks]) => (
           <>
             <h3>{heading}</h3>
             <ul class="ranks">{ranks.map(stat => <Rank {...stat.props} />)}</ul>

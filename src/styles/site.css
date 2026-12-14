@@ -111,7 +111,6 @@ a.retry { margin-top: 28px; font-size: 24px; }
   margin-top: var(--s-3); font-size: clamp(36px, 6vw, 72px); overflow-wrap: anywhere;
   animation: spray 900ms cubic-bezier(.2, .7, .2, 1) both;
 }
-:is(.league-name, .manager-name) .share { font-size: 28px; }
 .league-years { margin-top: var(--s-2); font-family: var(--display); font-weight: 700; font-size: 28px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--chalk); }
 
 /* Field: sidelines with hash marks. */
@@ -149,14 +148,6 @@ h3.painted { font-size: clamp(30px, 4.5vw, 44px); }
 .tabs a:hover, .tabs a[aria-current] { color: var(--gold); }
 .tabs a[aria-current]::before { content: ''; position: absolute; inset: auto 0 -1px; height: 3px; background: currentColor; }
 .tabs a:focus-visible { outline-offset: -3px; }
-/* Confirmations are chalk notes under the bar, so they never cover the tabs.
-   Empty, the note is clipped rather than hidden, so the live region stays in the accessibility tree and announces each one. */
-.copied {
-  display: flex; align-items: center; height: 52px;
-  font-family: var(--text); font-weight: 600; font-size: 20px; line-height: 1.1; color: var(--chalk);
-}
-.copied:not(:empty) { border-bottom: 1px solid var(--chalk-faint); animation: rise 220ms ease-out both; }
-.copied:empty { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
 /* A mistyped name's way out, a failed page's retry, the seasons of a grid and the way to every reign: painted labels on a chalk underline. */
 :is(.miss > a, .retry, .seasons a, .belt-all) {
   display: inline-flex; align-items: center; justify-content: center; min-height: max(var(--tap), 28px); min-width: var(--tap); padding: 0 4px;
@@ -180,7 +171,7 @@ h3.painted { font-size: clamp(30px, 4.5vw, 44px); }
   transition: background-size 420ms cubic-bezier(.2, .7, .2, 1), color 200ms ease-out, text-decoration-color 160ms ease-out;
 }
 .me { background-size: 100% 100%; color: var(--ink-on-paint); text-shadow: none; }
-:is(.ladder-who, .winners, .streak-who, .streaks p, .meetings h3, table th) > [data-person]:first-child { margin-left: -0.12em; }
+:is(.ladder-who, .winners, .meetings h3, table th) > [data-person]:first-child { margin-left: -0.12em; }
 /* Every name opens that manager's page, and its heavy weight already says so, so a name rests bare.
    A pointer or focus draws a paint line under it, scaled to its size; a marked name keeps its paint instead. */
 a[data-person] {
@@ -205,17 +196,6 @@ a[data-person]::before { content: ''; position: absolute; inset: min(-12px, (100
   background: repeating-linear-gradient(90deg, var(--paint) 0 2px, transparent 2px 5px);
 }
 
-/* The share mark stays faint beside the record's name; ::after stretches it to a 44px target. */
-/* The word joiner in ShareLink keeps the icon with the last word. */
-.share { position: relative; margin-left: 8px; font: 400 20px/1 var(--text); text-decoration: none; color: var(--chalk-quiet); transition: color 160ms ease-out, opacity 160ms ease-out; }
-/* Where a pointer can hover, a share mark waits for it on its own heading or record, so a page isn't dotted with them. A column's sits inside its opened rule, so it stays. */
-@media (hover: hover) {
-  .share { opacity: 0; }
-  :is(h1, h2, h3, .play):hover .share, .share:focus-visible, :is(.play-how, .stat-rule) .share { opacity: 1; }
-}
-.share svg { width: 1em; height: 1em; vertical-align: -.16em; }
-.share::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
-.share:hover, .share:focus-visible { color: var(--paint); }
 .play-unit { font-size: 17px; font-weight: 600; color: var(--chalk); }
 /* A short pair of jersey stripes marks each section. */
 .field > .block > :is(h1, h2).painted {
@@ -251,8 +231,6 @@ img.head { object-fit: cover; object-position: 50% 15%; background: #fff; }
   animation: rise 420ms ease-out both; animation-delay: calc(var(--i) * 40ms);
 }
 .card-title { align-self: end; font: 800 20px/1.15 var(--text); color: var(--paint); }
-.card-title .share { opacity: 1; }
-.card-title .share:hover { color: var(--gold); }
 /* A linked record lands with its yard line chalked fresh and thick, then settling back. Without motion the fresh line stays. */
 .card:target::after {
   content: ''; position: absolute; left: 0; right: 0; top: -6px; height: 6px; background: var(--paint);
@@ -276,7 +254,9 @@ img.head { object-fit: cover; object-position: 50% 15%; background: #fff; }
 .card-lines { display: grid; min-width: 0; }
 .card-primary { font-size: 18px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
 .card-secondary { font-size: 14px; line-height: 1.35; color: var(--chalk); }
-.card-secondary > span + span::before { content: ' · '; }
+.card-lines .card-secondary, .chase .card-secondary { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: var(--s-2); }
+.card-secondary [data-person] { font-weight: 600; }
+.card-secondary > span { min-width: 0; text-wrap: pretty; }
 
 /* A trade's ledger: a row per side, most points first, each bar its share of the best side's points. */
 .ledger { list-style: none; grid-column: 1 / -1; display: grid; gap: var(--s-3); }
@@ -294,26 +274,24 @@ img.head { object-fit: cover; object-position: 50% 15%; background: #fff; }
 .ledger + .card-secondary { grid-column: 1 / -1; margin-top: var(--s-3); }
 
 .chase { list-style: none; display: grid; gap: var(--s-3); margin-top: var(--s-4); }
-.chase li { display: grid; grid-template-columns: 14px 28px minmax(0, 1fr) auto; column-gap: var(--s-2); align-items: center; }
+.chase li { display: grid; grid-template-rows: auto auto auto; grid-template-columns: 14px 28px minmax(0, 1fr) auto; column-gap: var(--s-2); align-items: center; }
 .chase li > :is(.face, .head) { --face: 28px; margin: 0; }
-.chase li::after { content: ''; grid-column: 2 / -1; height: 3px; margin-top: 6px; border-radius: 1px; background: linear-gradient(90deg, var(--chalk-quiet) calc(var(--bar) * 100%), var(--chalk-faint) 0); }
+.chase li::after { grid-row: 3; content: ''; grid-column: 2 / -1; height: 3px; margin-top: 6px; border-radius: 1px; background: linear-gradient(90deg, var(--chalk-quiet) calc(var(--bar) * 100%), var(--chalk-faint) 0); }
 .chase li.mine::after { background: linear-gradient(90deg, var(--paint) calc(var(--bar) * 100%), var(--chalk-faint) 0); }
 .chase-rank { font: 600 17px/1 var(--display); color: var(--chalk); }
 .chase .card-primary { font-size: 16px; }
-.chase .card-secondary { font-size: 14px; }
-.chase-value { font-weight: 800; font-size: 16px; white-space: nowrap; }
+.chase-rank, .chase li > :is(.face, .head) { grid-row: 1 / 3; }
+.chase .card-secondary { grid-column: 3 / -1; grid-row: 2; }
+.chase .card-secondary:empty { display: none; }
+.chase-value { grid-column: 4; grid-row: 1; font-weight: 800; font-size: 16px; white-space: nowrap; }
 .card-body > .play-next { margin-top: var(--s-3); }
 /* Faces where a name leads a row: the tables, the charts, the grid, the streaks and the trades. */
 :is(.stats, .grid) th .face { --face: 22px; }
-:is(.diverging-who, .extreme-who, .dumbbell-who, .trade-who) .face { --face: 22px; }
+:is(.diverging-who, .extreme-who, .dumbbell-who, .pair-name) .face { --face: 22px; }
 .grid-top .face { display: none; }
-.streaks .face { --face: 26px; margin-left: 0.15em; }
-.streaks .face:first-child, .streak-who .face:first-child { margin-left: 0; }
-.streak-who .face { --face: 40px; margin-left: 0.15em; }
 /* A name in the line under a runner-up's, so the two targets grow away from each other. */
 .next-when a[data-person]::before { inset: 0 min(0px, (100% - 44px) / 2) min(0px, 100% - 44px); }
 li:has(.next-when > a) .next-who a::before { inset: min(0px, 100% - 44px) min(0px, (100% - 44px) / 2) 0; }
-.streak-big { font-size: clamp(80px, 10vw, 128px); line-height: 0.85; }
 /* Runners-up wait behind a chalked count with a caret; opening it turns the caret down and paints the count. */
 .play-next { margin-top: var(--s-2); }
 .play-next summary, .every-rank > summary, .play-how summary { position: relative; cursor: pointer; list-style: none; }
@@ -483,24 +461,15 @@ tr.former th { font-weight: 600; }
 .seasons { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); margin-left: -4px; }
 .seasons a[aria-current] { color: var(--paint); text-decoration: underline 4px currentColor; }
 
-/* Rivalries: the longest gets the headline's painted line and size; the rest line up as a set. */
-.streak-top { padding: var(--s-5) 0; border-top: 2px solid var(--chalk-line); }
-.streak-run { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-4); }
-.streak-big { color: var(--gold); font-family: var(--display); font-weight: 700; }
-.streak-run .painted { font-size: clamp(40px, 6vw, 72px); color: var(--chalk); }
-.streak-who { margin-top: var(--s-3); font-size: clamp(24px, 3vw, 36px); font-weight: 600; line-height: max(var(--tap), 1.15em); }
-.streak-record { margin-top: var(--s-1); font-size: 20px; color: var(--chalk); }
-/* The set starts on the longest streak's own bottom line, so the two read as one list. */
-.streaks { list-style: none; margin: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--gutter); }
-.streaks li { display: grid; grid-template-columns: 3rem 1fr; gap: var(--s-3); align-items: center; padding: var(--s-3) 0; border-top: 2px dashed var(--chalk-faint); }
-.streak-count { font-family: var(--display); font-weight: 700; font-size: 52px; line-height: 0.9; }
-/* The longest streak says "straight wins" in paint; under it each count is read aloud with the same words. */
-.streak-count span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.streaks p { font-size: 22px; line-height: 1.3; }
-.streaks p > span:not(.face) { display: block; font-size: 17px; line-height: 1.3; color: var(--chalk); }
-/* Each name's 44px target grows away from the other one, so when "has beaten" wraps the two never overlap. */
-.streaks a[data-person]:first-of-type::before { inset: calc(100% - 44px) 0 0; }
-.streaks a[data-person]:last-of-type::before { inset: 0 0 calc(100% - 44px); }
+/* Keep each face beside its own name, even when the matchup spans the width of a phone. */
+.pair-name { display: flex; align-items: center; min-width: 0; gap: var(--s-2); line-height: 1.2; }
+.pair-name .face { margin: 0; }
+.streaks { table-layout: fixed; white-space: normal; }
+.streaks :is(th, td):nth-child(2) { text-align: left; }
+.streaks :is(th, td):nth-child(3) { width: 7rem; }
+.streaks :is(th, td):last-child { width: 5rem; }
+.streak-count { font: 700 26px/1 var(--display); }
+.streak-count.longest { color: var(--gold); }
 /* A manager's record against each opponent: a winning record in paint, the rest in chalk. Losing to a rival is no shame. */
 /* Wide screens open a head-to-head beside the records, on the same two columns as the record cards. */
 @media (min-width: 900px) {
@@ -557,7 +526,7 @@ tr.former th { font-weight: 600; }
 .every-rank > summary { font-size: 20px; }
 .every-rank[open] > summary ~ * { animation: rise 320ms cubic-bezier(.2, .7, .2, 1) both; }
 .every-rank > summary + h3 { margin-top: var(--s-5); }
-#ranks h3 { font-family: var(--display); font-weight: 700; font-size: 28px; line-height: 1; text-transform: uppercase; letter-spacing: 0.04em; }
+#ranks h3 { font: 800 19px/1.2 var(--text); }
 .ranks { list-style: none; border-top: 2px solid var(--chalk-line); }
 /* A rank is one line: the stat, the figure with its unit, then where that puts them: a ball on a line of hash marks, one per manager, first place at the left. */
 .ranks li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 4fr) 7rem; gap: 0 var(--s-5); align-items: baseline; border-bottom: 1px solid var(--chalk-faint); }
@@ -571,11 +540,10 @@ tr.former th { font-weight: 600; }
 }
 .ranks a { padding-block: var(--s-3); font-size: 18px; font-weight: 600; line-height: 1.3; text-wrap: balance; text-decoration: underline 1px var(--chalk-line); text-underline-offset: 4px; }
 .ranks a:is(:hover, :focus-visible) { text-decoration-color: var(--paint); }
-.rank-value { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--s-2); }
-.rank-value .stat-text { flex-basis: 100%; padding-top: var(--s-3); }
-.rank-value .stat-figure { font-weight: 800; font-size: 20px; }
-.rank-value .play-how { margin: 0; }
-.rank-value .play-how[open] { flex-basis: 100%; padding-bottom: 10px; }
+.rank-value .stat-text { padding-top: var(--s-3); }
+.rank-value .stat-figure { font-weight: 800; font-size: 20px; color: var(--paint); }
+.rank-value summary { display: block; padding-block: var(--s-2); }
+.rank-value .play-how[open] { padding-bottom: 10px; }
 .rank-value .play-unit { font-size: 15px; }
 /* The place is an ordinal, T- for a tie: the line beside it says out of how many. */
 .rank-place { text-align: right; font-size: 18px; font-weight: 800; color: var(--chalk); }
@@ -654,8 +622,10 @@ tr.former th { font-weight: 600; }
 .career li { border-left: 1px solid var(--chalk-faint); padding-left: 14px; }
 .career li.lead { border-color: var(--mint); }
 .career li.lead .career-figure { color: var(--mint); }
-.career .play-how { margin-top: calc(var(--s-1) - var(--tap-pad)); }
-.career-label { display: block; font: 700 17px/1.1 var(--text); color: var(--chalk); }
+.career .play-how summary { display: block; text-decoration: none; }
+.career .play-how p { margin-top: var(--s-2); }
+.career summary:is(:hover, :focus-visible) .career-label, .career [open] .career-label { color: var(--paint); }
+.career-label { display: block; text-decoration: underline dotted var(--chalk-line) 1px; text-underline-offset: 4px; font: 700 17px/1.1 var(--text); color: var(--chalk); }
 .career-figure { display: block; margin-top: var(--s-2); font: 600 clamp(25px, 4vw, 40px)/1.15 var(--display); overflow-wrap: anywhere; }
 /* Finishes: a line through the seasons, the oldest first, between the dashed lines of first place and last. Each season is a dot with its place over it
    and its year along the bottom; a title is a football. The plot keeps room above for a place and below for the years. */
@@ -688,20 +658,17 @@ tr.former th { font-weight: 600; }
 .trade-node-top > span { bottom: calc(100% + 6px); left: 50%; translate: -50% 0; }
 .trade-node-bottom > span { top: calc(100% + 6px); left: 50%; translate: -50% 0; }
 .trade-pairs { list-style: none; border-top: 2px solid var(--chalk-line); }
-.trade-pairs li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); align-items: baseline; border-bottom: 1px solid var(--chalk-faint); }
+.trade-pairs li { display: grid; grid-template-columns: 2rem repeat(2, minmax(0, 1fr)); gap: var(--s-2); min-height: 46px; align-items: center; border-bottom: 1px solid var(--chalk-faint); }
 .trade-total { color: var(--mint); font-family: var(--display); font-weight: 700; font-size: 24px; }
-/* A wrapped pair's lines sit a full 44px apart, so each name keeps its own target. */
-.trade-who { line-height: max(var(--tap), 2.2em); overflow-wrap: anywhere; }
 
-/* Hot and cold weeks: one line of names down the middle, the week's bottom scores running left from it in dim chalk and its top scores running right in full chalk.
+/* Weekly scoring: one line of names down the middle, the week's bottom scores running left from it in dim chalk and its top scores running right in full chalk.
    Each bar is a share of the longest on either side. Former managers trail under a dashed line, as in the tables. */
 .extremes-head, .extremes li { display: grid; grid-template-columns: minmax(0, 1fr) 11rem minmax(0, 1fr); column-gap: var(--s-3); }
 .extremes-head { align-items: end; padding-bottom: var(--s-2); border-bottom: 2px solid var(--chalk-line); font: 800 15px/1.2 var(--text); }
 .extremes-head > :first-child { text-align: right; }
-.extremes-head .play-how { font-weight: 400; }
-.extremes-head .play-unit { padding-top: var(--s-1); font-size: 14px; line-height: 1.2; }
-.extremes-head > :first-child .play-unit { justify-content: flex-end; }
-.extremes-head > :first-child .play-how p { margin-left: auto; }
+.extremes-head > :first-child summary { justify-content: flex-end; }
+.extremes-head > :first-child p { margin-left: auto; }
+.extremes-head p { font-weight: 400; }
 .extremes-head [id]:target { box-shadow: 0 -6px 0 var(--paint); }
 .extremes ol { list-style: none; }
 .extremes li { align-items: center; min-height: 48px; border-bottom: 1px solid var(--chalk-faint); }
@@ -800,7 +767,6 @@ tr.former th { font-weight: 600; }
 @media (max-width: 600px) {
   .plays { grid-template-columns: 1fr; }
   .plays .play::before { content: none; }
-  .copied { padding-left: 8px; font-size: 17px; }
 }
 @media (max-width: 560px) {
   /* A rank is two lines on a phone: the stat, then the figure, the line and the place. */
@@ -837,11 +803,11 @@ tr.former th { font-weight: 600; }
   .stats :is(th, td).named { padding-left: 20px; }
 
   .belt { grid-template-columns: 3.5rem repeat(var(--weeks), minmax(0, 1fr) minmax(0, 1fr)); }
-  .streaks { grid-template-columns: 1fr; }
-  .streak-count { font-size: 44px; }
-  .streaks p { font-size: 19px; }
-  .streaks p > span:not(.face) { font-size: 15px; }
-  .streak-record { font-size: 17px; }
+  .streaks :is(th, td) { font-size: 15px; padding-inline: 0; }
+  .streaks :is(th, td):nth-child(3) { width: 3.5rem; }
+  .streaks :is(th, td):last-child { width: 4rem; }
+  .streaks .streak-count { font-size: 23px; }
+  .streaks .pair-name { flex-direction: column; align-items: start; gap: 5px; padding-right: 4px; }
 }
 
 /* League navigation */
@@ -854,11 +820,6 @@ tr.former th { font-weight: 600; }
   min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   font: 600 24px/1.3 var(--display); text-transform: uppercase; letter-spacing: 0.02em; color: var(--paint); text-decoration: none;
 }
-.top .copied {
-  position: absolute; left: 50%; top: calc(100% + 14px); translate: -50% 0; height: auto; padding: 10px 18px; white-space: nowrap;
-  background: var(--endzone-b); border: 2px solid var(--paint); border-radius: 2px;
-}
-.top .copied:not(:empty) { border-bottom: 2px solid var(--paint); }
 /* A page with nothing in its end zone starts on the field, right under the bar. */
 .endzone:not(:has(.endzone-inner > *)) { display: none; }
 
@@ -1082,26 +1043,15 @@ tr.former th { font-weight: 600; }
 
 .holders-count { margin-left: var(--s-2); font-weight: 800; font-size: 18px; }
 
-/* Managers: a card for each, then one comparison at a time. */
-.roster { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 14px; }
-.roster li {
-  min-width: 0; padding: 16px 12px; border: 1px solid var(--chalk-faint); border-radius: 8px;
-  background: linear-gradient(140deg, #143d3d, #0e2c30 70%); transition: border-color 160ms;
-}
-.roster li:has(.me) { border-color: var(--paint); }
-.roster li:has(a:hover, a:focus-visible) { border-color: var(--mint); }
-.roster-name { display: flex; align-items: center; gap: 6px; font-size: 17px; line-height: 1.1; }
-.roster-name .face { --face: 36px; margin: 0; }
-.roster-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-block: 12px; font-size: 15px; color: var(--chalk); }
-.roster-line .roster-years { margin-left: auto; }
-.roster-record { font-weight: 800; font-size: 17px; color: var(--paint); }
-.roster-badge { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-top: 6px; font-size: 15px; color: var(--chalk); }
-.roster-badge .badge { flex-basis: 100%; font-size: 18px; color: var(--mint); border-top: 1px solid var(--chalk-faint); padding-top: 12px; margin-bottom: 4px; }
-.badge-figure { font-weight: 800; color: var(--paint); }
-.roster-former { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; margin-top: var(--s-4); font-size: 17px; }
-.roster-former .painted { font-size: 20px; color: var(--chalk); }
-.roster-former .roster-years { font-size: 14px; color: var(--chalk); }
-.roster-former .face { --face: 22px; }
+/* The comparison leads. The roster links everyone, even managers absent from the selected table. */
+.roster-link { margin-left: auto; font: 700 17px/44px var(--text); color: var(--chalk); letter-spacing: 0; text-transform: none; text-underline-offset: 4px; }
+.roster-link:hover { color: var(--paint); }
+.roster { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--s-4); }
+.roster li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; align-content: center; min-height: 44px; line-height: 1.2; }
+.roster .face { --face: 36px; grid-row: 1 / 3; margin-right: var(--s-3); }
+.roster li > span:not(.face) { grid-column: 2; padding-left: 2px; font-size: 15px; color: var(--chalk); }
+.roster .badge { margin-top: var(--s-1); }
+#roster h3 { padding-top: var(--s-4); border-top: 2px dashed var(--chalk-faint); }
 .compare-switch { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-inline: -4px; padding: 4px; }
 .compare-switch a {
   flex: none; display: inline-flex; align-items: center; min-height: 42px; padding: 2px 14px 0; border: 1px solid var(--chalk-faint); border-radius: 2px;
@@ -1110,8 +1060,6 @@ tr.former th { font-weight: 600; }
 .compare-switch a:hover { color: var(--paint); border-color: var(--chalk-quiet); }
 .compare-switch a[aria-current] { color: var(--turf-b); border-color: var(--mint); background: var(--mint); }
 #compare > .compare-table { margin-top: var(--s-6); }
-/* The cards are a way in, not the answer, so the comparison follows them closely enough that its chart starts on the first screen. */
-#managers + #compare { margin-top: var(--s-6); }
 #compare > .block { margin-top: var(--s-5); }
 
 /* Diverging bars from a center line: past it solid, short of it outlined. */
@@ -1127,7 +1075,7 @@ tr.former th { font-weight: 600; }
 .diverging .former { color: var(--chalk); }
 .diverging-who { display: flex; align-items: center; gap: 2px; min-width: 0; font-size: 18px; }
 .diverging-who .pennants { margin-left: 6px; }
-.diverging-who [data-person] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.diverging-who [data-person] { min-width: 0; line-height: 1.1; }
 .diverging-bar { position: relative; height: 18px; }
 .diverging-bar::before { content: ''; position: absolute; left: 50%; top: -14px; bottom: -14px; border-left: 2px solid var(--chalk-quiet); }
 .diverging-bar i { position: absolute; top: 0; bottom: 0; left: 50%; width: calc(var(--share) * 50%); background: var(--mint); border-radius: 0 1px 1px 0; transform-origin: left; animation: chalk 600ms cubic-bezier(.3, .7, .2, 1) both; }
@@ -1137,18 +1085,18 @@ tr.former th { font-weight: 600; }
 .diverging-figure .stat-sample { font-weight: 400; font-size: 13px; }
 
 /* Two rates on one 0–100% line: hollow for the first, solid for the second. */
-.dumbbell-head, .dumbbell li { display: grid; grid-template-columns: minmax(0, 12rem) minmax(0, 1fr) 8.5rem; column-gap: var(--s-3); }
-.dumbbell-head { padding-bottom: var(--s-2); border-bottom: 2px solid var(--chalk-line); font: 800 15px/1.2 var(--text); }
-.dumbbell-head span { grid-column: 2; }
-.dumbbell-head small { font-weight: 400; font-size: 14px; color: var(--chalk); }
-.dumbbell-head .to { grid-column: 3; text-align: right; }
-.dumbbell-head span::before { content: ''; display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 50%; vertical-align: -1px; border: 3px solid var(--chalk); }
+.dumbbell .dumbbell-head, .dumbbell li { display: grid; grid-template-columns: minmax(0, 12rem) minmax(0, 1fr) repeat(2, 6.5rem); column-gap: var(--s-3); }
+.dumbbell-head { align-items: center; padding-bottom: var(--s-2); border-bottom: 2px solid var(--chalk-line); font: 800 15px/1.2 var(--text); }
+.dumbbell-head span:first-child { grid-column: 3; }
+.dumbbell-head span { display: flex; align-items: center; justify-content: end; text-align: right; }
+.dumbbell .play-how p { max-width: 60ch; margin: var(--s-2) 0 var(--s-2) auto; }
+.dumbbell-head span::before { content: ''; flex: none; width: 12px; height: 12px; margin-right: 8px; border-radius: 50%; vertical-align: -1px; border: 3px solid var(--chalk); }
 
 .dumbbell ol { list-style: none; }
 .dumbbell li { align-items: center; min-height: 44px; border-bottom: 1px solid var(--chalk-faint); }
 .dumbbell li:not(.former) + .former { border-top: 2px dashed var(--chalk-faint); }
 .dumbbell .former { color: var(--chalk); }
-.dumbbell-who { font-size: 18px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dumbbell-who { display: flex; align-items: center; font-size: 18px; min-width: 0; line-height: 1.1; }
 .dumbbell-who [data-person] { margin-left: -0.12em; }
 .dumbbell-line { position: relative; height: 22px; background: linear-gradient(var(--chalk-faint), var(--chalk-faint)) 0 50% / 100% 2px no-repeat; }
 .dumbbell-line::before { content: ''; position: absolute; left: 50%; top: -10px; bottom: -10px; border-left: 2px dashed var(--chalk-quiet); }
@@ -1157,9 +1105,9 @@ tr.former th { font-weight: 600; }
 .dumbbell-line :is(.a, .b) { width: 16px; height: 16px; translate: -50% -50%; border-radius: 50%; border: 3px solid var(--chalk); background: var(--turf-b); }
 .dumbbell-line .a { left: calc(var(--a) * 100%); }
 .dumbbell-line .b { left: calc(var(--b) * 100%); }
-.dumbbell-line .b, .dumbbell-head .to::before { background: var(--mint); border-color: var(--mint); }
+.dumbbell-line .b, .dumbbell-head span:last-child::before { background: var(--mint); border-color: var(--mint); }
 .dumbbell-figure { text-align: right; font-size: 16px; color: var(--chalk); }
-.dumbbell-figure strong { font-size: 18px; color: var(--paint); }
+strong.dumbbell-figure { font-size: 18px; color: var(--paint); }
 
 /* The trade map's list: pairs who traded more than once, then the single trades waiting behind their count on the same yard lines. */
 .trade-list { align-self: start; }
@@ -1198,26 +1146,19 @@ tr.former th { font-weight: 600; }
   .holders-who .face { --face: 24px; }
   .holders-who, .holders-count { font-size: 16px; }
   .holders-track i { height: 14px; }
-  /* A phone keeps each card to its name and badge, so the comparison, which holds the record and the badge's stat, is a short scroll away. */
   .compare-switch a { flex: 1 1 auto; justify-content: center; padding: 0 4px; font-size: 15px; }
-  .roster { grid-template-columns: 1fr 1fr; gap: 10px; }
-  .roster li { padding: 12px 9px; }
-  .roster-name { font-size: 16px; gap: 5px; }
-  .roster-name .face { --face: 28px; }
-  .roster-line, .roster-badge :is(.badge-stat, .badge-figure) { display: none; }
-  .roster-badge { margin-top: 10px; }
-  .roster-badge .badge { font-size: 14px; border: 0; padding: 0; margin: 0; }
-  .roster-former { margin-top: var(--s-3); font-size: 16px; }
-  .diverging, .dumbbell { --cols: minmax(0, 7rem) minmax(0, 1fr) 4.6rem; }
-  .dumbbell-head, .dumbbell li { grid-template-columns: minmax(0, 7rem) minmax(0, 1fr) 4.6rem; }
+  .roster { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
+  .roster .face { --face: 28px; margin-right: var(--s-2); }
+  .roster li > span:not(.face) { font-size: 14px; }
+  .diverging { --cols: minmax(0, 8.5rem) minmax(0, 1fr) 3rem; }
+  .dumbbell .dumbbell-head, .dumbbell li { grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr) repeat(2, 3.5rem); gap: var(--s-2); }
   .diverging-who, .dumbbell-who { font-size: 15px; }
   .diverging-who .pennants { display: none; }
   .diverging-figure { font-size: 16px; }
   .diverging-figure .stat-sample { display: none; }
-  .dumbbell-figure { font-size: 13px; }
-  .dumbbell-figure strong { font-size: 15px; }
+  .dumbbell-figure, strong.dumbbell-figure { font-size: 15px; }
   .dumbbell-head { font-size: 13px; }
-  .dumbbell-head small { display: none; }
+  .dumbbell-head span::before { width: 9px; height: 9px; border-width: 2px; margin-right: 4px; }
 }
 @media (max-width: 560px) {
   .career { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px 8px; }

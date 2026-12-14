@@ -68,9 +68,9 @@ export function resultCandidates(result: 'lost' | 'won'): CategoryDefinition['ca
 
 /** Excuses' Luck table: the strongest claim to luck, good or bad, ranks first. */
 export const luckStats: ManagerStat[] = [
-  { key: 'robbed', place: 'luck', label: 'Robbed', unit: 'losses with 2nd-best score', displayPrecision: 0, better: 'higher', shame: true, values: secondScores('lost'),
+  { key: 'robbed', place: 'luck', label: 'Losses with 2nd-best score', unit: 'losses', displayPrecision: 0, better: 'higher', shame: true, values: secondScores('lost'),
     rule: 'Regular-season games lost with the week’s 2nd-best score, in weeks with at least four scores. Teams tied for 2nd all count, but a tied game doesn’t.' },
-  { key: 'got-away', place: 'luck', label: 'Got away with it', unit: 'wins with 2nd-worst score', displayPrecision: 0, better: 'higher', values: secondScores('won'),
+  { key: 'got-away', place: 'luck', label: 'Wins with 2nd-worst score', unit: 'wins', displayPrecision: 0, better: 'higher', values: secondScores('won'),
     rule: 'Regular-season games won with the week’s 2nd-worst score, in weeks with at least four scores. Teams tied for 2nd-worst all count, but a tied game doesn’t.' },
   closeGames,
   { key: 'highs-faced', place: 'luck', label: 'Opponents’ season highs', unit: 'faced', displayPrecision: 0, better: 'higher', shame: true, values: highsFaced,
